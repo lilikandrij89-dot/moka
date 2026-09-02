@@ -1,0 +1,107 @@
+Так как мы решили делать всё по уму и безопасно, токены в React-код (в файлы .jsx) мы НЕ вписываем вообще. React-сайт просто отправляет бронь в базу данных Firebase, а уже сама база (скрыто от чужих глаз) отправляет сообщение в Telegram.
+
+Чтобы вписать токены и запустить ботов, тебе нужно сделать это на стороне сервера (Firebase Functions). Вот пошаговая инструкция, как это сделать прямо сейчас:
+
+Шаг 1: Инициализация сервера в проекте
+Открой терминал в VS Code (там, где у тебя открыт твой проект my-project) и выполни команды:
+
+Установи инструменты Firebase (если еще не установлены):
+
+Bash
+npm install -g firebase-tools
+Залогинься в свой Google-аккаунт:
+
+Bash
+firebase login
+Инициализируй функции в проекте:
+
+Bash
+firebase init functions
+В процессе он спросит, какой проект использовать — выбери свой mokacinema-40105.
+
+Язык выбери JavaScript.
+
+На вопрос "Do you want to install dependencies with npm now?" ответь Yes.
+
+У тебя в проекте появится новая папка functions.
+
+Шаг 2: Вписываем токены (Безопасный метод)
+Firebase позволяет сохранить токены прямо в облаке, чтобы их не было ни в каких файлах. Введи в терминале по очереди две команды:
+
+Bash
+firebase functions:secrets:set CINEMA_BOT_TOKEN
+(Терминал попросит ввести токен для бота кинотеатра. Вставь его из BotFather и нажми Enter. При вставке символы могут не отображаться — это нормально, безопасность).
+
+Bash
+firebase functions:secrets:set RESTO_BOT_TOKEN
+(Тут вставь токен для бота ресторана).
+
+Шаг 3: Пишем код отправки
+Перейди в папку functions, открой там терминал и установи библиотеку для запросов (Axios):
+
+Bash
+cd functions
+npm install axios
+Теперь открой файл functions/index.js и вставь туда этот код. Единственное, что тебе тут нужно вписать руками — это ID твоих чатов/групп в Telegram, куда должны приходить заявки.
+
+JavaScript
+const functions = require('firebase-functions');
+const axios = require('axios');
+
+// ВПИШИ СЮДА ID ЧАТОВ (узнать ID можно через бота @userinfobot или добавив бота в группу)
+const CINEMA_ADMIN_CHAT_ID = "СЮДА_ID_ЧАТА_КИНО"; 
+const RESTO_ADMIN_CHAT_ID = "СЮДА_ID_ЧАТА_РЕСТОРАНА";
+
+// 1. Бот Кінотеатру
+exports.notifyCinemaOrder = functions
+  .runWith({ secrets: ["CINEMA_BOT_TOKEN"] })
+  .firestore.document('orders/{orderId}')
+  .onCreate(async (snap, context) => {
+    const data = snap.data();
+    const token = process.env.CINEMA_BOT_TOKEN;
+    
+    const message = `🎬 <b>Нова бронь квитків!</b>\n\n` +
+                    `👤 Ім'я: ${data.customerName}\n` +
+                    `📞 Телефон: ${data.customerPhone}\n` +
+                    `🍿 Фільм: ${data.movieTitle}\n` +
+                    `📅 Дата: ${data.sessionDate.slice(6,8)}.${data.sessionDate.slice(4,6)}.${data.sessionDate.slice(0,4)} о ${data.sessionTime}\n` +
+                    `🪑 Місця: ${data.seats.join(', ')}\n` +
+                    `💵 Сума: ${data.totalPrice} ₴`;
+
+    const url = `https://api.telegram.org/bot${token}/sendMessage`;
+    
+    try {
+      await axios.post(url, { chat_id: CINEMA_ADMIN_CHAT_ID, text: message, parse_mode: 'HTML' });
+    } catch (error) {
+      console.error("Помилка відправки в Telegram (Кіно):", error);
+    }
+});
+
+// 2. Бот Ресторану
+exports.notifyRestoBooking = functions
+  .runWith({ secrets: ["RESTO_BOT_TOKEN"] })
+  .firestore.document('restaurant_bookings/{bookingId}')
+  .onCreate(async (snap, context) => {
+    const data = snap.data();
+    const token = process.env.RESTO_BOT_TOKEN;
+    
+    const message = `🍽 <b>Нова бронь столика!</b>\n\n` +
+                    `👤 Ім'я: ${data.name}\n` +
+                    `📞 Телефон: ${data.phone}\n` +
+                    `📅 Дата: ${data.date} о ${data.time}\n` +
+                    `👥 Гостей: ${data.guests}`;
+
+    const url = `https://api.telegram.org/bot${token}/sendMessage`;
+    
+    try {
+      await axios.post(url, { chat_id: RESTO_ADMIN_CHAT_ID, text: message, parse_mode: 'HTML' });
+    } catch (error) {
+      console.error("Помилка відправки в Telegram (Ресторан):", error);
+    }
+});
+Шаг 4: Загрузка на сервер
+Когда код готов, просто отправь его в облако Firebase одной командой (убедись, что ты находишься в корневой папке проекта):
+
+Bash
+firebase deploy --only functions
+Всё! Как только ты загрузишь функции, они будут висеть в облаке 24/7. Как только кто-то на твоем сайте нажмет "Подтвердить бронь", сайт запишет данные в Firebase, Firebase разбудит функцию, функция достанет скрытый токен и отправит тебе красивое сообщение в Telegram. И ни один хакер не сможет вытащить токены из твоего сайта!

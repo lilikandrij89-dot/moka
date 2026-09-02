@@ -343,11 +343,17 @@ export default function Restaurant() {
               </div>
             ))}
           </div>
-          <div className="mt-20 text-center">
-            <button className="inline-flex items-center justify-center gap-3 px-10 py-5 rounded-2xl text-sm font-bold uppercase tracking-widest text-white transition-all hover:opacity-90 btn-shine shadow-[0_10px_25px_rgba(163,74,40,0.3)] hover:scale-105 cursor-pointer" style={{ backgroundColor: COLORS.accent }}>
-              ПЕРЕГЛЯНУТИ МЕНЮ <ArrowRight className="w-5 h-5" />
-            </button>
-          </div>
+         <div className="mt-20 text-center">
+  <a
+    href="https://expz.menu/a8591929-7fd5-4989-9e62-696c9c9ebc32/menu?menuId=30181"
+    target="_blank"
+    rel="noopener noreferrer"
+    className="inline-flex items-center justify-center gap-3 px-10 py-5 rounded-2xl text-sm font-bold uppercase tracking-widest text-white transition-all hover:opacity-90 btn-shine shadow-[0_10px_25px_rgba(163,74,40,0.3)] hover:scale-105 cursor-pointer"
+    style={{ backgroundColor: COLORS.accent }}
+  >
+    ПЕРЕГЛЯНУТИ МЕНЮ <ArrowRight className="w-5 h-5" />
+  </a>
+</div>
         </section>
 
         {/* ДЕТСКАЯ КОМНАТА */}

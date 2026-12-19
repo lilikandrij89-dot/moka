@@ -3,6 +3,7 @@ import { Routes, Route, Link, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { ArrowRight, Loader2 } from 'lucide-react';
 import { CONTACTS, MOKA_PHOTOS } from './shared/data';
+import mokaComplexLogo from './assets/logo-complex-dark.webp';
 
 // Code splitting: публичный сайт содержит только Ресторан и Кинотеатр (код админки полностью вынесен в сборку build:admin)
 const Restaurant = lazy(() => import('./restaurant/pages/Restaurant'));
@@ -36,11 +37,15 @@ function HomeHub() {
       {/* ЦЕНТРАЛЬНИЙ ЛОГОТИП */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 pointer-events-none flex flex-col items-center">
         <div className="absolute inset-0 bg-[#A34A28] blur-[40px] rounded-full opacity-35 scale-150" />
-        <div className="relative bg-[#232521]/75 md:bg-[#232521]/55 backdrop-blur-xl px-6 py-5 md:px-9 md:py-7 rounded-full shadow-[0_0_40px_rgba(0,0,0,0.45)] border border-white/20 flex flex-col items-center justify-center">
-          <h1 className="text-2xl md:text-4xl font-black text-white tracking-[0.2em] leading-none mb-1.5">
-            MOKA
-          </h1>
-          <div className="h-[2px] md:h-[3px] w-8 md:w-12 bg-[#D97952] rounded-full shadow-[0_0_10px_rgba(217,121,82,0.8)]" />
+        <div className="relative bg-[#232521]/82 md:bg-[#232521]/70 backdrop-blur-xl px-5 py-3 md:px-6 md:py-3.5 lg:px-7 lg:py-4 rounded-full shadow-[0_0_40px_rgba(0,0,0,0.45)] border border-white/20 flex flex-col items-center justify-center">
+          <h1 className="sr-only">MOKA — Ресторан та Кінотеатр у Маршинцях</h1>
+          <img
+            src={mokaComplexLogo}
+            alt="MOKA Complex — food & movies"
+            width={900}
+            height={322}
+            className="h-10 sm:h-11 md:h-12 lg:h-14 w-auto object-contain select-none drop-shadow-[0_2px_10px_rgba(0,0,0,0.35)]"
+          />
         </div>
       </div>
 
@@ -58,11 +63,11 @@ function HomeHub() {
         />
         <div className="absolute inset-0 bg-gradient-to-b from-[#DFDACF]/90 to-[#DFDACF]/72 md:group-hover:bg-[#DFDACF]/60 transition-colors duration-700" />
 
-        <div className="relative z-10 flex flex-col items-center text-center transform transition-transform duration-500 md:group-hover:scale-105 pb-12 md:pb-0 px-6 md:pr-20 lg:pr-24 w-full">
+        <div className="relative z-10 flex flex-col items-center text-center transform transition-transform duration-500 md:group-hover:scale-105 pb-12 md:pb-0 px-6 md:pr-28 lg:pr-32 xl:pr-36 w-full">
           <span className="text-3xl md:text-5xl text-[#A34A28] font-handwritten mb-1 md:mb-2 drop-shadow-sm">
             Смакуй
           </span>
-          <h2 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-black text-[#232521] tracking-widest uppercase mb-4 md:mb-6 drop-shadow-lg">
+          <h2 className="text-4xl sm:text-5xl lg:text-5xl xl:text-6xl 2xl:text-7xl font-black text-[#232521] tracking-widest uppercase mb-4 md:mb-6 drop-shadow-lg">
             Ресторан
           </h2>
           <span className="btn-shine inline-flex items-center gap-2 bg-[#232521] text-[#DFDACF] px-6 py-3.5 md:px-8 md:py-4 rounded-full text-xs md:text-sm uppercase tracking-widest font-black shadow-xl md:group-hover:bg-[#A34A28] md:group-hover:text-white transition-colors">
@@ -86,11 +91,11 @@ function HomeHub() {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#1a1b18]/92 to-[#232521]/68 md:group-hover:bg-[#232521]/55 transition-colors duration-700" />
 
-        <div className="relative z-10 flex flex-col items-center text-center transform transition-transform duration-500 md:group-hover:scale-105 pt-12 md:pt-0 px-6 md:pl-20 lg:pl-24 w-full">
+        <div className="relative z-10 flex flex-col items-center text-center transform transition-transform duration-500 md:group-hover:scale-105 pt-12 md:pt-0 px-6 md:pl-28 lg:pl-32 xl:pl-36 w-full">
           <span className="text-3xl md:text-5xl text-[#D97952] font-handwritten mb-1 md:mb-2 drop-shadow-sm">
             Дивись
           </span>
-          <h2 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-black text-[#DFDACF] tracking-widest uppercase mb-4 md:mb-6 drop-shadow-2xl">
+          <h2 className="text-4xl sm:text-5xl lg:text-5xl xl:text-6xl 2xl:text-7xl font-black text-[#DFDACF] tracking-widest uppercase mb-4 md:mb-6 drop-shadow-2xl">
             Кінотеатр
           </h2>
           <span className="btn-shine inline-flex items-center gap-2 bg-[#DFDACF] text-[#232521] px-6 py-3.5 md:px-8 md:py-4 rounded-full text-xs md:text-sm uppercase tracking-widest font-black shadow-xl md:group-hover:bg-[#A34A28] md:group-hover:text-white transition-colors border-2 border-transparent">

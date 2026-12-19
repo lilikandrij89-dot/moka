@@ -1,35 +1,44 @@
-import React from 'react';
-import { getWeekday, getMonthShort, isSessionPast } from '../../shared/helpers';
+import { getMonthShort, getWeekday, isSessionPast } from '../../shared/helpers';
 
-export default function DateSelector({ availableDates, selectedDate, handleDateChange, movie }) {
+export default function DateSelector({
+  availableDates,
+  selectedDate,
+  handleDateChange,
+  movie,
+}) {
   return (
-    <div className="w-full overflow-x-auto pt-4 pb-6 hide-scrollbar snap-x flex gap-3 px-4 sm:justify-center">
-      {availableDates.map(date => {
+    <div className="w-full overflow-x-auto pb-2 custom-scroll snap-x flex gap-2.5 sm:justify-center">
+      {availableDates.map((date) => {
         const isSelected = selectedDate && selectedDate.getTime() === date.getTime();
-        const isAllSessionsPast = movie 
-          ? movie.sessions.every(s => isSessionPast(date, s)) 
-          : false;
+        const isAllSessionsPast =
+          movie && Array.isArray(movie.sessions) && movie.sessions.length > 0
+            ? movie.sessions.every((s) => isSessionPast(date, s))
+            : false;
 
         return (
           <button
             key={date.getTime()}
+            type="button"
             disabled={isAllSessionsPast}
-            onClick={(e) => { 
-              e.stopPropagation(); 
-              if (isAllSessionsPast) return;
-              handleDateChange(date); 
+            onClick={(e) => {
+              e.stopPropagation();
+              if (!isAllSessionsPast) handleDateChange(date);
             }}
-            className={`shrink-0 snap-start px-5 py-3 rounded-[1.2rem] flex flex-col items-center justify-center transition-all duration-300 border-2 min-w-[80px]
-              ${isAllSessionsPast ? 'opacity-40 grayscale cursor-not-allowed' : 'cursor-pointer'}
-              ${isSelected 
-                ? 'bg-[#A34A28] border-[#A34A28] text-white shadow-[0_10px_20px_rgba(163,74,40,0.3)] scale-105 z-10' 
-                : 'bg-white/50 border-white text-[#232521]/60 hover:bg-white hover:text-[#A34A28]'
-              }
-            `}
+            className={`shrink-0 snap-start min-w-[72px] px-3.5 py-2.5 rounded-xl border text-center transition-colors ${
+              isAllSessionsPast
+                ? 'opacity-40 cursor-not-allowed bg-white/50 border-transparent'
+                : isSelected
+                  ? 'bg-[#A34A28] border-[#A34A28] text-white cursor-pointer'
+                  : 'bg-white border-[#232521]/10 text-[#232521] hover:border-[#A34A28] cursor-pointer'
+            }`}
           >
-            <span className="text-[10px] uppercase tracking-widest font-black mb-1">{getWeekday(date)}</span>
-            <span className="text-xl font-black leading-none">{date.getDate()}</span>
-            <span className="text-[10px] font-bold mt-1 opacity-80">{getMonthShort(date)}</span>
+            <span className="block text-[11px] font-medium opacity-80 capitalize">
+              {getWeekday(date)}
+            </span>
+            <span className="block text-lg font-bold tabular-nums leading-tight">
+              {date.getDate()}
+            </span>
+            <span className="block text-[11px] opacity-80">{getMonthShort(date)}</span>
           </button>
         );
       })}

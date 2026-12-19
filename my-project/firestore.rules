@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    // Афиша фильмов: читают все, редактируют только админы
+    match /movies/{movieId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Промокоды: запрещён list (нельзя скачать все коды!), разрешён точечный get по коду
+    match /promos/{promoCode} {
+      allow get: if isSignedIn();
+      allow list, write: if isAdmin();
+    }
+
+    // Занятые места по сеансам
+    match /sessions/{sessionId} {
+      allow read: if true;
+      allow create, update: if isSignedIn()
+        && request.resource.data.keys().hasOnly(['bookedSeats'])
+        && request.resource.data.bookedSeats is list
+        && request.resource.data.bookedSeats.size() <= 30;
+      allow delete: if isAdmin();
+    }
+
+    // Заказы кинотеатра: онлайн-клиент может забронировать максимум 6 мест за раз, касса/админ — до 30
+    match /orders/{orderId} {
+      allow create: if isSignedIn()
+        && request.resource.data.customerName is string
+        && request.resource.data.customerName.size() > 0
+        && request.resource.data.customerName.size() <= 100
+        && request.resource.data.seats is list
+        && request.resource.data.seats.size() > 0
+        && (isAdmin() ? request.resource.data.seats.size() <= 30 : request.resource.data.seats.size() <= 6)
+        && request.resource.data.totalPrice is number
+        && request.resource.data.totalPrice >= 0;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Брони ресторана: клиенты могут только создавать, читать/менять статусы — только админ
+    match /restaurant_bookings/{bookingId} {
+      allow create: if isSignedIn()
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.phone is string
+        && request.resource.data.date is string
+        && request.resource.data.time is string;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Синхронизация второго экрана кассы между разными устройствами
+    match /pos_display/{screenId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}

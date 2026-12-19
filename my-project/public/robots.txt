@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /moka-admin-secret-hub
+Disallow: /customer-screen
 
-Sitemap: https://твій-домен.web.app/sitemap.xml
+Sitemap: https://mokarest.pp.ua/sitemap.xml

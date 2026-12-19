@@ -1,0 +1,1033 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MOKA — Интерактивный аудит и примеры «Сейчас vs Как будет»</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --beige: #DFDACF;
+      --cream: #F6F2EB;
+      --dark: #232521;
+      --dark-2: #2D302B;
+      --terra: #A34A28;
+      --terra-light: #D97952;
+      --muted: #5B5650;
+      --ok: #15803D;
+      --warn: #B45309;
+      --danger: #B91C1C;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--beige);
+      color: var(--dark);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-hand { font-family: 'Caveat', cursive; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 80px;
+    }
+
+    /* Header */
+    .hero {
+      background: var(--dark);
+      color: var(--cream);
+      border-radius: 32px;
+      padding: 36px 32px;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .badge-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.14);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #DFDACF;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(26px, 3.6vw, 40px);
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 720px;
+      color: rgba(223, 218, 207, 0.85);
+      font-size: 16px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .stat {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 18px;
+      padding: 14px 16px;
+    }
+
+    .stat-num {
+      font-size: 26px;
+      font-weight: 900;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: rgba(223, 218, 207, 0.78);
+      margin-top: 4px;
+      font-weight: 700;
+    }
+
+    /* Filter Bar */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+      position: sticky;
+      top: 12px;
+      z-index: 30;
+      background: rgba(223, 218, 207, 0.92);
+      backdrop-filter: blur(10px);
+      padding: 10px;
+      border-radius: 18px;
+      border: 1px solid rgba(35, 37, 33, 0.1);
+    }
+
+    .filter-btn {
+      border: 1px solid rgba(35, 37, 33, 0.14);
+      background: var(--cream);
+      color: var(--dark);
+      padding: 9px 16px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+
+    .filter-btn:hover { border-color: var(--terra); }
+    .filter-btn.active {
+      background: var(--dark);
+      color: var(--cream);
+      border-color: var(--dark);
+    }
+
+    /* Finding Card */
+    .cards {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .card {
+      background: var(--cream);
+      border-radius: 26px;
+      border: 1px solid rgba(35, 37, 33, 0.1);
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(35, 37, 33, 0.05);
+    }
+
+    .card.hidden { display: none; }
+
+    .card-head {
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid rgba(35, 37, 33, 0.08);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .tag-high { background: #FEE2E2; color: #991B1B; }
+    .tag-med { background: #FEF3C7; color: #92400E; }
+    .tag-skill { background: #E7E2D8; color: #232521; }
+
+    .card-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--dark);
+    }
+
+    .card-file {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(35, 37, 33, 0.06);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .card-desc {
+      padding: 14px 24px 0;
+      margin: 0;
+      color: #3E3D39;
+      font-size: 14.5px;
+    }
+
+    /* Before / After Grid */
+    .compare {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      padding: 18px 24px 24px;
+    }
+
+    @media (max-width: 780px) {
+      .compare { grid-template-columns: 1fr; }
+    }
+
+    .pane {
+      border-radius: 20px;
+      border: 1px solid rgba(35, 37, 33, 0.1);
+      background: #FFFFFF;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .pane-label {
+      padding: 9px 14px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(35, 37, 33, 0.07);
+    }
+
+    .pane-before .pane-label { background: #FEF2F2; color: #991B1B; }
+    .pane-after .pane-label { background: #ECFDF5; color: #166534; }
+
+    .pane-body {
+      padding: 18px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    /* Specific visual demos */
+    .demo-dark {
+      background: #232521;
+      color: #FFFFFF;
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .demo-beige {
+      background: #DFDACF;
+      color: #232521;
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .ratio-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .ratio-fail { background: #FEE2E2; color: #991B1B; }
+    .ratio-pass { background: #DCFCE7; color: #166534; }
+
+    /* Demo 2: Marquee with Pause */
+    .marquee-wrap {
+      overflow: hidden;
+      border-radius: 14px;
+      background: #DFDACF;
+      padding: 10px 0;
+      position: relative;
+    }
+    .marquee-track {
+      display: flex;
+      gap: 10px;
+      width: max-content;
+      animation: demo-marquee 14s linear infinite;
+    }
+    .marquee-track.paused { animation-play-state: paused; }
+    .marquee-track img {
+      width: 96px;
+      height: 68px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 2px solid #fff;
+    }
+    @keyframes demo-marquee {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
+    }
+
+    .pause-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #232521;
+      color: #DFDACF;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .pause-ctrl:hover { background: #A34A28; color: #fff; }
+
+    /* Demo 3: Motion Shine vs Tactile Press */
+    .btn-demo-old {
+      position: relative;
+      overflow: hidden;
+      background: #A34A28;
+      color: #fff;
+      border: none;
+      padding: 13px 26px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 300ms ease;
+    }
+    .btn-demo-old:hover { transform: scale(1.07); }
+    .btn-demo-old::after {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 50%; height: 100%;
+      background: linear-gradient(to right, rgba(255,255,255,0), rgba(255,255,255,0.35), rgba(255,255,255,0));
+      transform: skewX(-20deg);
+      animation: demo-shine 2.5s infinite;
+    }
+    @keyframes demo-shine {
+      0% { left: -100%; }
+      30% { left: 120%; }
+      100% { left: 120%; }
+    }
+
+    .btn-demo-new {
+      position: relative;
+      overflow: hidden;
+      background: #A34A28;
+      color: #fff;
+      border: none;
+      padding: 13px 26px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 160ms cubic-bezier(0.2, 0, 0, 1), transform 150ms ease-out;
+    }
+    .btn-demo-new:hover { background: #8A3B1E; }
+    .btn-demo-new:active { transform: scale(0.96); }
+
+    /* Demo 4: Keyboard Focus + iOS Input */
+    .demo-movie-card {
+      background: #1F211D;
+      color: #fff;
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      border: 2px solid transparent;
+      text-align: left;
+      width: 100%;
+      font-family: inherit;
+    }
+    .demo-movie-card.focused-ring {
+      outline: 3px solid #D97952;
+      outline-offset: 3px;
+    }
+    .demo-movie-card img {
+      width: 48px; height: 64px; object-fit: cover; border-radius: 8px;
+    }
+
+    .demo-input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(35, 37, 33, 0.2);
+      font-family: inherit;
+      font-weight: 700;
+      color: #232521;
+    }
+    .demo-input.good:focus {
+      outline: 2px solid #A34A28;
+      outline-offset: 2px;
+      border-color: #A34A28;
+    }
+
+    /* Demo 6: Admin Modal vs window.confirm */
+    .fake-browser-confirm {
+      background: #F3F4F6;
+      border: 1px solid #D1D5DB;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 13px;
+      color: #111827;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+    }
+    .fake-moka-confirm {
+      background: #F6F2EB;
+      border: 2px solid rgba(163, 74, 40, 0.25);
+      border-radius: 18px;
+      padding: 16px;
+      font-size: 13px;
+    }
+
+    /* Bars for Web Perf */
+    .bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .bar-track {
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(35, 37, 33, 0.1);
+      overflow: hidden;
+    }
+    .bar-fill-bad { height: 100%; background: #DC2626; border-radius: 999px; }
+    .bar-fill-good { height: 100%; background: #16A34A; border-radius: 999px; }
+
+    .code-note {
+      background: #232521;
+      color: #DFDACF;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .marquee-track, .btn-demo-old::after { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="hero-top">
+        <span class="badge-brand">MOKA Complex · Multi-Skill Audit</span>
+        <a href="/" style="color:#DFDACF; font-size:13px; font-weight:800; text-decoration:underline;">← Вернуться на сайт MOKA</a>
+      </div>
+      <h1>Что можно улучшить в MOKA: «Сейчас» vs «Как будет»</h1>
+      <p>
+        Интерактивный разбор по 6 скиллам: <strong>better-interface</strong> (a11y, цвета, типографика, UI, тексты),
+        <strong>design-motion-principles</strong>, <strong>web-perf</strong>, <strong>code-review</strong> и <strong>devils-advocate</strong>.
+        Дизайн-стиль MOKA сохраняется — улучшаем только читаемость, удобство, скорость и защиту.
+      </p>
+
+      <div class="summary-grid">
+        <div class="stat">
+          <div class="stat-num" style="color:#FCA5A5;">6</div>
+          <div class="stat-label">Высокий приоритет (HIGH)</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" style="color:#FCD34D;">6</div>
+          <div class="stat-label">Средний приоритет (MEDIUM)</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" style="color:#86EFAC;">770 → ~430 kB</div>
+          <div class="stat-label">Потенциал ускорения JS</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" style="color:#DFDACF;">2.24 → 5.44:1</div>
+          <div class="stat-label">Исправление контраста WCAG</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Фильтры -->
+    <div class="filters" role="toolbar" aria-label="Фильтр по скиллам">
+      <button class="filter-btn active" data-filter="all">Все пункты (12)</button>
+      <button class="filter-btn" data-filter="design">Дизайн &amp; A11y (better-interface)</button>
+      <button class="filter-btn" data-filter="motion">Анимации (design-motion)</button>
+      <button class="filter-btn" data-filter="perf">Скорость (web-perf)</button>
+      <button class="filter-btn" data-filter="security">Код &amp; Стресс-тест (devils-advocate)</button>
+    </div>
+
+    <main class="cards">
+
+      <!-- 1. Контраст цветов -->
+      <article class="card" data-cat="design">
+        <div class="card-head">
+          <div>
+            <div class="tags">
+              <span class="tag tag-high">HIGH</span>
+              <span class="tag tag-skill">better-colors · WCAG 1.4.3</span>
+            </div>
+            <h2 class="card-title">1. Терракота #A34A28 и приглушённые подписи не проходят контраст AA</h2>
+          </div>
+          <span class="card-file">Restaurant.jsx · App.jsx · Footer.jsx</span>
+        </div>
+        <p class="card-desc">
+          Измеренный контраст <code>#A34A28</code> на тёмном <code>#232521</code> всего <strong>2.63:1</strong> (нужно ≥ 4.5:1 для текста и ≥ 3:1 для крупного). Номера меню <code>01–04</code> (<code>#232521/40</code>) — всего <strong>2.24:1</strong>, копирайт футера (<code>#DFDACF/50</code>) — <strong>3.90:1</strong>.
+        </p>
+        <div class="compare">
+          <div class="pane pane-before">
+            <div class="pane-label">Сейчас <span class="ratio-pill ratio-fail">2.63:1 / 2.24:1 FAIL</span></div>
+            <div class="pane-body">
+              <div class="demo-dark">
+                <div style="font-size:22px; font-weight:300; letter-spacing:0.1em;">СТРАВИ <strong style="color:#A34A28; font-weight:800;">MOKA</strong></div>
+                <div class="font-hand" style="font-size:28px; color:#A34A28; margin-top:4px;">близьких.</div>
+                <div style="font-size:11px; color:rgba(223,218,207,0.5); margin-top:10px; letter-spacing:0.12em;">© 2026 MOKA. ВСІ ПРАВА ЗАХИЩЕНО.</div>
+              </div>
+              <div class="demo-beige">
+                <div style="font-size:13px; font-weight:800; color:rgba(35,37,33,0.4); letter-spacing:0.12em;">01</div>
+                <div style="font-size:20px; font-weight:400; letter-spacing:0.08em;">САЛАТИ ТА ЗАКУСКИ</div>
+              </div>
+            </div>
+          </div>
+          <div class="pane pane-after">
+            <div class="pane-label">Как будет <span class="ratio-pill ratio-pass">5.44:1 / 5.14:1 PASS AA</span></div>
+            <div class="pane-body">
+              <div class="demo-dark">
+                <div style="font-size:22px; font-weight:300; letter-spacing:0.1em;">СТРАВИ <strong style="color:#D97952; font-weight:800;">MOKA</strong></div>
+                <div class="font-hand" style="font-size:28px; color:#D97952; margin-top:4px;">близьких.</div>
+                <div style="font-size:11px; color:rgba(223,218,207,0.78); margin-top:10px; letter-spacing:0.12em;">© 2026 MOKA. ВСІ ПРАВА ЗАХИЩЕНО.</div>
+              </div>
+              <div class="demo-beige">
+                <div style="font-size:13px; font-weight:800; color:rgba(35,37,33,0.72); letter-spacing:0.12em;">01</div>
+                <div style="font-size:20px; font-weight:400; letter-spacing:0.08em;">САЛАТИ ТА ЗАКУСКИ</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2. Бегущая галерея с паузой -->
+      <article class="card" data-cat="design">
+        <div class="card-head">
+          <div>
+            <div class="tags">
+              <span class="tag tag-high">HIGH</span>
+              <span class="tag tag-skill">better-accessibility · WCAG 2.2.2</span>
+            </div>
+            <h2 class="card-title">2. Крутящаяся галерея кинотеатра: добавить кнопку «Пауза / Відтворити»</h2>
+          </div>
+          <span class="card-file">src/cinema/pages/Cinema.jsx:609</span>
+        </div>
+        <p class="card-desc">
+          Твоя 3-рядная бегущая галерея остаётся, но по стандарту WCAG 2.2.2 любой авто-движущийся контент дольше 5 секунд должен иметь видимую кнопку паузы (на телефоне нет hover, а по движущимся фото сложнее попасть пальцем). Попробуй нажать кнопку справа:
+        </p>
+        <div class="compare">
+          <div class="pane pane-before">
+            <div class="pane-label">Сейчас <span>Нет контроля паузы на телефоне</span></div>
+            <div class="pane-body">
+              <div style="text-align:center; font-size:24px;" class="font-hand">Галерея кінотеатру</div>
+              <div class="marquee-wrap">
+                <div class="marquee-track">
+                  <img src="https://mokarest.pp.ua/restaurant/img/screening-4.webp" alt="Зал" />
+                  <img src="https://mokarest.pp.ua/restaurant/img/hall.webp" alt="Ресторан" />
+                  <img src="https://mokarest.pp.ua/og-kino.jpg" alt="Кіно" />
+                  <img src="https://mokarest.pp.ua/restaurant/img/lounge-red.webp" alt="Лаунж" />
+                  <img src="https://mokarest.pp.ua/restaurant/img/screening-4.webp" alt="Зал" />
+                  <img src="https://mokarest.pp.ua/restaurant/img/hall.webp" alt="Ресторан" />
+                  <img src="https://mokarest.pp.ua/og-kino.jpg" alt="Кіно" />
+                  <img src="https://mokarest.pp.ua/restaurant/img/lounge-red.webp" alt="Лаунж" />
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="pane pane-after">
+            <div class="pane-label">Как будет <span>Крутится + кнопка паузы</span></div>
+            <div class="pane-body">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <span class="font-hand" style="font-size:24px;">Галерея кінотеатру</span>
+                <button type="button" class="pause-ctrl" id="toggleMarquee">⏸ Пауза</button>
+              </div>
+              <div class="marquee-wrap">
+                <div class="marquee-track" id="demoMarquee">
+                  <img src="https://mokarest.pp.ua/restaurant/img/screening-4.webp" alt="Зал" />
+                  <img src="https://mokarest.pp.ua/restaurant/img/hall.webp" alt="Ресторан" />
+                  <img src="https://mokarest.pp.ua/og-kino.jpg" alt="Кіно" />
+                  <img src="https://mokarest.pp.ua/restaurant/img/lounge-red.webp" alt="Лаунж" />
+                  <img src="https://mokarest.pp.ua/restaurant/img/screening-4.webp" alt="Зал" />
+                  <img src="https://mokarest.pp.ua/restaurant/img/hall.webp" alt="Ресторан" />
+                  <img src="https://mokarest.pp.ua/og-kino.jpg" alt="Кіно" />
+                  <img src="https://mokarest.pp.ua/restaurant/img/lounge-red.webp" alt="Лаунж" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3. Клавиатурная доступность карточек + iOS 16px инпуты -->
+      <article class="card" data-cat="design">
+        <div class="card-head">
+          <div>
+            <div class="tags">
+              <span class="tag tag-high">HIGH</span>
+              <span class="tag tag-skill">better-accessibility · better-typography</span>
+            </div>
+            <h2 class="card-title">3. Доступность карточек с клавиатуры и защита от автозума на iPhone (16px)</h2>
+          </div>
+          <span class="card-file">Cinema.jsx:526 · BookingModal.jsx · Admin.jsx</span>
+        </div>
+        <p class="card-desc">
+          1) Карточки фильмов сделаны через <code>&lt;article onClick&gt;</code> — по <code>Tab</code> на них нельзя попасть.<br/>
+          2) Все <code>&lt;input&gt;</code> имеют <code>text-sm</code> (14px) — iOS Safari на iPhone автоматически приближает экран при тапе на поле ввода. Плюс на инпутах стоит <code>outline-none</code> без чёткого focus-кольца.
+        </p>
+        <div class="compare">
+          <div class="pane pane-before">
+            <div class="pane-label">Сейчас <span>Нет фокуса на карточке · input 14px (зум iOS)</span></div>
+            <div class="pane-body">
+              <div class="demo-movie-card" style="cursor:pointer;">
+                <img src="https://cdn.planetakino.ua/30298_dune-part-three-en_2026/Media/Posters/vertical/opt_51b94d48-bb96-4ecc-b617-ff58ff8935d8.webp" alt="Дюна" />
+                <div>
+                  <div style="font-weight:800; font-size:15px;">Дюна: Частина третя</div>
+                  <div style="font-size:11px; color:#999;">&lt;article onClick&gt; — Tab пропускает</div>
+                </div>
+              </div>
+              <input class="demo-input" style="font-size:14px; outline:none;" placeholder="+380... (14px → зум на iPhone)" />
+            </div>
+          </div>
+          <div class="pane pane-after">
+            <div class="pane-label">Как будет <span>Tab + Enter работают · input 16px на мобиле</span></div>
+            <div class="pane-body">
+              <button type="button" class="demo-movie-card focused-ring" style="cursor:pointer;">
+                <img src="https://cdn.planetakino.ua/30298_dune-part-three-en_2026/Media/Posters/vertical/opt_51b94d48-bb96-4ecc-b617-ff58ff8935d8.webp" alt="Дюна" />
+                <div>
+                  <div style="font-weight:800; font-size:15px;">Дюна: Частина третя</div>
+                  <div style="font-size:11px; color:#D97952; font-weight:700;">Фокус виден · Enter открывает зал</div>
+                </div>
+              </button>
+              <input class="demo-input good" style="font-size:16px;" placeholder="+380955859995 (16px → без зума iOS)" />
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 4. Анимации кнопок (design-motion-principles) -->
+      <article class="card" data-cat="motion">
+        <div class="card-head">
+          <div>
+            <div class="tags">
+              <span class="tag tag-med">MEDIUM</span>
+              <span class="tag tag-skill">design-motion-principles · better-ui</span>
+            </div>
+            <h2 class="card-title">4. Кнопки: тактильное нажатие scale(0.96) вместо бесконечного блика и transition-all</h2>
+          </div>
+          <span class="card-file">index.css · 23 места с transition-all</span>
+        </div>
+        <p class="card-desc">
+          По линзам Emil Kowalski &amp; Jakub Krehel: бесконечный <code>btn-shine</code> отвлекает взгляд от афиши, а <code>transition-all</code> в 23 местах заставляет браузер пересчитывать лишние свойства. Попробуй навести и <strong>нажать</strong> обе кнопки:
+        </p>
+        <div class="compare">
+          <div class="pane pane-before">
+            <div class="pane-label">Сейчас <span>Бесконечный блик + scale(1.07) + transition-all</span></div>
+            <div class="pane-body" style="align-items:center; padding:28px;">
+              <button type="button" class="btn-demo-old">Забронювати →</button>
+              <span style="font-size:12px; color:#5B5650;">Блик крутится вечно, при клике нет отдачи</span>
+            </div>
+          </div>
+          <div class="pane pane-after">
+            <div class="pane-label">Как будет <span>Чистый hover + тактильный active:scale(0.96)</span></div>
+            <div class="pane-body" style="align-items:center; padding:28px;">
+              <button type="button" class="btn-demo-new">Забронювати →</button>
+              <span style="font-size:12px; color:#166534; font-weight:700;">Зажми кнопку — ощути мягкое нажатие 150ms</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 5. Scroll chaining + scroll-padding-top -->
+      <article class="card" data-cat="design">
+        <div class="card-head">
+          <div>
+            <div class="tags">
+              <span class="tag tag-med">MEDIUM</span>
+              <span class="tag tag-skill">better-ui · better-layout</span>
+            </div>
+            <h2 class="card-title">5. Залипание скролла в модалках и фокус под фиксированной шапкой</h2>
+          </div>
+          <span class="card-file">index.css · ModalShell.jsx · BookingModal.jsx</span>
+        </div>
+        <p class="card-desc">
+          В 9 скроллящихся контейнерах модалок нет <code>overscroll-behavior: contain</code> (на телефоне скролл «пробивает» фон), а на <code>html</code> не задан <code>scroll-padding-top: 96px</code> (при переходе по Tab к элементам выше сгиба их перекрывает фиксированный Navbar).
+        </p>
+        <div class="compare">
+          <div class="pane pane-before">
+            <div class="pane-label">Сейчас</div>
+            <div class="pane-body">
+              <div class="code-note">html { scroll-behavior: smooth; }<br/>/* в модалках: */<br/>className="overflow-y-auto custom-scroll"</div>
+            </div>
+          </div>
+          <div class="pane pane-after">
+            <div class="pane-label">Как будет</div>
+            <div class="pane-body">
+              <div class="code-note">html { scroll-behavior: smooth; scroll-padding-top: 96px; }<br/>/* в модалках: */<br/>className="overflow-y-auto overscroll-contain custom-scroll"</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 6. Единый словарь кнопок (better-writing) -->
+      <article class="card" data-cat="design">
+        <div class="card-head">
+          <div>
+            <div class="tags">
+              <span class="tag tag-med">MEDIUM</span>
+              <span class="tag tag-skill">better-writing</span>
+            </div>
+            <h2 class="card-title">6. Разнобой в текстах кнопок кинотеатра («Купити» vs «Забронювати»)</h2>
+          </div>
+          <span class="card-file">cinema/Navbar.jsx:90 · Cinema.jsx:590</span>
+        </div>
+        <p class="card-desc">
+          На одной странице гостю обещают «Купити квитки» и «Придбати квитки легко», а внутри модалки — «Забронювати місця (оплата на касі)». Единый честный словарь снимает лишние вопросы на кассе.
+        </p>
+        <div class="compare">
+          <div class="pane pane-before">
+            <div class="pane-label">Сейчас <span>Противоречие ожиданий</span></div>
+            <div class="pane-body" style="font-size:14px;">
+              <div>• Мобильное меню: <strong>«Купити квитки»</strong></div>
+              <div>• Блок #book: <strong>«Придбати квитки легко»</strong></div>
+              <div>• Модалка: <strong>«Забронювати місця (оплата на касі)»</strong></div>
+            </div>
+          </div>
+          <div class="pane pane-after">
+            <div class="pane-label">Как будет <span>Один понятный сценарий</span></div>
+            <div class="pane-body" style="font-size:14px;">
+              <div>• Мобильное меню: <strong>«Забронювати квитки»</strong></div>
+              <div>• Блок #book: <strong>«Забронюйте місця онлайн — оплата на касі перед сеансом»</strong></div>
+              <div>• Подзаголовок афиши: <strong>«Афіша 17–23 грудня · Зал на 30 крісел»</strong></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 7. Производительность: ре-рендеры при скролле -->
+      <article class="card" data-cat="perf">
+        <div class="card-head">
+          <div>
+            <div class="tags">
+              <span class="tag tag-high">HIGH</span>
+              <span class="tag tag-skill">web-perf · design-motion</span>
+            </div>
+            <h2 class="card-title">7. Страницы Restaurant и Cinema перерисовываются 60 раз в секунду при скролле</h2>
+          </div>
+          <span class="card-file">Restaurant.jsx:103 · Cinema.jsx:169</span>
+        </div>
+        <p class="card-desc">
+          <code>setScrollY(window.scrollY)</code> на каждом кадре скролла заставляет React заново рендерить всю страницу (включая 30 картинок галереи!). Хотя <code>scrollY</code> нужен всего для двух флагов: <code>scrollY &gt; 50</code> (шапка) и <code>scrollY &gt; 500</code> (кнопка «Вверх»).
+        </p>
+        <div class="compare">
+          <div class="pane pane-before">
+            <div class="pane-label">Сейчас <span>~60 ре-рендеров в секунду при скролле</span></div>
+            <div class="pane-body">
+              <div class="bar-row">
+                <span>Нагрузка на главный поток (сдвиг на 2000px)</span>
+                <div class="bar-track"><div class="bar-fill-bad" style="width:92%"></div></div>
+                <span style="color:#991B1B; font-size:12px;">~120 полных ре-рендеров компонента</span>
+              </div>
+            </div>
+          </div>
+          <div class="pane pane-after">
+            <div class="pane-label">Как будет <span>Всего 2 ре-рендера за всю прокрутку</span></div>
+            <div class="pane-body">
+              <div class="bar-row">
+                <span>Булевы флаги isScrolled / showTop</span>
+                <div class="bar-track"><div class="bar-fill-good" style="width:6%"></div></div>
+                <span style="color:#166534; font-size:12px;">2 ре-рендера (экономия CPU и батареи на телефонах)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 8. Производительность: Code Splitting + чистка three.js -->
+      <article class="card" data-cat="perf">
+        <div class="card-head">
+          <div>
+            <div class="tags">
+              <span class="tag tag-high">HIGH</span>
+              <span class="tag tag-skill">web-perf · debug-optimize-lcp</span>
+            </div>
+            <h2 class="card-title">8. Единый JS-бандл 770 kB + неиспользуемые 3D-пакеты в package.json</h2>
+          </div>
+          <span class="card-file">App.jsx:6-9 · package.json:13-22</span>
+        </div>
+        <p class="card-desc">
+          Обычный гость на <code>/</code> или <code>/restaurant</code> скачивает весь код админки и кассы. А в <code>package.json</code> установлены <code>three</code>, <code>@react-three/fiber</code>, <code>@react-three/drei</code>, которые нигде не используются. Плюс Hero-фото без <code>fetchPriority="high"</code>.
+        </p>
+        <div class="compare">
+          <div class="pane pane-before">
+            <div class="pane-label">Сейчас <span>1 монолитный чанк</span></div>
+            <div class="pane-body">
+              <div class="bar-row">
+                <span>dist/assets/index.js — 770 kB (229 kB gzip)</span>
+                <div class="bar-track"><div class="bar-fill-bad" style="width:100%"></div></div>
+                <span style="font-size:12px; color:#5B5650;">Гость грузит Admin + Cashier + Cinema + Restaurant сразу</span>
+              </div>
+            </div>
+          </div>
+          <div class="pane pane-after">
+            <div class="pane-label">Как будет <span>React.lazy() + vendor-чанк Firebase</span></div>
+            <div class="pane-body">
+              <div class="bar-row">
+                <span>Начальная загрузка /restaurant — ~420 kB (~125 kB gzip)</span>
+                <div class="bar-track"><div class="bar-fill-good" style="width:55%"></div></div>
+                <span style="font-size:12px; color:#166534;">Админка грузится только при заходе на /moka-admin-secret-hub</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 9. Админка: фирменный Confirm вместо window.confirm -->
+      <article class="card" data-cat="design">
+        <div class="card-head">
+          <div>
+            <div class="tags">
+              <span class="tag tag-med">MEDIUM</span>
+              <span class="tag tag-skill">better-writing · better-ui</span>
+            </div>
+            <h2 class="card-title">9. Админка: заменить системный window.confirm() на фирменную модалку</h2>
+          </div>
+          <span class="card-file">Admin.jsx:153, 189, 211, 232, 267</span>
+        </div>
+        <p class="card-desc">
+          При отмене заказа или удалении фильма всплывает серый системный <code>window.confirm</code> с кнопками «ОК / Отмена». Фирменный диалог на базе <code>ModalShell</code> чётко показывает, какие места освободятся, и выделяет опасное действие красной кнопкой с глаголом.
+        </p>
+        <div class="compare">
+          <div class="pane pane-before">
+            <div class="pane-label">Сейчас <span>window.confirm (ОК / Отмена)</span></div>
+            <div class="pane-body">
+              <div class="fake-browser-confirm">
+                <div style="font-weight:700; margin-bottom:6px;">localhost:5173 говорит</div>
+                <div style="margin-bottom:14px;">Скасувати замовлення "Дюна" (3-3, 3-4) та звільнити місця в залі?</div>
+                <div style="display:flex; justify-content:flex-end; gap:8px;">
+                  <span style="padding:5px 14px; border-radius:6px; background:#2563EB; color:#fff; font-weight:700; font-size:12px;">OK</span>
+                  <span style="padding:5px 14px; border-radius:6px; border:1px solid #9CA3AF; font-size:12px;">Отмена</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="pane pane-after">
+            <div class="pane-label">Как будет <span>Фирменный диалог MOKA Admin</span></div>
+            <div class="pane-body">
+              <div class="fake-moka-confirm">
+                <div style="font-weight:900; font-size:15px; color:#232521;">Скасувати замовлення?</div>
+                <div style="color:#5B5650; margin:6px 0 12px;">Фільм «Дюна: Частина третя» · 16:30. Крісла <strong>3-3, 3-4</strong> одразу стануть вільними на сайті та в касі.</div>
+                <div style="display:flex; gap:8px;">
+                  <span style="flex:1; text-align:center; padding:8px; border-radius:10px; background:#DC2626; color:#fff; font-weight:800; font-size:12px;">Скасувати і звільнити</span>
+                  <span style="padding:8px 14px; border-radius:10px; background:#DFDACF; color:#232521; font-weight:800; font-size:12px;">Назад</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 10. Стресс-тест безопасности (devils-advocate) -->
+      <article class="card" data-cat="security">
+        <div class="card-head">
+          <div>
+            <div class="tags">
+              <span class="tag tag-high">HIGH</span>
+              <span class="tag tag-skill">devils-advocate · Безопасность</span>
+            </div>
+            <h2 class="card-title">10. Защита от выкупа всего зала ботом / шутником без предоплаты</h2>
+          </div>
+          <span class="card-file">Cinema.jsx · firestore.rules · firebase.js</span>
+        </div>
+        <p class="card-desc">
+          Жёсткий разбор: сейчас анонимный пользователь может выбрать все 30 кресел и одним кликом забить весь сеанс бесплатно. Пока нет онлайн-эквайринга, нужны минимум 3 барьера: лимит <strong>до 6 мест</strong> в одной онлайн-брони, деплой <code>firestore.rules</code> + Cloud Functions и включённый <strong>reCAPTCHA v3 App Check</strong> на проде.
+        </p>
+        <div class="compare">
+          <div class="pane pane-before">
+            <div class="pane-label">Сейчас <span>Уязвимо на проде</span></div>
+            <div class="pane-body" style="font-size:13.5px;">
+              <div>❌ Можно выбрать и заблокировать 30 из 30 мест за 1 бронь</div>
+              <div>❌ Старые токены Telegram ещё не отозваны в @BotFather</div>
+              <div>❌ <code>firestore.rules</code> и <code>functions/</code> пока не задеплоены в Firebase</div>
+            </div>
+          </div>
+          <div class="pane pane-after">
+            <div class="pane-label">Как будет <span>Защищённый прод</span></div>
+            <div class="pane-body" style="font-size:13.5px;">
+              <div>✅ Лимит 6 мест на 1 онлайн-бронь (для групп 7+ — звонок в кассу)</div>
+              <div>✅ <code>firebase deploy --only firestore:rules,functions</code> + новые секреты</div>
+              <div>✅ Рабочий ключ <code>VITE_RECAPTCHA_V3_SITE_KEY</code> в прод-сборке</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 11. Code Review: дублирование Navbar & Footer -->
+      <article class="card" data-cat="security">
+        <div class="card-head">
+          <div>
+            <div class="tags">
+              <span class="tag tag-med">MEDIUM</span>
+              <span class="tag tag-skill">code-review · Duplicated Code</span>
+            </div>
+            <h2 class="card-title">11. Дублирование Navbar и Footer между Рестораном и Кинотеатром</h2>
+          </div>
+          <span class="card-file">restaurant/Footer.jsx · cinema/Footer.jsx</span>
+        </div>
+        <p class="card-desc">
+          Оба <code>Navbar</code> и оба <code>Footer</code> совпадают на ~85%. Любое изменение графика работы, адреса или кнопки соцсетей приходится дублировать в 2 файлах (code smell <em>Shotgun Surgery</em>).
+        </p>
+        <div class="compare">
+          <div class="pane pane-before">
+            <div class="pane-label">Сейчас <span>4 почти одинаковых файла</span></div>
+            <div class="pane-body">
+              <div class="code-note">src/restaurant/components/Navbar.jsx<br/>src/cinema/components/Navbar.jsx<br/>src/restaurant/components/Footer.jsx<br/>src/cinema/components/Footer.jsx</div>
+            </div>
+          </div>
+          <div class="pane pane-after">
+            <div class="pane-label">Как будет <span>2 общих параметризованных компонента</span></div>
+            <div class="pane-body">
+              <div class="code-note">&lt;SiteNavbar variant="cinema" ... /&gt;<br/>&lt;SiteFooter variant="restaurant" ... /&gt;</div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 12. Плавные переходы модалок и шагов (motion gaps) -->
+      <article class="card" data-cat="motion">
+        <div class="card-head">
+          <div>
+            <div class="tags">
+              <span class="tag tag-med">MEDIUM</span>
+              <span class="tag tag-skill">design-motion-principles · Motion Gaps</span>
+            </div>
+            <h2 class="card-title">12. Валидация на submit вместо заблокированной кнопки + плавные шаги формы</h2>
+          </div>
+          <span class="card-file">restaurant/BookingModal.jsx · cinema/BookingModal.jsx</span>
+        </div>
+        <p class="card-desc">
+          Сейчас кнопка «Підтвердити» просто неактивна (<code>disabled={!isAgreed}</code>) — если человек забыл галочку, он тыкает в серую кнопку и не понимает, почему ничего не происходит. Лучше оставлять кнопку кликабельной и при клике мягко подсвечивать чекбокс с подсказкой «Підтвердіть згоду».
+        </p>
+        <div class="compare">
+          <div class="pane pane-before">
+            <div class="pane-label">Сейчас <span>Молчаливая заблокированная кнопка</span></div>
+            <div class="pane-body" style="align-items:center;">
+              <button type="button" disabled style="width:100%; padding:12px; border-radius:12px; background:#A34A28; opacity:0.45; color:#fff; border:none; font-weight:800; cursor:not-allowed;">Підтвердити бронювання</button>
+              <span style="font-size:12px; color:#5B5650;">Клик не работает — пользователь не понимает почему</span>
+            </div>
+          </div>
+          <div class="pane pane-after">
+            <div class="pane-label">Как будет <span>Подсказка прямо у незаполненного поля</span></div>
+            <div class="pane-body">
+              <div style="padding:8px 10px; border-radius:10px; background:#FEF2F2; border:1px solid #FECACA; font-size:12px; color:#991B1B; font-weight:700;">
+                ☐ Поставте галочку згоди з політикою обробки даних
+              </div>
+              <button type="button" class="btn-demo-new" style="width:100%; border-radius:12px;">Підтвердити бронювання</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </main>
+  </div>
+
+  <script>
+    // Фильтрация карточек по категориям скиллов
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const cards = document.querySelectorAll('.card');
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        filterButtons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const cat = btn.dataset.filter;
+        cards.forEach((card) => {
+          card.classList.toggle('hidden', cat !== 'all' && card.dataset.cat !== cat);
+        });
+      });
+    });
+
+    // Интерактивное демо паузы бегущей галереи
+    const toggleBtn = document.getElementById('toggleMarquee');
+    const marquee = document.getElementById('demoMarquee');
+    let isPaused = false;
+    toggleBtn.addEventListener('click', () => {
+      isPaused = !isPaused;
+      marquee.classList.toggle('paused', isPaused);
+      toggleBtn.textContent = isPaused ? '▶ Відтворити' : '⏸ Пауза';
+    });
+  </script>
+</body>
+</html>

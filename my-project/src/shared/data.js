@@ -4,41 +4,114 @@ export const COLORS = {
   accent: '#A34A28',
 };
 
-// -- Дані Кінотеатру --
+export const CONTACTS = {
+  addressLine1: 'ТРЦ «Mary-Gio», вулиця Центральна, 156, Маршинці',
+  addressLine2: 'Чернівецька область',
+  hours: '11:00 - 23:00',
+  restaurantPhoneDisplay: '+380 95 585 9995',
+  restaurantPhoneHref: 'tel:+380955859995',
+  cinemaPhoneDisplay: '+380 95 585 9998',
+  cinemaPhoneHref: 'tel:+380955859998',
+  instagramRest: 'https://www.instagram.com/moka.rest/',
+  instagramCinema: 'https://www.instagram.com/moka.cinema/',
+  menuUrl: 'https://expz.menu/a8591929-7fd5-4989-9e62-696c9c9ebc32/menu?menuId=30181',
+  mapsUrl: 'https://maps.app.goo.gl/db1SPGTRA7mokBFA8',
+};
+
+// Реальные фото комплекса MOKA с mokarest.pp.ua
+export const MOKA_PHOTOS = {
+  hall: 'https://mokarest.pp.ua/restaurant/img/hall.webp',
+  hallWide: 'https://mokarest.pp.ua/og-home.jpg',
+  hallBirdcage: 'https://mokarest.pp.ua/restaurant/img/hall-birdcage.webp',
+  loungeRed: 'https://mokarest.pp.ua/restaurant/img/lounge-red.webp',
+  birdcage: 'https://mokarest.pp.ua/restaurant/img/birdcage.webp',
+  openKitchen: 'https://mokarest.pp.ua/restaurant/img/open-kitchen.webp',
+  cocktailRed: 'https://mokarest.pp.ua/restaurant/img/cocktail-red.webp',
+  mirrorMoka: 'https://mokarest.pp.ua/restaurant/img/mirror-moka.webp',
+  kidsPlay: 'https://mokarest.pp.ua/restaurant/img/kids-play.webp',
+  kidsPizza: 'https://mokarest.pp.ua/restaurant/img/poster-pizza.webp',
+  tableSetting: 'https://mokarest.pp.ua/uploads/UbbHoFK0HubO.webp',
+  eveningLive: 'https://mokarest.pp.ua/uploads/8paA8ZH2xjf4.webp',
+  gastroEvening: 'https://mokarest.pp.ua/uploads/qAVAgwKax3Ey.webp',
+  cinemaScreening: 'https://mokarest.pp.ua/restaurant/img/screening-4.webp',
+  cinemaOg: 'https://mokarest.pp.ua/og-kino.jpg',
+};
+
+// -- Дані Кінотеатру (3 стрічки галереї з реальних фото MOKA) --
 export const ROW_1 = [
-  { src: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSIr1uUnyOISE8VuKy3JTdfLqrNPSY0bE6ZSQ&s", aspect: "aspect-[4/3]" },
-  { src: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQmpbex4Pf4dr3lG7k-Oma_UxjWCUhcC594gw&s", aspect: "aspect-square" },
-  { src: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSMDPtyigsHYcqbdoFbQRDYN_CHt-t6G6EQ-Q&s", aspect: "aspect-[16/9]" },
-  { src: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTomzCBvZZqARRchuxcVCOBHueLwOuSR27Wvw&s", aspect: "aspect-[3/4]" },
-  { src: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSUm0XEOZZI5UcFpdmQdjxTSIabKPvs121ZUg&s", aspect: "aspect-[4/3]" },
+  { src: MOKA_PHOTOS.cinemaScreening, aspect: 'aspect-[4/3]' },
+  { src: MOKA_PHOTOS.hall, aspect: 'aspect-square' },
+  { src: MOKA_PHOTOS.cinemaOg, aspect: 'aspect-[16/9]' },
+  { src: MOKA_PHOTOS.hallBirdcage, aspect: 'aspect-[3/4]' },
+  { src: MOKA_PHOTOS.openKitchen, aspect: 'aspect-[4/3]' },
 ];
 
 export const ROW_2 = [
-  { src: "https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?q=80&w=800", aspect: "aspect-[16/9]" },
-  { src: "https://images.unsplash.com/photo-1440404653325-ab127d49abc1?q=80&w=800", aspect: "aspect-[3/4]" },
-  { src: "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?q=80&w=800", aspect: "aspect-[4/3]" },
-  { src: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQmpbex4Pf4dr3lG7k-Oma_UxjWCUhcC594gw&s", aspect: "aspect-square" },
-  { src: "https://images.unsplash.com/photo-1585647347384-2593bc35786b?q=80&w=800", aspect: "aspect-[16/9]" },
+  { src: MOKA_PHOTOS.hallWide, aspect: 'aspect-[16/9]' },
+  { src: MOKA_PHOTOS.loungeRed, aspect: 'aspect-[3/4]' },
+  { src: MOKA_PHOTOS.cinemaScreening, aspect: 'aspect-[4/3]' },
+  { src: MOKA_PHOTOS.mirrorMoka, aspect: 'aspect-square' },
+  { src: MOKA_PHOTOS.eveningLive, aspect: 'aspect-[16/9]' },
 ];
 
 export const ROW_3 = [
-  { src: "https://images.unsplash.com/photo-1627873649417-c67f701f1949?q=80&w=800", aspect: "aspect-[3/4]" },
-  { src: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=800", aspect: "aspect-[16/9]" },
-  { src: "https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?q=80&w=800", aspect: "aspect-square" },
-  { src: "https://images.unsplash.com/photo-1440404653325-ab127d49abc1?q=80&w=800", aspect: "aspect-[4/3]" },
-  { src: "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?q=80&w=800", aspect: "aspect-video" },
+  { src: MOKA_PHOTOS.cocktailRed, aspect: 'aspect-[3/4]' },
+  { src: MOKA_PHOTOS.cinemaOg, aspect: 'aspect-[16/9]' },
+  { src: MOKA_PHOTOS.birdcage, aspect: 'aspect-square' },
+  { src: MOKA_PHOTOS.tableSetting, aspect: 'aspect-[4/3]' },
+  { src: MOKA_PHOTOS.gastroEvening, aspect: 'aspect-video' },
 ];
 
-// -- Дані Ресторану --
+// -- Дані Ресторану (реальні фото MOKA) --
 export const KIDS_ROOM_IMAGES = [
-  "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=800&q=80",
-  "https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?auto=format&fit=crop&w=800&q=80",
+  MOKA_PHOTOS.kidsPlay,
+  MOKA_PHOTOS.kidsPizza,
 ];
-export const AVAILABLE_TIMES = ["11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00"];
-export const GUEST_OPTIONS = ["1-2 особи", "3-4 особи", "5-6 осіб", "7+ (Бенкет)"];
+
+export const AVAILABLE_TIMES = [
+  '11:00',
+  '12:00',
+  '13:00',
+  '14:00',
+  '15:00',
+  '16:00',
+  '17:00',
+  '18:00',
+  '19:00',
+  '20:00',
+  '21:00',
+  '22:00',
+];
+
+export const GUEST_OPTIONS = ['1-2 особи', '3-4 особи', '5-6 осіб', '7+ (Бенкет)'];
+
 export const MENU_ITEMS = [
-  { id: '01', title: 'Салати\nта закуски', desc: 'легкі й збалансовані', img: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=1000&q=80', reverse: false },
-  { id: '02', title: 'Гарячі\nстрави', desc: "з м'яса, риби, овочів —\nусе подається з турботою", img: 'https://images.unsplash.com/photo-1529042410759-befb1204b468?auto=format&fit=crop&w=1000&q=80', reverse: true },
-  { id: '03', title: 'Десерти', desc: 'із характером,\nне приторні,\nзавжди доречні', img: 'https://images.unsplash.com/photo-1563805042-7684c8a9e9cb?auto=format&fit=crop&w=1000&q=80', reverse: false },
-  { id: '04', title: 'Вино та\nНапої', desc: 'зібрані спеціально\nдля нашого ресторану', img: 'https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?auto=format&fit=crop&w=1000&q=80', reverse: true },
+  {
+    id: '01',
+    title: 'Салати\nта закуски',
+    desc: 'легкі й збалансовані',
+    img: MOKA_PHOTOS.hall,
+    reverse: false,
+  },
+  {
+    id: '02',
+    title: 'Гарячі\nстрави',
+    desc: "з м'яса, риби, овочів —\nусе подається з турботою",
+    img: MOKA_PHOTOS.openKitchen,
+    reverse: true,
+  },
+  {
+    id: '03',
+    title: 'Десерти\nта подача',
+    desc: 'із характером,\nне приторні,\nзавжди доречні',
+    img: MOKA_PHOTOS.tableSetting,
+    reverse: false,
+  },
+  {
+    id: '04',
+    title: 'Вино та\nНапої',
+    desc: 'зібрані спеціально\nдля нашого ресторану',
+    img: MOKA_PHOTOS.cocktailRed,
+    reverse: true,
+  },
 ];

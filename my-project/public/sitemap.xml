@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://твій-домен.web.app/</loc>
+    <loc>https://mokarest.pp.ua/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://твій-домен.web.app/restaurant</loc>
+    <loc>https://mokarest.pp.ua/restaurant</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://твій-домен.web.app/cinema</loc>
+    <loc>https://mokarest.pp.ua/cinema</loc>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>

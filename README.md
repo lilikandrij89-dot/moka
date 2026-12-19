@@ -50,22 +50,35 @@ npm run dev
 
 | Команда | Описание |
 | --- | --- |
-| `npm run dev` | Запуск локального dev-сервера Vite |
-| `npm run build` | Продакшн-сборка в `my-project/dist` (с генерацией PWA Service Worker) |
-| `npm run preview` | Локальный предпросмотр собранного бандла |
+| `npm run dev` | Запуск публичного сайта на `http://localhost:5173` (без админки — везде 404) |
+| `npm run dev:admin` | Запуск изолированной админ-панели на `http://localhost:5174` |
+| `npm run build` | Продакшн-сборка публичного сайта в `my-project/dist` (0 байт кода админки + PWA) |
+| `npm run build:admin` | Продакшн-сборка изолированной админки в `my-project/dist-admin` (для `panel.mokarest.pp.ua`, с `robots.txt` `Disallow: /`, `noindex` и `_headers`) |
+| `npm run preview` | Локальный предпросмотр публичной сборки |
+| `npm run preview:admin` | Локальный предпросмотр админской сборки (`http://localhost:4174`) |
 | `npm run lint` | Проверка кода через ESLint |
 
 ---
 
 ## Маршруты приложения
 
+### Публичный сайт (`npm run build` → `dist/`, домен `mokarest.pp.ua`)
+
 | URL | Компонент | Назначение |
 | --- | --- | --- |
 | `/` | `HomeHub` (`src/App.jsx`) | Стартовый экран-разводящий (split-screen выбор между Рестораном и Кинотеатром) |
 | `/restaurant` | `Restaurant` | Лендинг ресторана MOKA, ссылка на внешнее меню и онлайн-бронь столика |
-| `/cinema` | `Cinema` | Сайт кинотеатра MOKA Cinema, афиша из Firestore, выбор мест и покупка билетов |
-| `/moka-admin-secret-hub` | `Admin` | Закрытая панель администратора (заказы, брони, промокоды, CMS фильмов, POS-касса) |
-| `/customer-screen` | `CustomerScreen` | Второй монитор для гостя на кассе (синхронизируется с вкладкой «Каса» через `localStorage`) |
+| `/cinema` | `Cinema` | Сайт кинотеатра MOKA Cinema, афиша из Firestore, выбор мест и бронирование билетов |
+| `*` (включая `/admin`, `/moka-admin-secret-hub`, `/customer-screen`) | `NotFound` | Страница 404 — код админки полностью отсутствует в публичной сборке |
+
+### Изолированная админ-панель (`npm run build:admin` → `dist-admin/`, поддомен `panel.mokarest.pp.ua`)
+
+Рекомендуется закрывать поддомен через **Cloudflare Access (Zero Trust / OTP на email)** поверх Firebase Auth.
+
+| URL | Компонент | Назначение |
+| --- | --- | --- |
+| `/` | `Admin` (`src/admin/AdminApp.jsx`) | Панель администратора (заказы, брони, промокоды, CMS фильмов, POS-касса) с проверкой домена, UID и защитой от подбора пароля |
+| `/customer-screen` | `CustomerScreen` | Второй монитор для гостя на кассе (синхронизация через `localStorage` + Firestore `pos_display/main`) |
 
 ---
 

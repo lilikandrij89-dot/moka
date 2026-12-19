@@ -5,9 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:admin": "vite --mode admin --port 5174",
     "build": "vite build",
+    "build:admin": "vite build --mode admin",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "preview:admin": "vite preview --mode admin --port 4174"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.0",

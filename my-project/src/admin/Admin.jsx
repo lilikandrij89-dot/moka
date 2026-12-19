@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'firebase/auth';
 import {
   addDoc,
@@ -33,15 +32,49 @@ import CashierTab from './components/CashierTab';
 import MoviesTab from './components/MoviesTab';
 import PromosTab from './components/PromosTab';
 
+const ADMIN_UID_ALLOWLIST = (
+  import.meta.env.VITE_ADMIN_UIDS || 'qczpn99Rm0h7JDz76IqBk11Xqh63'
+)
+  .split(',')
+  .map((u) => u.trim())
+  .filter(Boolean);
+
 const ADMIN_EMAIL_ALLOWLIST = (import.meta.env.VITE_ADMIN_EMAILS || '')
   .split(',')
   .map((e) => e.trim().toLowerCase())
   .filter(Boolean);
 
+const PUBLIC_SITE_URL = import.meta.env.VITE_PUBLIC_SITE_URL || 'https://mokarest.pp.ua';
+const MAX_LOGIN_ATTEMPTS = 5;
+const LOGIN_LOCKOUT_MS = 60 * 1000;
+const LOCKOUT_STORAGE_KEY = 'moka_admin_lockout';
+
 const isAuthorizedAdmin = (firebaseUser) => {
   if (!firebaseUser || firebaseUser.isAnonymous) return false;
-  if (ADMIN_EMAIL_ALLOWLIST.length === 0) return true;
-  return ADMIN_EMAIL_ALLOWLIST.includes((firebaseUser.email || '').toLowerCase());
+  if (ADMIN_EMAIL_ALLOWLIST.length > 0) {
+    return ADMIN_EMAIL_ALLOWLIST.includes((firebaseUser.email || '').toLowerCase());
+  }
+  return ADMIN_UID_ALLOWLIST.includes(firebaseUser.uid);
+};
+
+const readLockoutState = () => {
+  try {
+    const parsed = JSON.parse(sessionStorage.getItem(LOCKOUT_STORAGE_KEY) || '{}');
+    return {
+      attempts: Number(parsed.attempts) || 0,
+      lockedUntil: Number(parsed.lockedUntil) || 0,
+    };
+  } catch {
+    return { attempts: 0, lockedUntil: 0 };
+  }
+};
+
+const writeLockoutState = (state) => {
+  try {
+    sessionStorage.setItem(LOCKOUT_STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // ignore storage errors
+  }
 };
 
 export default function Admin() {
@@ -50,6 +83,10 @@ export default function Admin() {
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [isLoginProcessing, setIsLoginProcessing] = useState(false);
+  const [lockoutSeconds, setLockoutSeconds] = useState(() => {
+    const { lockedUntil } = readLockoutState();
+    return Math.max(0, Math.ceil((lockedUntil - Date.now()) / 1000));
+  });
 
   const [activeTab, setActiveTab] = useState('cinema');
   const [cinemaOrders, setCinemaOrders] = useState([]);
@@ -60,8 +97,21 @@ export default function Admin() {
   const [isConfirmBusy, setIsConfirmBusy] = useState(false);
 
   useEffect(() => {
-    document.title = 'MOKA Dashboard — Панель управління';
+    document.title = 'MOKA Staff Panel — Панель управління';
   }, []);
+
+  useEffect(() => {
+    if (lockoutSeconds <= 0) return undefined;
+    const timer = setInterval(() => {
+      const { lockedUntil } = readLockoutState();
+      const remaining = Math.max(0, Math.ceil((lockedUntil - Date.now()) / 1000));
+      setLockoutSeconds(remaining);
+      if (remaining === 0) {
+        writeLockoutState({ attempts: 0, lockedUntil: 0 });
+      }
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [lockoutSeconds]);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
@@ -128,6 +178,14 @@ export default function Admin() {
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    const currentLock = readLockoutState();
+    const remainingSec = Math.max(0, Math.ceil((currentLock.lockedUntil - Date.now()) / 1000));
+    if (remainingSec > 0) {
+      setLockoutSeconds(remainingSec);
+      toast.error(`Забагато спроб. Спробуйте через ${remainingSec} сек.`);
+      return;
+    }
+
     setIsLoginProcessing(true);
     try {
       const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
@@ -135,10 +193,21 @@ export default function Admin() {
         await signOut(auth);
         toast.error('Цей акаунт не має прав адміністратора');
       } else {
+        writeLockoutState({ attempts: 0, lockedUntil: 0 });
+        setLockoutSeconds(0);
         toast.success('Вхід виконано');
       }
     } catch {
-      toast.error('Невірний email або пароль');
+      const nextAttempts = currentLock.attempts + 1;
+      if (nextAttempts >= MAX_LOGIN_ATTEMPTS) {
+        const lockedUntil = Date.now() + LOGIN_LOCKOUT_MS;
+        writeLockoutState({ attempts: nextAttempts, lockedUntil });
+        setLockoutSeconds(Math.ceil(LOGIN_LOCKOUT_MS / 1000));
+        toast.error('Забагато невдалих спроб. Вхід тимчасово заблоковано на 60 сек.');
+      } else {
+        writeLockoutState({ attempts: nextAttempts, lockedUntil: 0 });
+        toast.error('Невірний email або пароль');
+      }
     } finally {
       setIsLoginProcessing(false);
     }
@@ -363,20 +432,27 @@ export default function Admin() {
 
             <button
               type="submit"
-              disabled={isLoginProcessing}
+              disabled={isLoginProcessing || lockoutSeconds > 0}
               className="w-full py-3.5 mt-2 rounded-xl bg-[#A34A28] text-white text-sm font-semibold hover:bg-[#8A3B1E] transition-colors flex items-center justify-center cursor-pointer disabled:opacity-50"
             >
-              {isLoginProcessing ? <Loader2 size={18} className="animate-spin" /> : 'Увійти'}
+              {isLoginProcessing ? (
+                <Loader2 size={18} className="animate-spin" />
+              ) : lockoutSeconds > 0 ? (
+                `Почекайте ${lockoutSeconds} сек.`
+              ) : (
+                'Увійти'
+              )}
             </button>
           </form>
 
           <div className="mt-6 text-center">
-            <Link
-              to="/"
+            <a
+              href={PUBLIC_SITE_URL}
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5B5650] hover:text-[#232521] transition-colors"
             >
               <ArrowLeft size={14} /> Повернутися на сайт
-            </Link>
+            </a>
           </div>
         </div>
       </div>
@@ -406,12 +482,13 @@ export default function Admin() {
           </div>
 
           <div className="flex items-center gap-3 text-xs font-semibold">
-            <Link
-              to="/"
+            <a
+              href={PUBLIC_SITE_URL}
+              rel="noopener noreferrer"
               className="px-3 py-2 rounded-xl bg-[#F6F2EB] text-[#232521] hover:bg-[#EAE5DC] transition-colors"
             >
               На сайт
-            </Link>
+            </a>
             <a
               href="/customer-screen"
               target="_blank"

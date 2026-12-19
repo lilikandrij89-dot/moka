@@ -4,11 +4,9 @@ import { Toaster } from 'react-hot-toast';
 import { ArrowRight, Loader2 } from 'lucide-react';
 import { CONTACTS, MOKA_PHOTOS } from './shared/data';
 
-// Code splitting: админка, касса, ресторан и кинотеатр грузятся отдельными чанками
+// Code splitting: публичный сайт содержит только Ресторан и Кинотеатр (код админки полностью вынесен в сборку build:admin)
 const Restaurant = lazy(() => import('./restaurant/pages/Restaurant'));
 const Cinema = lazy(() => import('./cinema/pages/Cinema'));
-const Admin = lazy(() => import('./admin/Admin'));
-const CustomerScreen = lazy(() => import('./admin/CustomerScreen'));
 
 function RouteFallback() {
   return (
@@ -163,8 +161,6 @@ export default function App() {
           <Route path="/" element={<HomeHub />} />
           <Route path="/restaurant" element={<Restaurant />} />
           <Route path="/cinema" element={<Cinema />} />
-          <Route path="/moka-admin-secret-hub" element={<Admin />} />
-          <Route path="/customer-screen" element={<CustomerScreen />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>

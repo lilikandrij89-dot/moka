@@ -10,7 +10,8 @@ import {
 } from 'lucide-react';
 import { onAuthStateChanged, signInAnonymously } from 'firebase/auth';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
-import { auth, db } from '../../shared/firebase';
+import { httpsCallable } from 'firebase/functions';
+import { auth, db, functions, USE_SERVER_BOOKING } from '../../shared/firebase';
 import {
   AVAILABLE_TIMES,
   COLORS,
@@ -237,29 +238,42 @@ export default function Restaurant() {
 
       const formattedDate = toDateInputValue(formData.date);
 
-      await addDoc(collection(db, 'restaurant_bookings'), {
-        userId: currentUser.uid,
-        name: formData.name.trim(),
-        phone: formData.phone,
-        date: formattedDate,
-        time: formData.time,
-        guests: formData.guests,
-        createdAt: serverTimestamp(),
-        status: 'new',
-      });
+      if (USE_SERVER_BOOKING) {
+        const createRestoBooking = httpsCallable(functions, 'createRestaurantBooking');
+        await createRestoBooking({
+          name: formData.name.trim(),
+          phone: formData.phone,
+          date: formattedDate,
+          time: formData.time,
+          guests: formData.guests,
+        });
+      } else {
+        await addDoc(collection(db, 'restaurant_bookings'), {
+          userId: currentUser.uid,
+          name: formData.name.trim(),
+          phone: formData.phone,
+          date: formattedDate,
+          time: formData.time,
+          guests: formData.guests,
+          createdAt: serverTimestamp(),
+          status: 'new',
+        });
 
-      await notifyBookingWebhook('restaurant_booking', {
-        name: formData.name.trim(),
-        phone: formData.phone,
-        date: formattedDate,
-        time: formData.time,
-        guests: formData.guests,
-      });
+        await notifyBookingWebhook('restaurant_booking', {
+          name: formData.name.trim(),
+          phone: formData.phone,
+          date: formattedDate,
+          time: formData.time,
+          guests: formData.guests,
+        });
+      }
 
       setBookingModal({ isOpen: true, step: 2 });
     } catch (error) {
       console.error('Booking Error:', error);
-      setBookingError('Сталася помилка. Спробуйте ще раз або зателефонуйте нам.');
+      setBookingError(
+        error?.message || 'Сталася помилка. Спробуйте ще раз або зателефонуйте нам.'
+      );
     } finally {
       setIsProcessing(false);
     }

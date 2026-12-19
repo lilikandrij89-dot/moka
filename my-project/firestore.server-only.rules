@@ -1,0 +1,65 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // СТРОГИЕ ПРАВИЛА ДЛЯ ПРОДАКШЕНА ПОСЛЕ ДЕПЛОЯ CLOUD FUNCTIONS (тариф Blaze)
+    // Активация:
+    // 1. Задеплоить functions: firebase deploy --only functions
+    // 2. Включить VITE_USE_SERVER_BOOKING=true на фронтенде
+    // 3. Скопировать этот файл в firestore.rules и выполнить: firebase deploy --only firestore:rules
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && (
+          request.auth.uid == 'qczpn99Rm0h7JDz76IqBk11Xqh63'
+          || request.auth.token.admin == true
+        );
+    }
+
+    // Афиша фильмов: читают все, редактирует только админ
+    match /movies/{movieId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Промокоды: полностью закрыты от браузера (проверяются через Callable validatePromoCode)
+    match /promos/{promoCode} {
+      allow read, write: if isAdmin();
+    }
+
+    // Занятые места: браузер только читает, записывает исключительно Cloud Function (Admin SDK) или админ на кассе
+    match /sessions/{sessionId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Заказы кинотеатра: браузер НЕ может писать напрямую — только через createCinemaBooking Cloud Function
+    match /orders/{orderId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Брони ресторана: браузер НЕ может писать напрямую — только через createRestaurantBooking Cloud Function
+    match /restaurant_bookings/{bookingId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Синхронизация второго экрана кассы
+    match /pos_display/{screenId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Служебная коллекция rate-limit (только Admin SDK)
+    match /rate_limits/{limitKey} {
+      allow read, write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

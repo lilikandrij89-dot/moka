@@ -1,5 +1,6 @@
 import { useContext, useState } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
+import { httpsCallable } from 'firebase/functions';
 import {
   ArrowLeft,
   CalendarDays,
@@ -10,7 +11,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { BookingContext } from '../BookingContext';
-import { db } from '../../shared/firebase';
+import { db, functions, USE_SERVER_BOOKING } from '../../shared/firebase';
 import { formatUAH, getFullDateName, isSessionPast } from '../../shared/helpers';
 import { calculateOrderTotals, HALL_CONFIG } from '../../shared/pricing';
 import ModalShell from '../../shared/components/ModalShell';
@@ -78,17 +79,29 @@ export default function BookingModal() {
 
     setIsPromoChecking(true);
     try {
-      const promoSnap = await getDoc(doc(db, 'promos', codeToCheck));
-      if (promoSnap.exists() && Number(promoSnap.data()?.discount) > 0) {
-        const discount = Number(promoSnap.data().discount);
-        setAppliedPromo({ code: codeToCheck, discount });
-        toast.success(`Знижка −${discount}% застосована`);
+      if (USE_SERVER_BOOKING) {
+        const validatePromo = httpsCallable(functions, 'validatePromoCode');
+        const { data } = await validatePromo({ code: codeToCheck });
+        if (data?.valid && Number(data.discount) > 0) {
+          setAppliedPromo({ code: data.code || codeToCheck, discount: Number(data.discount) });
+          toast.success(`Знижка −${data.discount}% застосована`);
+        } else {
+          setAppliedPromo(null);
+          toast.error('Невірний або неактивний промокод');
+        }
       } else {
-        setAppliedPromo(null);
-        toast.error('Невірний або неактивний промокод');
+        const promoSnap = await getDoc(doc(db, 'promos', codeToCheck));
+        if (promoSnap.exists() && Number(promoSnap.data()?.discount) > 0) {
+          const discount = Number(promoSnap.data().discount);
+          setAppliedPromo({ code: codeToCheck, discount });
+          toast.success(`Знижка −${discount}% застосована`);
+        } else {
+          setAppliedPromo(null);
+          toast.error('Невірний або неактивний промокод');
+        }
       }
-    } catch {
-      toast.error('Помилка перевірки промокоду');
+    } catch (err) {
+      toast.error(err?.message || 'Помилка перевірки промокоду');
     } finally {
       setIsPromoChecking(false);
     }

@@ -5,9 +5,18 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    // Строгая привязка прав администратора к UID аккаунта moka@admin.com (или custom claim admin=true)
     function isAdmin() {
       return isSignedIn()
-        && request.auth.token.firebase.sign_in_provider != 'anonymous';
+        && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && (
+          request.auth.uid == 'qczpn99Rm0h7JDz76IqBk11Xqh63'
+          || request.auth.token.admin == true
+        );
+    }
+
+    function isValidUaPhone(phone) {
+      return phone is string && phone.matches('^\\+380[0-9]{9}$');
     }
 
     // Афиша фильмов: читают все, редактируют только админы
@@ -16,51 +25,103 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Промокоды: запрещён list (нельзя скачать все коды!), разрешён точечный get по коду
+    // Промокоды: запрещён list (нельзя скачать всю базу), разрешён только точечный get
     match /promos/{promoCode} {
       allow get: if isSignedIn();
       allow list, write: if isAdmin();
     }
 
-    // Занятые места по сеансам
+    // Занятые места по сеансам:
+    // онлайн-клиент может ТОЛЬКО добавлять до 6 новых мест за транзакцию и НЕ может удалять уже занятые
     match /sessions/{sessionId} {
       allow read: if true;
-      allow create, update: if isSignedIn()
+      allow create: if isAdmin() || (
+        isSignedIn()
         && request.resource.data.keys().hasOnly(['bookedSeats'])
         && request.resource.data.bookedSeats is list
-        && request.resource.data.bookedSeats.size() <= 30;
+        && request.resource.data.bookedSeats.size() > 0
+        && request.resource.data.bookedSeats.size() <= 6
+      );
+      allow update: if isAdmin() || (
+        isSignedIn()
+        && request.resource.data.keys().hasOnly(['bookedSeats'])
+        && request.resource.data.bookedSeats is list
+        && request.resource.data.bookedSeats.size() <= 30
+        && (!('bookedSeats' in resource.data) || (
+          request.resource.data.bookedSeats.hasAll(resource.data.bookedSeats)
+          && request.resource.data.bookedSeats.size() > resource.data.bookedSeats.size()
+          && request.resource.data.bookedSeats.size() <= resource.data.bookedSeats.size() + 6
+        ))
+      );
       allow delete: if isAdmin();
     }
 
-    // Заказы кинотеатра: онлайн-клиент может забронировать максимум 6 мест за раз, касса/админ — до 30
+    // Заказы кинотеатра:
+    // читать/менять/удалять — только админ;
+    // онлайн-клиент может создать заказ только со своим UID, валидным телефоном, source='online_booking' и 1..6 местами
     match /orders/{orderId} {
-      allow create: if isSignedIn()
+      allow read, update, delete: if isAdmin();
+      allow create: if isAdmin() || (
+        isSignedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.source == 'online_booking'
         && request.resource.data.customerName is string
         && request.resource.data.customerName.size() > 0
         && request.resource.data.customerName.size() <= 100
+        && isValidUaPhone(request.resource.data.customerPhone)
+        && request.resource.data.movieId is string
+        && request.resource.data.movieId.size() > 0
+        && request.resource.data.movieTitle is string
+        && request.resource.data.movieTitle.size() > 0
+        && request.resource.data.sessionDate is string
+        && request.resource.data.sessionDate.matches('^[0-9]{8}$')
+        && request.resource.data.sessionTime is string
+        && request.resource.data.sessionTime.matches('^[0-2][0-9]:[0-5][0-9]$')
         && request.resource.data.seats is list
         && request.resource.data.seats.size() > 0
-        && (isAdmin() ? request.resource.data.seats.size() <= 30 : request.resource.data.seats.size() <= 6)
+        && request.resource.data.seats.size() <= 6
+        && request.resource.data.unitPrice in [120, 140, 175]
         && request.resource.data.totalPrice is number
-        && request.resource.data.totalPrice >= 0;
-      allow read, update, delete: if isAdmin();
+        && request.resource.data.totalPrice >= 0
+        && request.resource.data.totalPrice <= request.resource.data.seats.size() * 175
+      );
     }
 
-    // Брони ресторана: клиенты могут только создавать, читать/менять статусы — только админ
+    // Брони ресторана: клиенты могут только создавать валидную заявку со статусом 'new', читать/менять — только админ
     match /restaurant_bookings/{bookingId} {
-      allow create: if isSignedIn()
+      allow read, update, delete: if isAdmin();
+      allow create: if isAdmin() || (
+        isSignedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'new'
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0
-        && request.resource.data.phone is string
+        && request.resource.data.name.size() <= 100
+        && isValidUaPhone(request.resource.data.phone)
         && request.resource.data.date is string
-        && request.resource.data.time is string;
-      allow read, update, delete: if isAdmin();
+        && request.resource.data.date.matches('^20[0-9]{2}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.time is string
+        && request.resource.data.time.matches('^[0-2][0-9]:[0-5][0-9]$')
+        && request.resource.data.guests is string
+        && request.resource.data.guests.size() > 0
+        && request.resource.data.guests.size() <= 40
+      );
     }
 
-    // Синхронизация второго экрана кассы между разными устройствами
+    // Синхронизация второго экрана кассы
     match /pos_display/{screenId} {
       allow read: if true;
       allow write: if isAdmin();
+    }
+
+    // Служебная коллекция rate-limit (доступна только Cloud Functions через Admin SDK)
+    match /rate_limits/{limitKey} {
+      allow read, write: if false;
+    }
+
+    // Запрещаем всё остальное по умолчанию
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

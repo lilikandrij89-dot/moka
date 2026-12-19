@@ -10,8 +10,9 @@ import {
   runTransaction,
   serverTimestamp,
 } from 'firebase/firestore';
+import { httpsCallable } from 'firebase/functions';
 import toast from 'react-hot-toast';
-import { auth, db } from '../../shared/firebase';
+import { auth, db, functions, USE_SERVER_BOOKING } from '../../shared/firebase';
 import { COLORS, CONTACTS, MOKA_PHOTOS, ROW_1, ROW_2, ROW_3 } from '../../shared/data';
 import {
   formatPhoneInput,
@@ -316,66 +317,80 @@ export default function Cinema() {
       }
 
       const dateStr = toSessionDateKey(selectedDate);
-      const sessionId = `${bookingModal.movie.id}-${dateStr}-${bookingModal.session.replace(':', '')}`;
-      const sessionRef = doc(db, 'sessions', sessionId);
 
-      const { unitPrice, totalAmount } = calculateOrderTotals({
-        date: selectedDate,
-        sessionTime: bookingModal.session,
-        seatCount: selectedSeats.length,
-        discountPercent: appliedPromo?.discount || 0,
-      });
+      if (USE_SERVER_BOOKING) {
+        const createBooking = httpsCallable(functions, 'createCinemaBooking');
+        await createBooking({
+          customerName: formData.name.trim(),
+          customerPhone: formData.phone,
+          movieId: bookingModal.movie.id,
+          sessionDate: dateStr,
+          sessionTime: bookingModal.session,
+          seats: [...selectedSeats],
+          promoCode: appliedPromo ? appliedPromo.code : null,
+        });
+      } else {
+        const sessionId = `${bookingModal.movie.id}-${dateStr}-${bookingModal.session.replace(':', '')}`;
+        const sessionRef = doc(db, 'sessions', sessionId);
 
-      await runTransaction(db, async (transaction) => {
-        const sessionDoc = await transaction.get(sessionRef);
-        const currentBooked = sessionDoc.exists() ? sessionDoc.data().bookedSeats || [] : [];
-        const conflicts = selectedSeats.filter((seat) => currentBooked.includes(seat));
-        if (conflicts.length > 0) {
-          throw new Error('Вибачте, деякі місця щойно викупили. Оберіть інші.');
-        }
+        const { unitPrice, totalAmount } = calculateOrderTotals({
+          date: selectedDate,
+          sessionTime: bookingModal.session,
+          seatCount: selectedSeats.length,
+          discountPercent: appliedPromo?.discount || 0,
+        });
 
-        transaction.set(
-          sessionRef,
-          { bookedSeats: [...currentBooked, ...selectedSeats] },
-          { merge: true }
-        );
-      });
+        await runTransaction(db, async (transaction) => {
+          const sessionDoc = await transaction.get(sessionRef);
+          const currentBooked = sessionDoc.exists() ? sessionDoc.data().bookedSeats || [] : [];
+          const conflicts = selectedSeats.filter((seat) => currentBooked.includes(seat));
+          if (conflicts.length > 0) {
+            throw new Error('Вибачте, деякі місця щойно викупили. Оберіть інші.');
+          }
 
-      const orderPayload = {
-        userId: currentUser.uid,
-        customerName: formData.name.trim(),
-        customerPhone: formData.phone,
-        movieId: bookingModal.movie.id,
-        movieTitle: bookingModal.movie.title,
-        sessionDate: dateStr,
-        sessionTime: bookingModal.session,
-        seats: [...selectedSeats],
-        unitPrice,
-        totalPrice: totalAmount,
-        promoUsed: appliedPromo ? appliedPromo.code : null,
-        source: 'online_booking',
-        createdAt: serverTimestamp(),
-      };
+          transaction.set(
+            sessionRef,
+            { bookedSeats: [...currentBooked, ...selectedSeats] },
+            { merge: true }
+          );
+        });
 
-      await addDoc(collection(db, 'orders'), orderPayload);
+        const orderPayload = {
+          userId: currentUser.uid,
+          customerName: formData.name.trim(),
+          customerPhone: formData.phone,
+          movieId: bookingModal.movie.id,
+          movieTitle: bookingModal.movie.title,
+          sessionDate: dateStr,
+          sessionTime: bookingModal.session,
+          seats: [...selectedSeats],
+          unitPrice,
+          totalPrice: totalAmount,
+          promoUsed: appliedPromo ? appliedPromo.code : null,
+          source: 'online_booking',
+          createdAt: serverTimestamp(),
+        };
 
-      await notifyBookingWebhook('cinema_order', {
-        customerName: orderPayload.customerName,
-        customerPhone: orderPayload.customerPhone,
-        movieTitle: orderPayload.movieTitle,
-        sessionDate: dateStr,
-        sessionTime: bookingModal.session,
-        seats: orderPayload.seats,
-        totalPrice: totalAmount,
-        promoUsed: orderPayload.promoUsed,
-      });
+        await addDoc(collection(db, 'orders'), orderPayload);
+
+        await notifyBookingWebhook('cinema_order', {
+          customerName: orderPayload.customerName,
+          customerPhone: orderPayload.customerPhone,
+          movieTitle: orderPayload.movieTitle,
+          sessionDate: dateStr,
+          sessionTime: bookingModal.session,
+          seats: orderPayload.seats,
+          totalPrice: totalAmount,
+          promoUsed: orderPayload.promoUsed,
+        });
+      }
 
       changeStep(2);
     } catch (error) {
       console.error('Booking Error:', error);
       const msg = error?.message || 'Сталася помилка. Спробуйте ще раз.';
       setBookingError(msg);
-      if (msg.includes('щойно викупили')) changeStep(0);
+      if (msg.includes('щойно викупили') || msg.includes('щойно забронювали')) changeStep(0);
     } finally {
       setIsProcessing(false);
     }

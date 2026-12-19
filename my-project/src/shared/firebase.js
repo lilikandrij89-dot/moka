@@ -1,6 +1,7 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
+import { getFunctions } from 'firebase/functions';
 import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check';
 
 const firebaseConfig = {
@@ -31,5 +32,7 @@ if (
 
 const auth = getAuth(app);
 const db = getFirestore(app);
+const functions = getFunctions(app, 'europe-west1');
+const USE_SERVER_BOOKING = import.meta.env.VITE_USE_SERVER_BOOKING === 'true';
 
-export { app, auth, db };
+export { app, auth, db, functions, USE_SERVER_BOOKING };

@@ -31,6 +31,7 @@ import RestaurantTab from './components/RestaurantTab';
 import CashierTab from './components/CashierTab';
 import MoviesTab from './components/MoviesTab';
 import PromosTab from './components/PromosTab';
+import mokaAdminLogo from '../assets/logo-admin.webp';
 
 const ADMIN_UID_ALLOWLIST = (
   import.meta.env.VITE_ADMIN_UIDS || 'qczpn99Rm0h7JDz76IqBk11Xqh63'
@@ -392,9 +393,15 @@ export default function Admin() {
     return (
       <div className="min-h-screen w-full bg-[#232521] flex flex-col items-center justify-center p-4">
         <div className="w-full max-w-md bg-[#F6F2EB] p-8 sm:p-10 rounded-3xl border border-white/10 shadow-2xl">
-          <div className="mb-7 text-center">
-            <p className="text-xs font-semibold text-[#A34A28] mb-1">Панель керування</p>
-            <h1 className="font-display text-2xl font-semibold text-[#232521]">MOKA Admin</h1>
+          <div className="mb-7 flex flex-col items-center text-center">
+            <h1 className="sr-only">MOKA Admin — Панель керування</h1>
+            <img
+              src={mokaAdminLogo}
+              alt="MOKA Admin — staff panel"
+              width={900}
+              height={405}
+              className="h-16 sm:h-20 w-auto object-contain select-none"
+            />
           </div>
 
           <form onSubmit={handleLogin} className="space-y-4">
@@ -470,11 +477,16 @@ export default function Admin() {
     <div className="min-h-screen bg-[#DFDACF] text-[#1C1E1A] p-4 sm:p-6 lg:p-8">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Верхняя панель */}
-        <header className="bg-white px-5 py-4 rounded-2xl border border-[#232521]/8 flex flex-wrap items-center justify-between gap-4">
+        <header className="bg-white px-5 py-3.5 rounded-2xl border border-[#232521]/8 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <h1 className="font-display text-lg sm:text-xl font-semibold text-[#232521]">
-              MOKA <span className="text-[#A34A28]">Admin</span>
-            </h1>
+            <h1 className="sr-only">MOKA Admin</h1>
+            <img
+              src={mokaAdminLogo}
+              alt="MOKA Admin — staff panel"
+              width={900}
+              height={405}
+              className="h-10 sm:h-11 w-auto object-contain select-none"
+            />
             <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-medium">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
               Синхронізація live

@@ -48,6 +48,18 @@ function adminSecurityAssetsPlugin() {
         fs.unlinkSync(sitemapPath)
       }
       fs.writeFileSync(path.join(adminDir, 'robots.txt'), 'User-agent: *\nDisallow: /\n', 'utf8')
+      fs.writeFileSync(
+        path.join(adminDir, '_headers'),
+        [
+          '/*',
+          '  X-Robots-Tag: noindex, nofollow, noarchive',
+          '  X-Frame-Options: DENY',
+          '  X-Content-Type-Options: nosniff',
+          '  Referrer-Policy: no-referrer',
+          '',
+        ].join('\n'),
+        'utf8'
+      )
     },
   }
 }

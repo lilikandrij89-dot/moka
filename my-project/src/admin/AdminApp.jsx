@@ -6,7 +6,11 @@ import { Loader2, ShieldAlert } from 'lucide-react';
 const Admin = lazy(() => import('./Admin'));
 const CustomerScreen = lazy(() => import('./CustomerScreen'));
 
-const DEFAULT_ALLOWED_HOSTS = ['panel.mokarest.pp.ua', 'localhost', '127.0.0.1'];
+const DEFAULT_ALLOWED_HOSTS = [
+  'moka-staff-panel.pages.dev',
+  'localhost',
+  '127.0.0.1',
+];
 
 function getAllowedHosts() {
   const raw = import.meta.env.VITE_ADMIN_ALLOWED_HOSTS;

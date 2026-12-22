@@ -8,6 +8,7 @@ export default function ModalShell({
   isOpen,
   onClose,
   title,
+  variant = 'modal', // 'modal' | 'drawer'
   maxWidthClass = 'max-w-lg',
   panelClassName = '',
   children,
@@ -22,7 +23,6 @@ export default function ModalShell({
     modalStack.push(modalId);
     document.body.style.overflow = 'hidden';
 
-    // Перемещаем фокус внутрь диалога для клавиатурной доступности
     const focusTimer = window.setTimeout(() => {
       if (panelRef.current && !panelRef.current.contains(document.activeElement)) {
         panelRef.current.focus({ preventScroll: true });
@@ -53,9 +53,15 @@ export default function ModalShell({
 
   if (!isOpen) return null;
 
+  const isDrawer = variant === 'drawer';
+
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-[#1C1E1A]/80 backdrop-blur-sm overflow-y-auto overscroll-contain"
+      className={
+        isDrawer
+          ? 'fixed inset-0 z-[100] flex items-end sm:items-stretch sm:justify-end bg-[#232521]/72 backdrop-blur-sm overscroll-contain'
+          : 'fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-[#232521]/80 backdrop-blur-sm overflow-y-auto overscroll-contain'
+      }
       role="dialog"
       aria-modal="true"
       aria-label={title || 'Діалогове вікно'}
@@ -64,16 +70,25 @@ export default function ModalShell({
       <div
         ref={panelRef}
         tabIndex={-1}
-        className={`relative w-full ${maxWidthClass} my-auto rounded-3xl bg-[#F6F2EB] text-[#1C1E1A] border border-[#232521]/10 shadow-2xl overflow-hidden animate-modal-in focus:outline-none ${panelClassName}`}
+        className={
+          isDrawer
+            ? `relative w-full ${maxWidthClass} max-h-[92dvh] sm:max-h-none sm:h-[100dvh] rounded-t-[2rem] sm:rounded-none sm:rounded-l-[2rem] bg-[#DFDACF] text-[#232521] border-t sm:border-t-0 sm:border-l border-[#232521]/15 shadow-2xl overflow-hidden animate-drawer-in focus:outline-none flex flex-col ${panelClassName}`
+            : `relative w-full ${maxWidthClass} my-auto rounded-3xl bg-[#DFDACF] text-[#232521] border border-[#232521]/15 shadow-2xl overflow-hidden animate-modal-in focus:outline-none ${panelClassName}`
+        }
         onClick={(e) => e.stopPropagation()}
       >
+        {isDrawer && (
+          <div className="sm:hidden flex justify-center pt-3 pb-1 shrink-0" aria-hidden="true">
+            <span className="w-10 h-1 rounded-full bg-[#232521]/25" />
+          </div>
+        )}
         <button
           type="button"
           onClick={onClose}
           aria-label="Закрити вікно"
-          className="absolute top-4 right-4 z-30 w-10 h-10 rounded-full bg-[#DFDACF]/85 text-[#232521] hover:bg-[#A34A28] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+          className="tactile absolute top-4 right-4 z-30 w-10 h-10 rounded-full bg-white/90 text-[#232521] hover:bg-[#A34A28] hover:text-white flex items-center justify-center cursor-pointer shadow-sm"
         >
-          <X size={18} strokeWidth={2} />
+          <X size={18} strokeWidth={2.2} />
         </button>
         {children}
       </div>

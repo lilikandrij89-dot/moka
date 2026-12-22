@@ -51,8 +51,8 @@ export default function BookingModal({
         isOpen={bookingModal.isOpen}
         onClose={handleClose}
         title="Бронювання столика в MOKA"
-        maxWidthClass="max-w-[420px]"
-        panelClassName="!bg-[#DFDACF] !rounded-[3rem] !border-4 !border-white/60"
+        variant="drawer"
+        maxWidthClass="sm:max-w-[440px]"
       >
         {isGuestDropdownOpen && (
           <div
@@ -62,7 +62,7 @@ export default function BookingModal({
         )}
 
         {bookingModal.step === 1 ? (
-          <div className="p-6 sm:p-7 max-h-[88vh] overflow-y-auto overscroll-contain custom-scroll animate-fade-in-up">
+          <div className="p-6 sm:p-7 pb-safe flex-1 overflow-y-auto overscroll-contain custom-scroll">
             <div className="pr-8 mb-6">
               <p className="font-handwritten text-2xl text-[#A34A28] leading-none">
                 Ресторан MOKA
@@ -270,7 +270,7 @@ export default function BookingModal({
               <button
                 type="submit"
                 disabled={isProcessing || availableTimesForSelectedDate.length === 0}
-                className="w-full py-3.5 rounded-xl bg-[#A34A28] text-white text-sm font-semibold hover:bg-[#8A3B1E] active:scale-[0.96] transition-[background-color,transform] flex items-center justify-center gap-2 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+                className="tactile w-full py-4 rounded-xl bg-[#A34A28] text-white text-sm font-extrabold hover:bg-[#8A3B1E] flex items-center justify-center gap-2 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
               >
                 {isProcessing ? (
                   <>

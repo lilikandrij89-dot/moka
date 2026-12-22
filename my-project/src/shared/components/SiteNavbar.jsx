@@ -58,14 +58,12 @@ export default function SiteNavbar({
           ))}
         </div>
 
-        <div className={`${desktopBlock} w-40 text-right`}>
+        <div className={`${desktopBlock} min-w-[160px] text-right`}>
           <button
             type="button"
             onClick={onCtaClick}
-            className={`transition-[opacity,transform,background-color] duration-300 cursor-pointer font-bold text-xs uppercase tracking-widest bg-[#A34A28] text-white px-6 py-3 rounded-full hover:bg-[#8f3c2a] active:scale-[0.96] shadow-md ${
-              showCta
-                ? 'opacity-100 translate-x-0'
-                : 'opacity-0 translate-x-10 pointer-events-none'
+            className={`tactile cursor-pointer font-bold text-xs uppercase tracking-wider bg-[#A34A28] text-white px-5 py-3 rounded-full hover:bg-[#8A3B1E] shadow-md ${
+              showCta === false ? 'opacity-95' : 'opacity-100'
             }`}
           >
             {ctaLabel}

@@ -99,6 +99,13 @@ export default function Restaurant() {
         'Затишний ресторан MOKA в с. Маршинці (Чернівецька область). Смачне меню, сучасна дитяча кімната з нянею, стильна атмосфера. Бронюйте столик онлайн!'
       );
     }
+    if (window.location.hash) {
+      const id = window.location.hash.slice(1);
+      requestAnimationFrame(() => {
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView({ behavior: 'auto', block: 'start' });
+      });
+    }
   }, []);
 
   useEffect(() => {

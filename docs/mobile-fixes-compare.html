@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MOKA — Только твои 5 правок: Було vs Стало (360px)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Montserrat:wght@500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --beige: #dfdacf;
+        --dark: #232521;
+        --accent: #a34a28;
+        --accent-light: #d97952;
+        --white: #ffffff;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--beige);
+        color: var(--dark);
+        font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .hand {
+        font-family: 'Caveat', cursive;
+      }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: rgba(35, 37, 33, 0.96);
+        backdrop-filter: blur(10px);
+        color: var(--beige);
+        border-bottom: 1px solid rgba(223, 218, 207, 0.16);
+        padding: 12px 20px;
+      }
+
+      .topbar-inner {
+        max-width: 1180px;
+        margin: 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .pill-tag {
+        background: var(--accent);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 900;
+        padding: 5px 11px;
+        border-radius: 999px;
+        letter-spacing: 0.06em;
+      }
+
+      .jumps {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .jumps a {
+        text-decoration: none;
+        color: var(--beige);
+        font-size: 12px;
+        font-weight: 700;
+        padding: 7px 12px;
+        border-radius: 999px;
+        border: 1px solid rgba(223, 218, 207, 0.22);
+        transition: all 0.16s ease;
+      }
+
+      .jumps a:hover {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+
+      .wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 26px 18px 64px;
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+      }
+
+      .intro {
+        background: var(--dark);
+        color: var(--beige);
+        border-radius: 24px;
+        padding: 22px 26px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+      }
+
+      .intro h1 {
+        margin: 0 0 6px;
+        font-size: clamp(1.35rem, 2.5vw, 1.95rem);
+        color: #fff;
+        letter-spacing: -0.02em;
+      }
+
+      .intro p {
+        margin: 0;
+        font-size: 13px;
+        color: rgba(223, 218, 207, 0.8);
+        line-height: 1.5;
+      }
+
+      .block {
+        background: var(--white);
+        border-radius: 26px;
+        padding: 22px;
+        border: 1px solid rgba(35, 37, 33, 0.1);
+        box-shadow: 0 10px 28px rgba(35, 37, 33, 0.06);
+        scroll-margin-top: 76px;
+      }
+
+      .block-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 18px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid rgba(35, 37, 33, 0.08);
+      }
+
+      .block-head h2 {
+        margin: 0;
+        font-size: clamp(1.1rem, 2vw, 1.45rem);
+        font-weight: 900;
+        letter-spacing: -0.02em;
+      }
+
+      .block-head .note {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: rgba(35, 37, 33, 0.72);
+      }
+
+      .pair {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+        align-items: start;
+      }
+
+      @media (max-width: 880px) {
+        .pair {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .side {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .side-label {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 5px 12px;
+        border-radius: 999px;
+      }
+
+      .badge.before {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+
+      .badge.after {
+        background: #dcfce7;
+        color: #166534;
+      }
+
+      .side-sub {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: rgba(35, 37, 33, 0.65);
+      }
+
+      .device {
+        background: #141513;
+        border-radius: 32px;
+        padding: 10px;
+        box-shadow: 0 18px 40px rgba(35, 37, 33, 0.22);
+        width: 380px;
+        max-width: 100%;
+        display: flex;
+        justify-content: center;
+      }
+
+      .device img {
+        display: block;
+        width: 360px;
+        max-width: 100%;
+        height: 620px;
+        object-fit: contain;
+        background: var(--beige);
+        border-radius: 22px;
+      }
+
+      .device img.dark-bg {
+        background: var(--dark);
+      }
+
+      .device iframe {
+        display: block;
+        width: 360px;
+        max-width: 100%;
+        height: 620px;
+        border: none;
+        border-radius: 22px;
+        background: var(--beige);
+      }
+
+      .strip-stack {
+        width: 360px;
+        max-width: 100%;
+        height: 520px;
+        border-radius: 22px;
+        background: var(--beige);
+        padding: 16px 12px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 16px;
+      }
+
+      .strip-stack img {
+        width: 100%;
+        height: auto;
+        max-height: 210px;
+        object-fit: contain;
+        border-radius: 14px;
+        background: transparent;
+        box-shadow: 0 6px 16px rgba(35, 37, 33, 0.14);
+      }
+
+      .caption {
+        width: 100%;
+        font-size: 12.5px;
+        line-height: 1.45;
+        font-weight: 600;
+        padding: 10px 13px;
+        border-radius: 12px;
+      }
+
+      .caption.bad {
+        background: #fef2f2;
+        color: #7f1d1d;
+        border: 1px solid #fecaca;
+      }
+
+      .caption.good {
+        background: #f0fdf4;
+        color: #14532d;
+        border: 1px solid #bbf7d0;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="title-wrap">
+          <span class="pill-tag">5 ТВОИХ ПРАВОК</span>
+          <strong style="font-size: 13.5px; color: #fff">Реальные скрины «Було» vs Живой сайт «Стало» (360px)</strong>
+        </div>
+        <nav class="jumps">
+          <a href="#fix-1">1. Hero + Лого MOKA</a>
+          <a href="#fix-2">2. Простота 2+1</a>
+          <a href="#fix-3">3. Атмосфера</a>
+          <a href="#fix-4">4. Компактный футер</a>
+          <a href="#fix-5">5. Свайп без стрелочек</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="intro">
+        <div>
+          <span class="hand" style="font-size: 26px; color: var(--accent-light)">Твои 5 замечаний — до и после</span>
+          <h1>Слева — твои реальные скриншоты «до», справа — живой сайт `360px` сейчас</h1>
+          <p>
+            Правые экраны — не картинки, а настоящий живой сайт (`http://localhost:5173`): их можно крутить, нажимать и свайпать мышкой прямо внутри рамок.
+          </p>
+        </div>
+      </section>
+
+      <!-- 1. HERO + MOKA WORDMARK -->
+      <article id="fix-1" class="block">
+        <div class="block-head">
+          <h2>1. Мобильный Hero: фото на фоне текста + чистый логотип MOKA + 1 кнопка</h2>
+          <span class="note">Было: пустой бежевый экран с 2 кнопками и текстом MOKA → Стало: фото зала, фирменный вордмарк MOKA, 1 кнопка</span>
+        </div>
+        <div class="pair">
+          <div class="side">
+            <div class="side-label">
+              <span class="badge before">✕ Було (твой скрин)</span>
+              <span class="side-sub">Без фото · 2 кнопки · обычный шрифт</span>
+            </div>
+            <div class="device">
+              <img src="before-img/before-hero.png" alt="Ресторан Hero до правок" />
+            </div>
+            <div class="caption bad">
+              ✕ На первом экране только текст и 2 большие кнопки, фото ресторана вообще не видно, слово MOKA обычным шрифтом.
+            </div>
+          </div>
+
+          <div class="side">
+            <div class="side-label">
+              <span class="badge after">✓ Стало (живой 360px)</span>
+              <span class="side-sub">Фото на фоне · чистый лого MOKA · 1 кнопка</span>
+            </div>
+            <div class="device">
+              <iframe src="http://localhost:5173/restaurant#about" title="Ресторан Hero после правок"></iframe>
+            </div>
+            <div class="caption good">
+              ✓ Реальное фото зала стоит фоном карточки, встроен чистый фирменный логотип MOKA (без «Restaurant/Cinema») и оставлена 1 главная кнопка «Забронювати столик».
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2. PHILOSOPHY 2+1 -->
+      <article id="fix-2" class="block">
+        <div class="block-head">
+          <h2>2. 4-й слайд «Ми віримо у ПРОСТОТУ»: 2 фото сверху + 1 широкое под ними</h2>
+          <span class="note">Было: 3 огромных фото друг под другом → Стало: Bento-сетка 2+1</span>
+        </div>
+        <div class="pair">
+          <div class="side">
+            <div class="side-label">
+              <span class="badge before">✕ Було (твой скрин)</span>
+              <span class="side-sub">1 огромное фото на экран × 3</span>
+            </div>
+            <div class="device">
+              <img src="before-img/before-philosophy.jpg" alt="Философия до правок" class="dark-bg" />
+            </div>
+            <div class="caption bad">
+              ✕ Каждое из 3 фото занимало почти всю высоту экрана в 1 колонку — приходилось долго листать.
+            </div>
+          </div>
+
+          <div class="side">
+            <div class="side-label">
+              <span class="badge after">✓ Стало (живой 360px)</span>
+              <span class="side-sub">2 вертикальных сверху + 1 широкое снизу</span>
+            </div>
+            <div class="device">
+              <iframe src="http://localhost:5173/restaurant#philosophy" title="Философия после правок"></iframe>
+            </div>
+            <div class="caption good">
+              ✓ 2 вертикальных фото стоят рядом сверху, а широкое фото с красными креслами — на всю ширину под ними. Секция в 2 раза компактнее.
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3. ATMOSPHERE MOSAIC -->
+      <article id="fix-3" class="block">
+        <div class="block-head">
+          <h2>3. «Атмосфера»: фото в разнобой, по несколько в ряд</h2>
+          <span class="note">Было: 5 фото в 1 колонку по 300px → Стало: асимметричный коллаж (высокое слева + 2 справа, снизу 2 со сдвигом)</span>
+        </div>
+        <div class="pair">
+          <div class="side">
+            <div class="side-label">
+              <span class="badge before">✕ Було (твой скрин)</span>
+              <span class="side-sub">1 фото в ряд</span>
+            </div>
+            <div class="device">
+              <img src="before-img/before-atmosphere.jpg" alt="Атмосфера до правок" />
+            </div>
+            <div class="caption bad">
+              ✕ Все 5 фото атмосферы шли одно под другим по 300px высоты.
+            </div>
+          </div>
+
+          <div class="side">
+            <div class="side-label">
+              <span class="badge after">✓ Стало (живой 360px)</span>
+              <span class="side-sub">Мозаика 1+2 сверху и 2 со сдвигом снизу</span>
+            </div>
+            <div class="device">
+              <iframe src="http://localhost:5173/restaurant#atmosphere" title="Атмосфера после правок"></iframe>
+            </div>
+            <div class="caption good">
+              ✓ Высокая люстра слева + 2 фото друг над другом справа (сразу 3 фото в кадре), а под тёмной цитатой — 2 вечерних фото рядом со ступенчатым сдвигом.
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 4. COMPACT FOOTER -->
+      <article id="fix-4" class="block">
+        <div class="block-head">
+          <h2>4. Последний блок «Чекаємо на вас»: убрана лишняя длина</h2>
+          <span class="note">Было: 2 строки Instagram + растянутые отступы + высокая карта → Стало: компактная карточка</span>
+        </div>
+        <div class="pair">
+          <div class="side">
+            <div class="side-label">
+              <span class="badge before">✕ Було (твой скрин)</span>
+              <span class="side-sub">Слишком длинный блок</span>
+            </div>
+            <div class="device">
+              <img src="before-img/before-footer.png" alt="Футер до правок" />
+            </div>
+            <div class="caption bad">
+              ✕ График отдельным блоком, @moka.rest и @moka.cinema в 2 строки, большая карта — карточка растягивалась почти на 2 экрана.
+            </div>
+          </div>
+
+          <div class="side">
+            <div class="side-label">
+              <span class="badge after">✓ Стало (живой 360px)</span>
+              <span class="side-sub">Компактно · 2 колонки Instagram · 0 наездов</span>
+            </div>
+            <div class="device">
+              <iframe src="http://localhost:5173/restaurant#contacts" title="Футер после правок"></iframe>
+            </div>
+            <div class="caption good">
+              ✓ График объединён с адресом, @moka.rest и @moka.cinema стоят рядом в 1 ряд (2 колонки), карта компактная (`h-36`), кнопка «Вверх» не задевает копирайт.
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 5. SWIPEABLE HORIZONTAL STRIPS -->
+      <article id="fix-5" class="block">
+        <div class="block-head">
+          <h2>5. Горизонтальные ленты («можно листать?»): чистый свайп + перетягивание мышкой</h2>
+          <span class="note">Стрелочки убраны — ничего не мешает, попробуй зажать мышкой вкладки меню справа и потянуть влево</span>
+        </div>
+        <div class="pair">
+          <div class="side">
+            <div class="side-label">
+              <span class="badge before">✕ Вопрос «можно листать?» (твои скрины)</span>
+              <span class="side-sub">На ПК мышкой не тянулось</span>
+            </div>
+            <div class="device">
+              <div class="strip-stack">
+                <img src="before-img/before-menu-tabs.png" alt="Вкладки меню" />
+                <img src="before-img/before-cinema-strip.png" alt="Сеансы кино" />
+              </div>
+            </div>
+            <div class="caption bad">
+              ✕ На телефоне свайп работал, но при просмотре мышкой на ПК ленты нельзя было потянуть (а добавленные стрелочки мешали).
+            </div>
+          </div>
+
+          <div class="side">
+            <div class="side-label">
+              <span class="badge after">✓ Стало (живой 360px — потяни мышкой!)</span>
+              <span class="side-sub">Чистый свайп + drag мышкой, 0 стрелочек</span>
+            </div>
+            <div class="device">
+              <iframe
+                src="http://localhost:5173/restaurant#menu"
+                title="Вкладки меню после правок"
+                style="height: 520px"
+              ></iframe>
+            </div>
+            <div class="caption good">
+              ✓ Стрелочек нет — интерфейс чистый. Работает нативный свайп пальцем на телефоне + перетягивание мышкой (drag-to-scroll) на ПК во всех 4 лентах (меню, сеансы, фильтры, даты).
+            </div>
+          </div>
+        </div>
+      </article>
+    </main>
+  </body>
+</html>

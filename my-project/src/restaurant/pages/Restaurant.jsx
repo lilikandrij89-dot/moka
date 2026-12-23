@@ -290,7 +290,7 @@ export default function Restaurant() {
 
   return (
     <div
-      className="min-h-screen font-smooth selection:bg-[#A34A28] selection:text-white flex flex-col relative overflow-x-hidden pb-20 md:pb-0"
+      className="min-h-screen font-smooth selection:bg-[#A34A28] selection:text-white flex flex-col relative overflow-x-hidden"
       style={{ backgroundColor: COLORS.beige, color: COLORS.dark }}
     >
       <Navbar
@@ -305,48 +305,49 @@ export default function Restaurant() {
       />
 
       <main>
-        {/* 3-СЕКУНДНИЙ HERO В РІДНОМУ СТИЛІ MOKA (заголовок + ЕМОЦІЮ + 2 фото одразу в першому екрані) */}
+        {/* 3-СЕКУНДНИЙ HERO В РІДНОМУ СТИЛІ MOKA (mobile-first масштаб, чистий овал навколо ЕМОЦІЮ) */}
         <section
           id="about"
-          className="min-h-[100svh] flex items-center pt-28 pb-16 md:pt-32 md:pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto animate-fade-in-up"
+          className="lg:min-h-[100svh] flex items-center pt-22 pb-12 md:pt-28 md:pb-16 lg:pt-32 lg:pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto animate-fade-in-up"
         >
-          <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <div className="lg:col-span-6 text-left">
-              <h1 className="text-4xl sm:text-5xl xl:text-[3.5rem] font-extrabold tracking-[-0.03em] leading-[1.06] text-[#232521]">
+              <h1 className="text-[clamp(1.85rem,7.2vw,3.45rem)] font-extrabold tracking-[-0.03em] leading-[1.12] text-[#232521] text-balance">
                 Ресторан <span className="text-[#A34A28]">MOKA</span> —<br />
                 коли їжа має{' '}
-                <span className="relative inline-block mt-1 px-2">
+                <span className="relative inline-block mt-1 px-3.5 py-0.5 whitespace-nowrap">
                   <span className="relative z-10">ЕМОЦІЮ</span>
                   <svg
-                    className="absolute w-[114%] h-[135%] -top-[18%] -left-[7%] z-0 pointer-events-none"
-                    viewBox="0 0 220 74"
+                    className="absolute -inset-x-2 -inset-y-1.5 w-[calc(100%+16px)] h-[calc(100%+12px)] z-0 pointer-events-none"
+                    viewBox="0 0 240 82"
+                    preserveAspectRatio="none"
                     fill="none"
                     aria-hidden="true"
                   >
                     <path
-                      d="M16 44C12 18 76 6 138 10C188 13 214 28 206 48C198 66 128 70 68 65C26 62 7 50 18 32"
+                      d="M14 48C10 18 74 5 144 8C202 11 232 28 224 52C216 74 134 78 68 73C24 70 6 56 16 34"
                       stroke={COLORS.accent}
-                      strokeWidth="3.2"
+                      strokeWidth="3"
                       strokeLinecap="round"
                     />
                   </svg>
                 </span>
               </h1>
 
-              <p className="font-handwritten text-3xl sm:text-4xl text-[#A34A28] mt-4 mb-5 leading-tight">
+              <p className="font-handwritten text-2xl sm:text-4xl text-[#A34A28] mt-3 sm:mt-4 mb-4 leading-tight">
                 ...відчуй смак справжніх моментів
               </p>
 
-              <p className="text-base sm:text-lg text-[#232521]/80 max-w-[48ch] leading-relaxed mb-7">
+              <p className="text-sm sm:text-base lg:text-lg text-[#232521]/80 max-w-[48ch] leading-relaxed mb-6">
                 Відкрита кухня з піччю на дровах, авторський бар і простора дитяча кімната з нянею —
                 усе, щоб ваш обід або вечір у Маршинцях був теплим та спокійним.
               </p>
 
-              <div className="flex flex-wrap items-center gap-3 mb-8">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 mb-6 sm:mb-8">
                 <button
                   type="button"
                   onClick={openBooking}
-                  className="tactile btn-shine inline-flex items-center gap-2.5 px-7 py-4 rounded-full bg-[#A34A28] hover:bg-[#8A3B1E] text-white text-sm font-extrabold tracking-wide shadow-[0_10px_25px_rgba(163,74,40,0.3)] cursor-pointer"
+                  className="tactile btn-shine min-h-[48px] inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-[#A34A28] hover:bg-[#8A3B1E] text-white text-sm font-extrabold tracking-wide shadow-[0_10px_25px_rgba(163,74,40,0.3)] cursor-pointer"
                 >
                   Забронювати столик <ArrowRight size={17} />
                 </button>
@@ -354,13 +355,13 @@ export default function Restaurant() {
                   href={CONTACTS.menuUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="tactile inline-flex items-center gap-2 px-6 py-4 rounded-full bg-white hover:bg-[#232521] hover:text-[#DFDACF] text-[#232521] border border-[#232521]/15 text-sm font-extrabold tracking-wide"
+                  className="tactile min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white hover:bg-[#232521] hover:text-[#DFDACF] text-[#232521] border border-[#232521]/15 text-sm font-extrabold tracking-wide"
                 >
                   Переглянути меню <ArrowRight size={15} />
                 </a>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-5 border-t border-[#232521]/15 text-xs sm:text-sm font-bold text-[#232521]/75 tabular-nums">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-4 border-t border-[#232521]/15 text-xs sm:text-sm font-bold text-[#232521]/75 tabular-nums">
                 <span className="inline-flex items-center gap-1.5">
                   <Clock size={15} className="text-[#A34A28]" /> Щодня {CONTACTS.hours}
                 </span>
@@ -369,7 +370,7 @@ export default function Restaurant() {
                 </span>
                 <a
                   href={CONTACTS.restaurantPhoneHref}
-                  className="inline-flex items-center gap-1.5 hover:text-[#A34A28] transition-colors"
+                  className="min-h-[44px] inline-flex items-center gap-1.5 hover:text-[#A34A28] transition-colors"
                 >
                   <Phone size={15} className="text-[#A34A28]" /> {CONTACTS.restaurantPhoneDisplay}
                 </a>
@@ -381,16 +382,16 @@ export default function Restaurant() {
                 <GalleryImage
                   src={MOKA_PHOTOS.hall}
                   alt="Основний зал ресторану MOKA у Маршинцях"
-                  className="rounded-[2.25rem] aspect-[4/5] border-4 border-white shadow-lg"
+                  className="rounded-[1.75rem] sm:rounded-[2.25rem] aspect-[4/5] border-4 border-white shadow-lg"
                   onOpen={setGalleryPhoto}
                   priority
                 />
               </div>
-              <div className="col-span-5 pt-8 sm:pt-12">
+              <div className="col-span-5 pt-6 sm:pt-12">
                 <GalleryImage
                   src={MOKA_PHOTOS.openKitchen}
                   alt="Відкрита кухня та піч на дровах у ресторані MOKA"
-                  className="rounded-[2.25rem] aspect-[3/4] border-4 border-white shadow-lg"
+                  className="rounded-[1.75rem] sm:rounded-[2.25rem] aspect-[3/4] border-4 border-white shadow-lg"
                   onOpen={setGalleryPhoto}
                   priority
                 />
@@ -399,11 +400,11 @@ export default function Restaurant() {
           </div>
         </section>
 
-        {/* ФІЛОСОФІЯ (фірмова темна секція #232521 + реальні фото MOKA) */}
+        {/* ФІЛОСОФІЯ (мобільний масштаб відступів py-14 md:py-24) */}
         <section
           id="philosophy"
           style={{ backgroundColor: COLORS.dark }}
-          className="py-20 md:py-24 text-[#DFDACF] rounded-[2.5rem] md:rounded-[3.5rem] mx-2 md:mx-6 px-4 sm:px-6 md:px-10"
+          className="py-14 md:py-24 text-[#DFDACF] rounded-[2rem] md:rounded-[3.5rem] mx-2 md:mx-6 px-4 sm:px-6 md:px-10"
         >
           <div className="max-w-7xl mx-auto">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-14">
@@ -453,9 +454,9 @@ export default function Restaurant() {
           </div>
         </section>
 
-        {/* ІНТЕРАКТИВНА ВІТРИНА МЕНЮ ПО ВКЛАДКАХ (замість порожніх блоків 01-04) */}
-        <section id="menu" className="py-20 md:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+        {/* ІНТЕРАКТИВНА ВІТРИНА МЕНЮ ПО ВКЛАДКАХ (44px тап-таргети + snap-x) */}
+        <section id="menu" className="py-14 md:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-8 md:mb-10">
             <div>
               <span className="font-handwritten text-3xl text-[#A34A28] block leading-none mb-1">
                 Кухня та бар
@@ -468,7 +469,7 @@ export default function Restaurant() {
             <div
               role="tablist"
               aria-label="Розділи меню ресторану MOKA"
-              className="flex gap-2 overflow-x-auto pb-2 hide-scrollbar"
+              className="flex gap-2 overflow-x-auto pb-2 snap-x hide-scrollbar"
             >
               {MENU_TABS.map((tab) => {
                 const isSelected = tab.id === currentMenuTab.id;
@@ -479,10 +480,10 @@ export default function Restaurant() {
                     role="tab"
                     aria-selected={isSelected}
                     onClick={() => setActiveMenuTab(tab.id)}
-                    className={`tactile shrink-0 px-5 py-2.5 rounded-full text-sm font-bold border cursor-pointer ${
+                    className={`tactile snap-start shrink-0 min-h-[44px] px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-extrabold border cursor-pointer ${
                       isSelected
                         ? 'bg-[#232521] border-[#232521] text-[#DFDACF] shadow-sm'
-                        : 'bg-white border-[#232521]/12 text-[#232521] hover:border-[#A34A28]'
+                        : 'bg-white border-[#232521]/15 text-[#232521] hover:border-[#A34A28]'
                     }`}
                   >
                     {tab.label}
@@ -580,14 +581,14 @@ export default function Restaurant() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
               {KIDS_ROOM_IMAGES.map((imgUrl, index) => (
                 <GalleryImage
                   key={imgUrl}
                   src={imgUrl}
                   alt={`Дитяча кімната ресторану MOKA - Фото ${index + 1}`}
-                  className={`rounded-[2rem] aspect-square shadow-md border-4 border-white ${
-                    index % 2 !== 0 ? 'translate-y-6' : ''
+                  className={`rounded-[1.5rem] sm:rounded-[2rem] aspect-square shadow-md border-4 border-white ${
+                    index % 2 !== 0 ? 'sm:translate-y-6' : ''
                   }`}
                   onOpen={setGalleryPhoto}
                 />
@@ -725,8 +726,8 @@ export default function Restaurant() {
 
       <Footer scrollToTop={scrollToTop} />
 
-      {/* Липка нижня панель на мобільному (Everyman / Mobile-Native з Safe Area) */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#232521]/95 backdrop-blur-md border-t border-[#DFDACF]/15 px-4 pt-3 pb-safe flex items-center justify-between gap-3 text-[#DFDACF]">
+      {/* Липка нижня панель на мобільному (>=44px кнопка + Safe Area) */}
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#232521]/96 backdrop-blur-md border-t border-[#DFDACF]/15 px-4 pt-2.5 pb-safe flex items-center justify-between gap-3 text-[#DFDACF]">
         <div className="min-w-0">
           <p className="text-xs font-extrabold text-white truncate">Столик на сьогодні</p>
           <p className="text-[11px] text-[#DFDACF]/75 tabular-nums">Щодня {CONTACTS.hours}</p>
@@ -734,7 +735,7 @@ export default function Restaurant() {
         <button
           type="button"
           onClick={openBooking}
-          className="tactile shrink-0 px-5 py-2.5 rounded-full bg-[#A34A28] text-white text-xs font-extrabold tracking-wide shadow-md cursor-pointer"
+          className="tactile shrink-0 min-h-[44px] px-5 py-2.5 rounded-full bg-[#A34A28] text-white text-xs font-extrabold tracking-wide shadow-md cursor-pointer"
         >
           Забронювати
         </button>

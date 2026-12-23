@@ -18,100 +18,101 @@ export default function SiteFooter({
   return (
     <footer
       id="contacts"
-      className="pt-24 mt-auto border-t border-white/50 bg-white/50 rounded-t-[3rem] md:rounded-t-[4rem] relative z-10"
+      className="pt-14 md:pt-24 mt-auto border-t border-[#232521]/10 bg-white/45 rounded-t-[2.25rem] md:rounded-t-[3.5rem] relative z-10"
     >
-      <div className="max-w-5xl mx-auto px-4 sm:px-6">
-        <div className="bg-white p-8 md:p-16 rounded-[2.5rem] md:rounded-[3rem] shadow-xl border border-gray-100 mb-12 flex flex-col items-center text-center">
-          <h2 className="text-5xl text-[#232521] font-handwritten mb-8 drop-shadow-sm">
+      <div className="max-w-5xl mx-auto px-3 sm:px-6">
+        <div className="bg-white p-5 sm:p-8 md:p-14 rounded-[2rem] md:rounded-[3rem] shadow-lg border border-[#232521]/8 mb-10 md:mb-12 flex flex-col items-center text-center">
+          <h2 className="text-4xl sm:text-5xl text-[#232521] font-handwritten mb-6 sm:mb-8">
             Чекаємо на вас
           </h2>
 
-          <address className="not-italic flex flex-col gap-4 sm:gap-6 text-base sm:text-lg text-[#232521] font-medium items-center w-full">
-            <div className="flex flex-col items-center gap-1 sm:gap-2 w-full bg-[#DFDACF]/35 p-5 sm:p-6 rounded-2xl sm:rounded-3xl">
-              <MapPin size={24} className="text-[#A34A28] mb-1 sm:mb-2" />
-              <p>{CONTACTS.addressLine1}</p>
-              <p className="text-xs sm:text-sm text-[#232521]/75 font-bold uppercase tracking-widest">
+          <address className="not-italic flex flex-col gap-3.5 sm:gap-5 text-sm sm:text-lg text-[#232521] font-medium items-center w-full">
+            <div className="flex flex-col items-center gap-1 sm:gap-1.5 w-full bg-[#DFDACF]/45 p-4 sm:p-6 rounded-2xl sm:rounded-3xl">
+              <MapPin size={22} className="text-[#A34A28] mb-0.5" />
+              <p className="font-bold text-balance">{CONTACTS.addressLine1}</p>
+              <p className="text-xs sm:text-sm text-[#232521]/75 font-bold uppercase tracking-wider">
                 {CONTACTS.addressLine2}
               </p>
             </div>
 
             <a
               href={phoneHref}
-              className="hover:text-[#A34A28] transition-colors font-black text-3xl sm:text-4xl my-2 drop-shadow-sm tabular-nums"
+              className="tactile min-h-[44px] inline-flex items-center px-3 hover:text-[#A34A28] font-extrabold text-2xl sm:text-4xl tabular-nums"
             >
               {phoneDisplay}
             </a>
 
-            <p className="mt-2 flex items-center gap-2 text-xs sm:text-sm uppercase tracking-widest font-black text-[#A34A28] bg-[#A34A28]/10 px-5 sm:px-6 py-2.5 rounded-full tabular-nums">
-              <Clock size={16} /> Графік: {CONTACTS.hours}
+            <p className="flex items-center gap-2 text-xs sm:text-sm uppercase tracking-wider font-extrabold text-[#A34A28] bg-[#A34A28]/10 px-5 py-2.5 rounded-full tabular-nums">
+              <Clock size={15} /> Графік: {CONTACTS.hours}
             </p>
 
-            <div className="mt-4 sm:mt-6 w-full border-t border-gray-100 pt-6 sm:pt-10">
-              <div className="flex flex-wrap justify-center gap-3 sm:gap-4">
+            <div className="mt-2 sm:mt-4 w-full border-t border-[#232521]/10 pt-5 sm:pt-8">
+              <div className="flex flex-wrap justify-center gap-2.5 sm:gap-4">
                 <a
                   href={CONTACTS.instagramRest}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 bg-[#232521] text-white px-5 sm:px-6 py-2.5 sm:py-3 rounded-full shadow-md md:hover:bg-[#A34A28] md:hover:-translate-y-1 transition-[background-color,transform] duration-200 font-bold text-xs sm:text-base cursor-pointer"
+                  className="tactile min-h-[44px] inline-flex items-center gap-2 bg-[#232521] text-white px-5 py-2.5 rounded-full shadow-md md:hover:bg-[#A34A28] font-bold text-xs sm:text-sm cursor-pointer"
                 >
-                  <Camera size={18} /> @moka.rest
+                  <Camera size={17} /> @moka.rest
                 </a>
                 <a
                   href={CONTACTS.instagramCinema}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 bg-[#232521] text-white px-5 sm:px-6 py-2.5 sm:py-3 rounded-full shadow-md md:hover:bg-[#A34A28] md:hover:-translate-y-1 transition-[background-color,transform] duration-200 font-bold text-xs sm:text-base cursor-pointer"
+                  className="tactile min-h-[44px] inline-flex items-center gap-2 bg-[#232521] text-white px-5 py-2.5 rounded-full shadow-md md:hover:bg-[#A34A28] font-bold text-xs sm:text-sm cursor-pointer"
                 >
-                  <Camera size={18} /> @moka.cinema
+                  <Camera size={17} /> @moka.cinema
                 </a>
               </div>
             </div>
 
-            <div className="mt-4 w-full max-w-sm">
+            <div className="mt-2 w-full max-w-sm">
               <Link
                 to={crossLinkTo}
-                className="w-full flex items-center justify-center gap-2 border-2 border-[#A34A28] text-[#A34A28] hover:bg-[#A34A28] hover:text-white px-6 py-3 rounded-full shadow-sm transition-colors font-bold text-xs sm:text-sm uppercase tracking-widest cursor-pointer"
+                className="tactile w-full min-h-[46px] flex items-center justify-center gap-2 border-2 border-[#A34A28] text-[#A34A28] hover:bg-[#A34A28] hover:text-white px-5 py-2.5 rounded-full shadow-sm font-extrabold text-xs sm:text-sm uppercase tracking-wider cursor-pointer"
               >
                 <CrossLinkIcon size={16} /> {crossLinkLabel}
               </Link>
             </div>
 
-            <div className="w-full mt-8 rounded-[2rem] overflow-hidden shadow-inner border border-gray-100 h-64 sm:h-72 relative z-10 group">
+            <div className="w-full mt-6 rounded-[1.75rem] overflow-hidden shadow-inner border border-[#232521]/10 h-56 sm:h-72 relative z-10 group">
               <img
                 src={mapPhoto}
                 alt={mapPhotoAlt}
                 loading="lazy"
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                className="w-full h-full object-cover transition-transform duration-700 md:group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-[#232521]/60 flex flex-col items-center justify-center p-6 text-white gap-4">
-                <p className="font-handwritten text-3xl sm:text-4xl text-[#DFDACF]">
+              <div className="absolute inset-0 bg-[#232521]/64 flex flex-col items-center justify-center p-4 sm:p-6 text-white gap-3.5">
+                <p className="font-handwritten text-3xl sm:text-4xl text-[#DFDACF] text-balance">
                   ТРЦ «Mary-Gio», с. Маршинці
                 </p>
                 <a
                   href={CONTACTS.mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#A34A28] text-white font-bold text-xs sm:text-sm uppercase tracking-widest shadow-lg hover:bg-[#8f3c2a] active:scale-[0.96] transition-[background-color,transform]"
+                  className="tactile min-h-[44px] inline-flex items-center justify-center gap-2 px-5 sm:px-7 py-2.5 rounded-full bg-[#A34A28] text-white font-extrabold text-xs sm:text-sm tracking-wide shadow-lg hover:bg-[#8A3B1E]"
                 >
-                  <Navigation size={16} /> Прокласти маршрут у Google Maps
+                  <Navigation size={15} className="shrink-0" />
+                  <span>Маршрут у Google Maps</span>
                 </a>
               </div>
             </div>
 
-            <div className="mt-8 text-xs text-[#232521]/75 leading-relaxed max-w-2xl mx-auto font-medium px-4">
+            <div className="mt-5 text-xs text-[#232521]/75 leading-relaxed max-w-2xl mx-auto font-medium px-1 sm:px-4">
               {seoText}
             </div>
           </address>
         </div>
       </div>
 
-      {/* Контрастний копірайт (7.12:1 WCAG AA) */}
-      <div className="bg-[#232521] py-12 sm:py-16 flex flex-col items-center rounded-t-[3rem] md:rounded-t-[4rem]">
-        <div className="mb-6">
+      {/* Контрастний копірайт (pb-32 та px-16 на мобільному залишають місце під липку панель і кнопку «Вгору») */}
+      <div className="bg-[#232521] pt-10 pb-32 md:py-14 flex flex-col items-center rounded-t-[2.25rem] md:rounded-t-[3.5rem]">
+        <div className="mb-5">
           <LogoComponent dark onClick={scrollToTop} />
         </div>
-        <div className="flex flex-col items-center gap-2 text-center px-4">
-          <p className="text-[#DFDACF]/80 text-xs uppercase tracking-widest font-bold">
+        <div className="flex flex-col items-center gap-2 text-center px-16 sm:px-6">
+          <p className="text-[#DFDACF]/80 text-xs uppercase tracking-widest font-bold leading-relaxed">
             © {new Date().getFullYear()} {brandName}. Всі права захищено.
           </p>
         </div>

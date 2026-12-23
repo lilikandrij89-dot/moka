@@ -21,26 +21,26 @@ export default function SiteNavbar({
 
   return (
     <nav
-      className={`fixed w-full z-40 top-0 transition-[background-color,padding,box-shadow] duration-300 hw-accel ${
+      className={`fixed w-full z-40 top-0 transition-[background-color,padding,box-shadow] duration-200 hw-accel ${
         isScrolled
-          ? 'bg-[#DFDACF]/95 backdrop-blur-md border-b border-[#232521]/10 py-2 shadow-sm'
-          : 'bg-transparent py-4'
+          ? 'bg-[#DFDACF]/95 backdrop-blur-md border-b border-[#232521]/10 py-1.5 md:py-2 shadow-sm'
+          : 'bg-[#DFDACF]/80 md:bg-transparent backdrop-blur-sm md:backdrop-blur-none py-2 md:py-3.5'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex justify-between items-center">
-        <div className="flex items-center gap-12 hover:scale-105 transition-transform">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 md:h-20 flex justify-between items-center gap-3">
+        <div className="flex items-center shrink-0">
           <LogoComponent onClick={scrollToTop} />
         </div>
 
         <div
-          className={`${desktopFlex} items-center gap-8 lg:gap-12 bg-white/85 px-8 py-3 rounded-full shadow-sm border border-white`}
+          className={`${desktopFlex} items-center gap-6 lg:gap-10 bg-white/88 px-6 lg:px-8 py-1 rounded-full shadow-sm border border-white`}
         >
           {navItems.map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={(e) => scrollToSection(e, item.id)}
-              className={`group cursor-pointer text-sm uppercase tracking-widest font-bold transition-colors relative ${
+              className={`group cursor-pointer min-h-[44px] inline-flex items-center text-xs lg:text-sm uppercase tracking-wider font-extrabold transition-colors relative ${
                 activeSection === item.id
                   ? 'text-[#A34A28]'
                   : 'text-[#232521]/75 hover:text-[#232521]'
@@ -48,7 +48,7 @@ export default function SiteNavbar({
             >
               {item.label}
               <span
-                className={`absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-[#A34A28] rounded-full transition-[opacity,transform] duration-200 ${
+                className={`absolute bottom-1.5 left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-[#A34A28] rounded-full transition-[opacity,transform] duration-200 ${
                   activeSection === item.id
                     ? 'opacity-100 scale-100'
                     : 'opacity-0 scale-0 group-hover:opacity-100 group-hover:scale-100'
@@ -58,11 +58,11 @@ export default function SiteNavbar({
           ))}
         </div>
 
-        <div className={`${desktopBlock} min-w-[160px] text-right`}>
+        <div className={`${desktopBlock} shrink-0 text-right`}>
           <button
             type="button"
             onClick={onCtaClick}
-            className={`tactile cursor-pointer font-bold text-xs uppercase tracking-wider bg-[#A34A28] text-white px-5 py-3 rounded-full hover:bg-[#8A3B1E] shadow-md ${
+            className={`tactile cursor-pointer min-h-[44px] font-extrabold text-xs uppercase tracking-wider bg-[#A34A28] text-white px-5 py-2.5 rounded-full hover:bg-[#8A3B1E] shadow-md ${
               showCta === false ? 'opacity-95' : 'opacity-100'
             }`}
           >
@@ -74,24 +74,34 @@ export default function SiteNavbar({
           type="button"
           aria-label={isMenuOpen ? 'Закрити меню' : 'Відкрити меню'}
           aria-expanded={isMenuOpen}
-          className={`${mobileOnly} cursor-pointer text-[#232521] p-2.5 bg-white/90 shadow-sm rounded-full border border-white`}
+          className={`${mobileOnly} tactile cursor-pointer min-h-[44px] px-3.5 py-2 inline-flex items-center gap-2 text-[#232521] bg-white/95 shadow-sm rounded-full border border-[#232521]/10 text-xs font-extrabold uppercase tracking-wider`}
           onClick={() => setIsMenuOpen(!isMenuOpen)}
         >
-          {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          {isMenuOpen ? (
+            <>
+              <X size={18} /> Закрити
+            </>
+          ) : (
+            <>
+              <Menu size={18} /> Меню
+            </>
+          )}
         </button>
       </div>
 
       {isMenuOpen && (
         <div
-          className={`${mobileOnly} absolute top-full left-0 w-full bg-[#DFDACF] border-b border-[#232521]/10 p-6 flex flex-col gap-5 shadow-2xl rounded-b-[2rem] animate-fade-in-up hw-accel`}
+          className={`${mobileOnly} absolute top-full left-0 w-full bg-[#DFDACF] border-b border-[#232521]/15 px-4 pt-3 pb-5 flex flex-col gap-1.5 shadow-2xl rounded-b-[1.75rem] animate-fade-in-up hw-accel`}
         >
           {navItems.map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={(e) => scrollToSection(e, item.id)}
-              className={`text-left cursor-pointer text-sm uppercase tracking-widest font-bold ${
-                activeSection === item.id ? 'text-[#A34A28]' : 'text-[#232521]'
+              className={`tactile text-left cursor-pointer min-h-[44px] px-4 rounded-xl text-sm uppercase tracking-wider font-extrabold flex items-center ${
+                activeSection === item.id
+                  ? 'bg-white text-[#A34A28]'
+                  : 'text-[#232521] active:bg-white/60'
               }`}
             >
               {item.mobileLabel || item.label}
@@ -103,7 +113,7 @@ export default function SiteNavbar({
               setIsMenuOpen(false);
               onCtaClick();
             }}
-            className="mt-2 bg-[#A34A28] text-white py-4 rounded-2xl font-bold uppercase tracking-widest text-sm shadow-md cursor-pointer active:scale-[0.96] transition-transform"
+            className="tactile mt-2 min-h-[48px] bg-[#A34A28] text-white py-3.5 rounded-2xl font-extrabold uppercase tracking-wider text-sm shadow-md cursor-pointer"
           >
             {mobileCtaLabel}
           </button>

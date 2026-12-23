@@ -525,7 +525,7 @@ export default function Cinema() {
 
   return (
     <div
-      className="min-h-screen font-smooth selection:bg-[#A34A28] selection:text-white flex flex-col relative overflow-x-hidden pb-20 md:pb-0"
+      className="min-h-screen font-smooth selection:bg-[#A34A28] selection:text-white flex flex-col relative overflow-x-hidden"
       style={{ backgroundColor: COLORS.beige }}
     >
       <Navbar
@@ -543,51 +543,53 @@ export default function Cinema() {
         {/* HERO В РІДНОМУ СТИЛІ MOKA CINEMA (#DFDACF + лого по центру + велике фото залу + швидка стрічка сеансів по нижньому краю) */}
         <section
           id="about"
-          className="relative pt-28 pb-16 md:pt-36 md:pb-20 px-4 flex flex-col items-center text-center overflow-hidden min-h-[100svh] justify-center hw-accel"
+          className="relative pt-20 pb-10 md:pt-32 md:pb-20 px-4 flex flex-col items-center text-center overflow-hidden lg:min-h-[100svh] justify-center hw-accel"
         >
-          <div className="relative z-10 w-full max-w-6xl mx-auto flex flex-col items-center mt-4">
-            <div className="mb-3 scale-110 sm:scale-125 animate-fade-in-up">
+          <div className="relative z-10 w-full max-w-6xl mx-auto flex flex-col items-center mt-2 md:mt-4">
+            <div className="hidden md:block mb-3 scale-110 sm:scale-125 animate-fade-in-up">
               <Logo onClick={scrollToTop} />
             </div>
 
             <h1 className="sr-only">Кінотеатр MOKA Cinema в Маршинцях</h1>
 
-            <h2 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-[-0.03em] text-[#232521] leading-tight mb-2">
+            <h2 className="text-[clamp(1.95rem,8.4vw,3.75rem)] font-extrabold tracking-[-0.03em] text-[#232521] leading-[1.08] mb-2.5">
               Кіно{' '}
-              <span className="font-handwritten text-[#A34A28] font-bold text-[1.18em]">
+              <span className="font-handwritten text-[#A34A28] font-bold text-[1.16em]">
                 поруч зі смаком
               </span>
             </h2>
 
-            <p className="text-sm sm:text-base md:text-lg text-[#232521]/78 max-w-2xl mx-auto font-medium leading-relaxed mb-8">
+            <p className="text-sm sm:text-base md:text-lg text-[#232521]/78 max-w-2xl mx-auto font-medium leading-relaxed mb-5 md:mb-8">
               Затишна атмосфера, камерний зал на 30 преміальних крісел та великий екран у Маршинцях.
               Обирайте прем’єри онлайн — оплата на касі перед сеансом.
             </p>
 
-            <div className="w-full relative rounded-[2rem] md:rounded-[2.75rem] overflow-hidden shadow-2xl border-4 border-white/85 group hw-accel">
-              <div className="absolute top-4 left-4 sm:top-6 sm:left-6 z-20 bg-[#232521]/90 backdrop-blur-md px-4 py-2 rounded-full flex items-center gap-2 shadow-sm border border-[#DFDACF]/20">
-                <span
-                  className={`w-2 h-2 rounded-full ${
-                    isCinemaOpen
-                      ? 'bg-[#D97952] shadow-[0_0_0_3px_rgba(217,121,82,0.28)]'
-                      : 'bg-[#DFDACF]/45'
-                  }`}
+            <div className="w-full relative rounded-[1.75rem] md:rounded-[2.75rem] overflow-hidden shadow-2xl border-4 border-white/85 group hw-accel bg-[#232521]">
+              <div className="relative overflow-hidden">
+                <div className="absolute top-3 left-3 sm:top-6 sm:left-6 z-20 bg-[#232521]/90 backdrop-blur-md px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full flex items-center gap-2 shadow-sm border border-[#DFDACF]/20">
+                  <span
+                    className={`w-2 h-2 rounded-full ${
+                      isCinemaOpen
+                        ? 'bg-[#D97952] shadow-[0_0_0_3px_rgba(217,121,82,0.28)]'
+                        : 'bg-[#DFDACF]/45'
+                    }`}
+                  />
+                  <span className="text-[11px] sm:text-xs font-bold text-[#DFDACF] tracking-wide tabular-nums">
+                    {isCinemaOpen ? `Відкрито до 23:00 · 30 крісел` : `Зачинено · ${CONTACTS.hours}`}
+                  </span>
+                </div>
+
+                <img
+                  src={MOKA_PHOTOS.cinemaScreening}
+                  alt="Сучасний інтер'єр преміального залу кінотеатру MOKA Cinema"
+                  loading="eager"
+                  fetchPriority="high"
+                  className="w-full h-[34vh] min-h-[220px] sm:h-[44vh] md:h-[52vh] object-cover transition-transform duration-700 md:group-hover:scale-[1.03]"
                 />
-                <span className="text-[11px] sm:text-xs font-bold text-[#DFDACF] tracking-wide tabular-nums">
-                  {isCinemaOpen ? `Відкрито до 23:00 · 30 крісел` : `Зачинено · ${CONTACTS.hours}`}
-                </span>
               </div>
 
-              <img
-                src={MOKA_PHOTOS.cinemaScreening}
-                alt="Сучасний інтер'єр преміального залу кінотеатру MOKA Cinema"
-                loading="eager"
-                fetchPriority="high"
-                className="w-full h-[40vh] sm:h-[46vh] md:h-[52vh] object-cover transition-transform duration-700 md:group-hover:scale-[1.03]"
-              />
-
-              {/* Акуратна стрічка сьогоднішніх сеансів по нижньому краю фото залу */}
-              <div className="absolute inset-x-3 bottom-3 sm:inset-x-5 sm:bottom-5 z-20 bg-[#232521]/90 backdrop-blur-md border border-[#DFDACF]/20 rounded-2xl px-4 py-3 sm:px-5 sm:py-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-left">
+              {/* На мобільному стрічка стоїть під фото (100% фото відкрите); на md+ — по нижньому краю фото */}
+              <div className="relative md:absolute md:inset-x-5 md:bottom-5 z-20 bg-[#232521] md:bg-[#232521]/92 md:backdrop-blur-md md:border md:border-[#DFDACF]/20 md:rounded-2xl px-4 py-3.5 sm:px-5 sm:py-3.5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5 md:gap-3 text-left">
                 <div>
                   <p className="text-xs sm:text-sm font-extrabold text-white tabular-nums">
                     Сеанси сьогодні · від 120 ₴
@@ -598,14 +600,14 @@ export default function Cinema() {
                 </div>
 
                 {heroQuickSessions.length > 0 ? (
-                  <div className="flex flex-wrap gap-1.5 sm:gap-2">
+                  <div className="flex flex-nowrap md:flex-wrap overflow-x-auto md:overflow-visible hide-scrollbar gap-2 -mx-1 px-1">
                     {heroQuickSessions.map(({ movie, time, is3d }) => (
                       <button
                         key={`${movie.id}-${time}`}
                         type="button"
                         onClick={() => selectSession(movie, time, new Date())}
                         title={movie.title}
-                        className="tactile px-3 py-1.5 rounded-xl bg-[#DFDACF]/12 hover:bg-[#A34A28] border border-[#DFDACF]/22 hover:border-[#A34A28] text-white text-xs font-extrabold tabular-nums cursor-pointer"
+                        className="tactile shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl bg-[#DFDACF]/12 hover:bg-[#A34A28] border border-[#DFDACF]/22 hover:border-[#A34A28] text-white text-xs font-extrabold tabular-nums inline-flex items-center justify-center cursor-pointer"
                       >
                         {time}
                         {is3d ? ' · 3D' : ''}
@@ -616,7 +618,7 @@ export default function Cinema() {
                   <button
                     type="button"
                     onClick={(e) => scrollToSection(e, 'afisha')}
-                    className="tactile px-5 py-2 rounded-full bg-[#A34A28] text-white text-xs font-extrabold cursor-pointer"
+                    className="tactile min-h-[44px] px-5 py-2 rounded-full bg-[#A34A28] text-white text-xs font-extrabold inline-flex items-center justify-center cursor-pointer"
                   >
                     Дивитись афішу →
                   </button>
@@ -629,10 +631,10 @@ export default function Cinema() {
         {/* АФІША (фірмова темна #232521 секція з повними вертикальними постерами 2:3 + дати, фільтри та живі вільні місця) */}
         <section
           id="afisha"
-          className="py-16 md:py-24 bg-[#232521] px-4 sm:px-6 rounded-[2.5rem] md:rounded-[3.5rem] mx-2 md:mx-6 shadow-xl relative z-20 hw-accel"
+          className="py-12 md:py-24 bg-[#232521] px-4 sm:px-6 rounded-[2rem] md:rounded-[3.5rem] mx-2 md:mx-6 shadow-xl relative z-20 hw-accel"
         >
           <div className="max-w-7xl mx-auto">
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 lg:gap-6 mb-5 md:mb-8">
               <div>
                 <span className="font-handwritten text-3xl text-[#D97952] block leading-none mb-1">
                   Афіша MOKA
@@ -643,7 +645,7 @@ export default function Cinema() {
               </div>
 
               {/* Фільтри формату та віку */}
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-nowrap sm:flex-wrap gap-2 overflow-x-auto sm:overflow-visible hide-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-1 sm:pb-0">
                 {[
                   { id: 'all', label: `Усі (${movies.length})` },
                   { id: '3d', label: '3D' },
@@ -657,7 +659,7 @@ export default function Cinema() {
                       type="button"
                       aria-pressed={active}
                       onClick={() => setAfishaFilter(f.id)}
-                      className={`tactile px-4 py-2 rounded-full text-xs font-extrabold border cursor-pointer ${
+                      className={`tactile shrink-0 min-h-[44px] px-4 py-2 rounded-full text-xs font-extrabold border inline-flex items-center justify-center cursor-pointer ${
                         active
                           ? 'bg-[#A34A28] border-[#A34A28] text-white'
                           : 'bg-transparent border-[#DFDACF]/20 text-[#DFDACF]/80 hover:border-[#DFDACF]/50 hover:text-white'
@@ -671,7 +673,7 @@ export default function Cinema() {
             </div>
 
             {/* 7-денна стрічка дат прямо в афіші */}
-            <div className="flex gap-2 overflow-x-auto pb-4 mb-8 hide-scrollbar">
+            <div className="flex gap-2 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 pb-3 mb-6 md:mb-8 hide-scrollbar">
               {afishaDates.map((d, idx) => {
                 const isSelected = toSessionDateKey(d) === afishaDateKey;
                 const dayLabel = idx === 0 ? 'Сьогодні' : idx === 1 ? 'Завтра' : getWeekday(d);
@@ -681,7 +683,7 @@ export default function Cinema() {
                     type="button"
                     aria-pressed={isSelected}
                     onClick={() => setAfishaDate(d)}
-                    className={`tactile shrink-0 min-w-[88px] px-4 py-2.5 rounded-2xl border text-center cursor-pointer ${
+                    className={`tactile shrink-0 min-w-[84px] min-h-[54px] px-3.5 py-2.5 rounded-2xl border text-center cursor-pointer ${
                       isSelected
                         ? 'bg-[#DFDACF] border-[#DFDACF] text-[#232521] shadow-sm'
                         : 'bg-[#DFDACF]/6 border-[#DFDACF]/18 text-[#DFDACF] hover:border-[#D97952]'
@@ -713,13 +715,13 @@ export default function Cinema() {
                 <button
                   type="button"
                   onClick={() => setAfishaFilter('all')}
-                  className="tactile px-6 py-2.5 rounded-full bg-[#DFDACF] text-[#232521] text-xs font-extrabold cursor-pointer"
+                  className="tactile min-h-[44px] px-6 py-2.5 rounded-full bg-[#DFDACF] text-[#232521] text-xs font-extrabold cursor-pointer"
                 >
                   Показати всі фільми
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5 md:gap-6">
+              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-5 md:gap-6">
                 {filteredMovies.map((movie) => {
                   const firstSession = movie.sessions?.[0] || '';
                   const firstSessionId = firstSession
@@ -744,7 +746,7 @@ export default function Cinema() {
                           handleMovieClick(movie, afishaDate);
                         }
                       }}
-                      className="bg-[#DFDACF]/[0.06] rounded-[1.75rem] overflow-hidden shadow-lg border border-[#DFDACF]/15 md:hover:border-[#D97952]/70 focus-visible:outline-2 focus-visible:outline-[#D97952] flex flex-col group cursor-pointer md:hover:-translate-y-1.5 transition-[transform,border-color] duration-200 hw-accel"
+                      className="bg-[#DFDACF]/[0.06] rounded-2xl sm:rounded-[1.75rem] overflow-hidden shadow-lg border border-[#DFDACF]/15 md:hover:border-[#D97952]/70 focus-visible:outline-2 focus-visible:outline-[#D97952] flex flex-col group cursor-pointer md:hover:-translate-y-1.5 transition-[transform,border-color] duration-200 hw-accel"
                     >
                       {/* Повний вертикальний постер 2:3 — без обрізання! */}
                       <div className="aspect-[2/3] relative overflow-hidden bg-[#232521]">
@@ -754,30 +756,30 @@ export default function Cinema() {
                           loading="lazy"
                           className="w-full h-full object-cover md:group-hover:scale-[1.04] transition-transform duration-500"
                         />
-                        <div className="absolute top-3 left-3 flex gap-1.5">
+                        <div className="absolute top-2 left-2 sm:top-3 sm:left-3 flex gap-1">
                           {movie.rating && (
-                            <span className="bg-[#232521]/88 backdrop-blur-sm text-[#DFDACF] px-2.5 py-1 rounded-lg text-[11px] font-extrabold border border-[#DFDACF]/20">
+                            <span className="bg-[#232521]/88 backdrop-blur-sm text-[#DFDACF] px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold border border-[#DFDACF]/20">
                               {movie.rating}
                             </span>
                           )}
                           {movie3D && (
-                            <span className="bg-[#A34A28] text-white px-2.5 py-1 rounded-lg text-[11px] font-extrabold">
+                            <span className="bg-[#A34A28] text-white px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold">
                               3D
                             </span>
                           )}
                         </div>
                       </div>
 
-                      <div className="p-4 flex-1 flex flex-col">
-                        <h3 className="text-base font-extrabold text-white mb-1 leading-snug line-clamp-2">
+                      <div className="p-3 sm:p-4 flex-1 flex flex-col">
+                        <h3 className="text-sm sm:text-base font-extrabold text-white mb-1 leading-snug line-clamp-2">
                           {movie.title}
                         </h3>
-                        <p className="text-[#DFDACF]/65 text-[11px] mb-3 font-medium line-clamp-1">
+                        <p className="text-[#DFDACF]/65 text-[11px] mb-2.5 sm:mb-3 font-medium line-clamp-1">
                           {movie.genre}
                         </p>
 
-                        <div className="flex items-center justify-between text-xs text-[#DFDACF]/75 mb-3 tabular-nums">
-                          <span>Вільно місць</span>
+                        <div className="flex items-center justify-between text-[11px] sm:text-xs text-[#DFDACF]/75 mb-2.5 sm:mb-3 tabular-nums">
+                          <span>Вільно</span>
                           <strong className="text-[#D97952] font-extrabold">
                             {freeCount}/{HALL_CONFIG.totalSeats}
                           </strong>
@@ -794,12 +796,12 @@ export default function Cinema() {
                                   e.stopPropagation();
                                   selectSession(movie, session, afishaDate);
                                 }}
-                                className="group/btn tactile w-full bg-[#DFDACF] hover:bg-[#A34A28] text-[#232521] hover:text-white px-3.5 py-2.5 rounded-xl text-xs font-extrabold flex items-center justify-between cursor-pointer tabular-nums"
+                                className="group/btn tactile w-full min-h-[44px] bg-[#DFDACF] hover:bg-[#A34A28] text-[#232521] hover:text-white px-2.5 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold flex items-center justify-between cursor-pointer tabular-nums"
                               >
-                                <span className="inline-flex items-center gap-1.5">
-                                  <Clock size={13} /> {session}
+                                <span className="inline-flex items-center gap-1 sm:gap-1.5">
+                                  <Clock size={12} className="shrink-0" /> {session}
                                 </span>
-                                <span className="text-[#A34A28] group-hover/btn:text-white">
+                                <span className="text-[#A34A28] group-hover/btn:text-white shrink-0">
                                   {ticketPrice} ₴ →
                                 </span>
                               </button>
@@ -818,15 +820,15 @@ export default function Cinema() {
         {/* БРОНЮВАННЯ + КРОС-МІСТ «ВЕЧЕРЯ В MOKA RESTAURANT» */}
         <section
           id="book"
-          className="py-16 md:py-24 bg-[#DFDACF] px-4 sm:px-6 max-w-7xl mx-auto"
+          className="py-12 md:py-24 bg-[#DFDACF] px-4 sm:px-6 max-w-7xl mx-auto"
         >
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-            <div className="lg:col-span-7 bg-white p-8 md:p-12 rounded-[2.5rem] shadow-sm border border-[#232521]/10 flex flex-col justify-between text-left">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 md:gap-6 items-stretch">
+            <div className="lg:col-span-7 bg-white p-6 sm:p-8 md:p-12 rounded-[2rem] md:rounded-[2.5rem] shadow-sm border border-[#232521]/10 flex flex-col justify-between text-left">
               <div>
-                <h2 className="text-4xl md:text-5xl text-[#A34A28] font-handwritten mb-3">
+                <h2 className="text-3xl sm:text-4xl md:text-5xl text-[#A34A28] font-handwritten mb-3">
                   Бронювання квитків
                 </h2>
-                <p className="text-[#232521]/80 text-sm md:text-base font-medium mb-8 max-w-lg leading-relaxed">
+                <p className="text-[#232521]/80 text-sm md:text-base font-medium mb-6 md:mb-8 max-w-lg leading-relaxed">
                   Забронюйте до 6 місць онлайн за 30 секунд — без передоплати, оплата на касі перед початком сеансу.
                 </p>
               </div>
@@ -834,14 +836,14 @@ export default function Cinema() {
                 <button
                   type="button"
                   onClick={openBookingSelection}
-                  className="tactile btn-shine inline-flex items-center justify-center gap-3 w-full sm:w-auto bg-[#232521] text-[#DFDACF] py-4 px-9 rounded-full text-sm font-extrabold tracking-wide shadow-lg hover:bg-[#A34A28] hover:text-white cursor-pointer"
+                  className="tactile btn-shine inline-flex items-center justify-center gap-3 w-full sm:w-auto min-h-[48px] bg-[#232521] text-[#DFDACF] py-3.5 px-8 rounded-full text-sm font-extrabold tracking-wide shadow-lg hover:bg-[#A34A28] hover:text-white cursor-pointer"
                 >
                   <Ticket size={18} /> Забронювати квитки <ArrowRight size={17} />
                 </button>
               </div>
             </div>
 
-            <div className="lg:col-span-5 bg-[#232521] text-[#DFDACF] p-8 md:p-10 rounded-[2.5rem] shadow-lg flex flex-col justify-between gap-5">
+            <div className="lg:col-span-5 bg-[#232521] text-[#DFDACF] p-6 sm:p-8 md:p-10 rounded-[2rem] md:rounded-[2.5rem] shadow-lg flex flex-col justify-between gap-5">
               <div>
                 <span className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#D97952] mb-2">
                   <Utensils size={14} /> Вечеря до або після сеансу
@@ -856,7 +858,7 @@ export default function Cinema() {
               </div>
               <Link
                 to="/restaurant"
-                className="tactile inline-flex items-center justify-center sm:justify-start gap-2 self-start px-6 py-3.5 rounded-full bg-[#DFDACF] hover:bg-[#A34A28] text-[#232521] hover:text-white text-xs sm:text-sm font-extrabold"
+                className="tactile inline-flex items-center justify-center gap-2 w-full sm:w-auto sm:self-start min-h-[44px] px-6 py-3 rounded-full bg-[#DFDACF] hover:bg-[#A34A28] text-[#232521] hover:text-white text-xs sm:text-sm font-extrabold"
               >
                 Перейти в Ресторан <ArrowRight size={16} />
               </Link>
@@ -867,11 +869,11 @@ export default function Cinema() {
         {/* ГАЛЕРЕЯ (фірмові 3 біжучі стрічки з реальних фото MOKA — збережені 1:1!) */}
         <section
           id="gallery"
-          className="py-16 md:py-24 z-0 overflow-hidden border-t border-[#232521]/10"
+          className="py-12 md:py-24 z-0 overflow-hidden border-t border-[#232521]/10"
           style={{ backgroundColor: COLORS.beige }}
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6">
-            <div className="text-center mb-12 md:mb-14">
+            <div className="text-center mb-10 md:mb-14">
               <h2 className="text-4xl md:text-5xl text-[#232521] font-handwritten mb-3">
                 Галерея кінотеатру
               </h2>
@@ -945,7 +947,7 @@ export default function Cinema() {
       <Footer scrollToTop={scrollToTop} />
 
       {/* Липка нижня панель на мобільному (Everyman / Mobile-Native з Safe Area) */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#232521]/95 backdrop-blur-md border-t border-[#DFDACF]/15 px-4 pt-3 pb-safe flex items-center justify-between gap-3 text-[#DFDACF]">
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#232521]/95 backdrop-blur-md border-t border-[#DFDACF]/15 px-4 pt-2.5 pb-safe flex items-center justify-between gap-3 text-[#DFDACF]">
         <div className="min-w-0">
           <p className="text-xs font-extrabold text-white truncate">Сеанси сьогодні</p>
           <p className="text-[11px] text-[#DFDACF]/75 tabular-nums">Зал 30 крісел · від 120 ₴</p>
@@ -953,7 +955,7 @@ export default function Cinema() {
         <button
           type="button"
           onClick={openBookingSelection}
-          className="tactile shrink-0 px-5 py-2.5 rounded-full bg-[#A34A28] text-white text-xs font-extrabold tracking-wide shadow-md cursor-pointer"
+          className="tactile shrink-0 min-h-[44px] px-5 py-2.5 rounded-full bg-[#A34A28] text-white text-xs font-extrabold tracking-wide shadow-md inline-flex items-center justify-center cursor-pointer"
         >
           Обрати квитки
         </button>
@@ -970,14 +972,14 @@ export default function Cinema() {
         >
           <button
             type="button"
-            className="tactile absolute top-6 right-6 p-3 rounded-full hover:bg-white/10 transition-colors z-[210] text-white cursor-pointer"
+            className="tactile absolute top-4 right-4 sm:top-6 sm:right-6 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors z-[210] text-white cursor-pointer"
             aria-label="Закрити галерею"
             onClick={(e) => {
               e.stopPropagation();
               setGalleryImg(null);
             }}
           >
-            <X className="w-8 h-8" />
+            <X className="w-6 h-6" />
           </button>
           <div
             className="relative max-w-5xl w-full flex flex-col items-center animate-zoom-in"

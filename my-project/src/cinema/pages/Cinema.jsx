@@ -602,10 +602,8 @@ export default function Cinema() {
 
                 {heroQuickSessions.length > 0 ? (
                   <HorizontalScroller
-                    fadeBg="#232521"
-                    arrowTheme="dark"
                     className="min-w-0 md:max-w-[60%]"
-                    innerClassName="flex flex-nowrap md:flex-wrap gap-2 pr-10 md:pr-0"
+                    innerClassName="flex flex-nowrap md:flex-wrap gap-2"
                   >
                     {heroQuickSessions.map(({ movie, time, is3d }) => (
                       <button
@@ -650,12 +648,10 @@ export default function Cinema() {
                 </h2>
               </div>
 
-              {/* Фільтри формату та віку (скрол пальцем + мишкою + стрілка-підказка ›) */}
+              {/* Фільтри формату та віку (свайп пальцем + drag мишкою, без стрілочок) */}
               <HorizontalScroller
-                fadeBg="#232521"
-                arrowTheme="dark"
                 className="min-w-0"
-                innerClassName="flex flex-nowrap sm:flex-wrap gap-2 pb-1 sm:pb-0 pr-10 sm:pr-0"
+                innerClassName="flex flex-nowrap sm:flex-wrap gap-2 pb-1 sm:pb-0"
               >
                 {[
                   { id: 'all', label: `Усі (${movies.length})` },
@@ -683,12 +679,10 @@ export default function Cinema() {
               </HorizontalScroller>
             </div>
 
-            {/* 7-денна стрічка дат прямо в афіші (скрол пальцем + мишкою + стрілка-підказка ›) */}
+            {/* 7-денна стрічка дат прямо в афіші (свайп пальцем + drag мишкою) */}
             <HorizontalScroller
-              fadeBg="#232521"
-              arrowTheme="dark"
               className="mb-6 md:mb-8"
-              innerClassName="flex gap-2 pb-2 pr-10 sm:pr-0"
+              innerClassName="flex gap-2 pb-2"
             >
               {afishaDates.map((d, idx) => {
                 const isSelected = toSessionDateKey(d) === afishaDateKey;

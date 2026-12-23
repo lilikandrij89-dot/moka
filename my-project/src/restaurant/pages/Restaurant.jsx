@@ -465,7 +465,7 @@ export default function Restaurant() {
 
             <div className="text-center max-w-2xl mx-auto pt-2 md:pt-4">
               <h3 className="text-2xl sm:text-4xl font-extrabold tracking-tight mb-2 text-white">
-                Страви <MokaWordmark className="text-[#D97952]" />
+                Страви <span className="text-[#D97952]">MOKA</span>
               </h3>
               <p className="text-2xl sm:text-3xl font-handwritten text-[#DFDACF]">
                 знайомі, але кожного разу відкриваються по-новому
@@ -474,7 +474,7 @@ export default function Restaurant() {
           </div>
         </section>
 
-        {/* ІНТЕРАКТИВНА ВІТРИНА МЕНЮ ПО ВКЛАДКАХ (скрол пальцем + мишкою + підказка-стрілка ›) */}
+        {/* ІНТЕРАКТИВНА ВІТРИНА МЕНЮ ПО ВКЛАДКАХ (чистий свайп пальцем + drag мишкою, без стрілочок) */}
         <section id="menu" className="py-12 md:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 md:gap-5 mb-7 md:mb-10">
             <div>
@@ -487,11 +487,9 @@ export default function Restaurant() {
             </div>
 
             <HorizontalScroller
-              fadeBg="#DFDACF"
-              arrowTheme="light"
               role="tablist"
               ariaLabel="Розділи меню ресторану MOKA"
-              innerClassName="flex gap-2 pb-1 snap-x pr-10 sm:pr-0"
+              innerClassName="flex gap-2 pb-1 snap-x"
             >
               {MENU_TABS.map((tab) => {
                 const isSelected = tab.id === currentMenuTab.id;
@@ -727,7 +725,7 @@ export default function Restaurant() {
               className="rounded-[2rem] md:rounded-[2.5rem] p-6 sm:p-12 md:p-14 text-center shadow-2xl border-4 border-white/85"
             >
               <h2 className="text-2xl sm:text-3xl md:text-5xl font-extrabold tracking-[-0.03em] mb-2.5 leading-tight text-[#232521]">
-                Хочеш завітати в <MokaWordmark className="text-[#A34A28]" />?
+                Хочеш завітати в <span className="text-[#A34A28]">MOKA</span>?
                 <br />
                 Бронюй просто зараз
               </h2>

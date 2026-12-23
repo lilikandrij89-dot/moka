@@ -38,6 +38,8 @@ import { notifyBookingWebhook } from '../../shared/notifications';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import BookingModal from '../components/BookingModal';
+import MokaWordmark from '../../shared/components/MokaWordmark';
+import HorizontalScroller from '../../shared/components/HorizontalScroller';
 
 function GalleryImage({ src, alt, className, onOpen, priority = false }) {
   return (
@@ -305,93 +307,111 @@ export default function Restaurant() {
       />
 
       <main>
-        {/* 3-СЕКУНДНИЙ HERO В РІДНОМУ СТИЛІ MOKA (mobile-first масштаб, чистий овал навколо ЕМОЦІЮ) */}
+        {/* 3-СЕКУНДНИЙ HERO: на мобільному — фото залу на фоні тексту + 1 головна кнопка; на десктопі — 2 колонки */}
         <section
           id="about"
-          className="lg:min-h-[100svh] flex items-center pt-22 pb-12 md:pt-28 md:pb-16 lg:pt-32 lg:pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto animate-fade-in-up"
+          className="lg:min-h-[100svh] flex items-center pt-18 pb-8 md:pt-24 md:pb-14 lg:pt-32 lg:pb-20 px-3 sm:px-6 lg:px-8 max-w-7xl mx-auto animate-fade-in-up"
         >
-          <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            <div className="lg:col-span-6 text-left">
-              <h1 className="text-[clamp(1.85rem,7.2vw,3.45rem)] font-extrabold tracking-[-0.03em] leading-[1.12] text-[#232521] text-balance">
-                Ресторан <span className="text-[#A34A28]">MOKA</span> —<br />
-                коли їжа має{' '}
-                <span className="relative inline-block mt-1 px-3.5 py-0.5 whitespace-nowrap">
-                  <span className="relative z-10">ЕМОЦІЮ</span>
-                  <svg
-                    className="absolute -inset-x-2 -inset-y-1.5 w-[calc(100%+16px)] h-[calc(100%+12px)] z-0 pointer-events-none"
-                    viewBox="0 0 240 82"
-                    preserveAspectRatio="none"
-                    fill="none"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M14 48C10 18 74 5 144 8C202 11 232 28 224 52C216 74 134 78 68 73C24 70 6 56 16 34"
-                      stroke={COLORS.accent}
-                      strokeWidth="3"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                </span>
-              </h1>
-
-              <p className="font-handwritten text-2xl sm:text-4xl text-[#A34A28] mt-3 sm:mt-4 mb-4 leading-tight">
-                ...відчуй смак справжніх моментів
-              </p>
-
-              <p className="text-sm sm:text-base lg:text-lg text-[#232521]/80 max-w-[48ch] leading-relaxed mb-6">
-                Відкрита кухня з піччю на дровах, авторський бар і простора дитяча кімната з нянею —
-                усе, щоб ваш обід або вечір у Маршинцях був теплим та спокійним.
-              </p>
-
-              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 mb-6 sm:mb-8">
-                <button
-                  type="button"
-                  onClick={openBooking}
-                  className="tactile btn-shine min-h-[48px] inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-[#A34A28] hover:bg-[#8A3B1E] text-white text-sm font-extrabold tracking-wide shadow-[0_10px_25px_rgba(163,74,40,0.3)] cursor-pointer"
-                >
-                  Забронювати столик <ArrowRight size={17} />
-                </button>
-                <a
-                  href={CONTACTS.menuUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="tactile min-h-[48px] inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white hover:bg-[#232521] hover:text-[#DFDACF] text-[#232521] border border-[#232521]/15 text-sm font-extrabold tracking-wide"
-                >
-                  Переглянути меню <ArrowRight size={15} />
-                </a>
+          <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-center">
+            <div className="lg:col-span-6 relative rounded-[2rem] lg:rounded-none overflow-hidden lg:overflow-visible shadow-2xl lg:shadow-none border-4 border-white/85 lg:border-0 min-h-[465px] sm:min-h-[520px] lg:min-h-0 flex flex-col justify-end lg:block p-5 sm:p-8 lg:p-0 text-left">
+              {/* Фонове фото інтер'єру на мобільному та планшеті (< lg) */}
+              <div className="lg:hidden absolute inset-0 z-0">
+                <img
+                  src={MOKA_PHOTOS.hall}
+                  alt="Основний зал ресторану MOKA у Маршинцях"
+                  loading="eager"
+                  fetchPriority="high"
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#232521]/95 via-[#232521]/58 to-[#232521]/20" />
+                <div className="absolute top-3.5 left-3.5 sm:top-5 sm:left-5 inline-flex items-center gap-2 bg-[#232521]/82 backdrop-blur-md border border-[#DFDACF]/20 rounded-full px-3.5 py-1.5 text-[11px] font-bold text-[#DFDACF] tabular-nums">
+                  <Clock size={13} className="text-[#D97952] shrink-0" />
+                  <span>Щодня {CONTACTS.hours} · ТРЦ «Mary-Gio»</span>
+                </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-4 border-t border-[#232521]/15 text-xs sm:text-sm font-bold text-[#232521]/75 tabular-nums">
-                <span className="inline-flex items-center gap-1.5">
-                  <Clock size={15} className="text-[#A34A28]" /> Щодня {CONTACTS.hours}
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <MapPin size={15} className="text-[#A34A28]" /> ТРЦ «Mary-Gio»
-                </span>
-                <a
-                  href={CONTACTS.restaurantPhoneHref}
-                  className="min-h-[44px] inline-flex items-center gap-1.5 hover:text-[#A34A28] transition-colors"
-                >
-                  <Phone size={15} className="text-[#A34A28]" /> {CONTACTS.restaurantPhoneDisplay}
-                </a>
+              <div className="relative z-10">
+                <h1 className="text-[clamp(1.75rem,7vw,3.45rem)] font-extrabold tracking-[-0.03em] leading-[1.12] text-white lg:text-[#232521] text-balance">
+                  Ресторан <MokaWordmark className="text-[#D97952] lg:text-[#A34A28]" /> —<br />
+                  коли їжа має{' '}
+                  <span className="relative inline-block mt-1 px-3.5 py-0.5 whitespace-nowrap">
+                    <span className="relative z-10">ЕМОЦІЮ</span>
+                    <svg
+                      className="absolute -inset-x-2 -inset-y-1.5 w-[calc(100%+16px)] h-[calc(100%+12px)] z-0 pointer-events-none text-[#D97952] lg:text-[#A34A28]"
+                      viewBox="0 0 240 82"
+                      preserveAspectRatio="none"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M14 48C10 18 74 5 144 8C202 11 232 28 224 52C216 74 134 78 68 73C24 70 6 56 16 34"
+                        stroke="currentColor"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </span>
+                </h1>
+
+                <p className="font-handwritten text-2xl sm:text-4xl text-[#D97952] lg:text-[#A34A28] mt-2.5 sm:mt-4 mb-3 lg:mb-4 leading-tight">
+                  ...відчуй смак справжніх моментів
+                </p>
+
+                <p className="text-xs sm:text-base lg:text-lg text-[#DFDACF]/90 lg:text-[#232521]/80 max-w-[48ch] leading-relaxed mb-5 lg:mb-6">
+                  Відкрита кухня з піччю на дровах, авторський бар і простора дитяча кімната з нянею —
+                  усе, щоб ваш обід або вечір у Маршинцях був теплим та спокійним.
+                </p>
+
+                <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 lg:mb-8">
+                  <button
+                    type="button"
+                    onClick={openBooking}
+                    className="tactile btn-shine min-h-[48px] inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-[#A34A28] hover:bg-[#8A3B1E] text-white text-sm font-extrabold tracking-wide shadow-[0_10px_25px_rgba(163,74,40,0.35)] cursor-pointer"
+                  >
+                    Забронювати столик <ArrowRight size={17} />
+                  </button>
+                  <a
+                    href={CONTACTS.menuUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hidden lg:inline-flex tactile min-h-[48px] items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white hover:bg-[#232521] hover:text-[#DFDACF] text-[#232521] border border-[#232521]/15 text-sm font-extrabold tracking-wide"
+                  >
+                    Переглянути меню <ArrowRight size={15} />
+                  </a>
+                </div>
+
+                <div className="hidden lg:flex flex-wrap items-center gap-x-5 gap-y-2 pt-4 border-t border-[#232521]/15 text-sm font-bold text-[#232521]/75 tabular-nums">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Clock size={15} className="text-[#A34A28]" /> Щодня {CONTACTS.hours}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin size={15} className="text-[#A34A28]" /> ТРЦ «Mary-Gio»
+                  </span>
+                  <a
+                    href={CONTACTS.restaurantPhoneHref}
+                    className="min-h-[44px] inline-flex items-center gap-1.5 hover:text-[#A34A28] transition-colors"
+                  >
+                    <Phone size={15} className="text-[#A34A28]" /> {CONTACTS.restaurantPhoneDisplay}
+                  </a>
+                </div>
               </div>
             </div>
 
-            <div className="lg:col-span-6 grid grid-cols-12 gap-3 sm:gap-5 items-start">
+            <div className="hidden lg:grid lg:col-span-6 grid-cols-12 gap-5 items-start">
               <div className="col-span-7">
                 <GalleryImage
                   src={MOKA_PHOTOS.hall}
                   alt="Основний зал ресторану MOKA у Маршинцях"
-                  className="rounded-[1.75rem] sm:rounded-[2.25rem] aspect-[4/5] border-4 border-white shadow-lg"
+                  className="rounded-[2.25rem] aspect-[4/5] border-4 border-white shadow-lg"
                   onOpen={setGalleryPhoto}
                   priority
                 />
               </div>
-              <div className="col-span-5 pt-6 sm:pt-12">
+              <div className="col-span-5 pt-12">
                 <GalleryImage
                   src={MOKA_PHOTOS.openKitchen}
                   alt="Відкрита кухня та піч на дровах у ресторані MOKA"
-                  className="rounded-[1.75rem] sm:rounded-[2.25rem] aspect-[3/4] border-4 border-white shadow-lg"
+                  className="rounded-[2.25rem] aspect-[3/4] border-4 border-white shadow-lg"
                   onOpen={setGalleryPhoto}
                   priority
                 />
@@ -400,14 +420,14 @@ export default function Restaurant() {
           </div>
         </section>
 
-        {/* ФІЛОСОФІЯ (мобільний масштаб відступів py-14 md:py-24) */}
+        {/* ФІЛОСОФІЯ (мобільна Bento-сітка 2 зверху + 1 широке фото знизу; на md+ — 3 колонки) */}
         <section
           id="philosophy"
           style={{ backgroundColor: COLORS.dark }}
-          className="py-14 md:py-24 text-[#DFDACF] rounded-[2rem] md:rounded-[3.5rem] mx-2 md:mx-6 px-4 sm:px-6 md:px-10"
+          className="py-12 md:py-24 text-[#DFDACF] rounded-[2rem] md:rounded-[3.5rem] mx-2 md:mx-6 px-4 sm:px-6 md:px-10"
         >
           <div className="max-w-7xl mx-auto">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-14">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-end mb-8 md:mb-14">
               <div className="lg:col-span-6">
                 <span className="font-handwritten text-3xl text-[#D97952] block leading-none mb-2">
                   Філософія MOKA
@@ -416,47 +436,47 @@ export default function Restaurant() {
                   Ми віримо у <span className="text-white">ПРОСТОТУ</span>
                 </h2>
               </div>
-              <p className="lg:col-span-6 text-base sm:text-lg leading-relaxed text-[#DFDACF]/82">
+              <p className="lg:col-span-6 text-sm sm:text-lg leading-relaxed text-[#DFDACF]/82">
                 У натуральний смак, у сезонність, у чистоту інгредієнтів. У нас не подають просто
                 страви — у нас подають тепло: у страві, подачі, атмосфері.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-16">
-              <GalleryImage
-                src={MOKA_PHOTOS.loungeRed}
-                alt="Затишна лаунж-зона ресторану MOKA"
-                className="rounded-[2rem] aspect-[3/4]"
-                onOpen={setGalleryPhoto}
-              />
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-5 mb-10 md:mb-16">
               <GalleryImage
                 src={MOKA_PHOTOS.hallBirdcage}
                 alt="Інтер'єр залу та люстра-клітка MOKA"
-                className="rounded-[2rem] aspect-[3/4] md:translate-y-6"
+                className="rounded-2xl md:rounded-[2rem] aspect-[4/5] md:aspect-[3/4]"
                 onOpen={setGalleryPhoto}
               />
               <GalleryImage
                 src={MOKA_PHOTOS.mirrorMoka}
                 alt="Фірмове дзеркало та атмосфера ресторану MOKA"
-                className="rounded-[2rem] aspect-[3/4]"
+                className="rounded-2xl md:rounded-[2rem] aspect-[4/5] md:aspect-[3/4] md:translate-y-6"
+                onOpen={setGalleryPhoto}
+              />
+              <GalleryImage
+                src={MOKA_PHOTOS.loungeRed}
+                alt="Затишна лаунж-зона ресторану MOKA"
+                className="col-span-2 md:col-span-1 rounded-2xl md:rounded-[2rem] aspect-[16/10] md:aspect-[3/4]"
                 onOpen={setGalleryPhoto}
               />
             </div>
 
-            <div className="text-center max-w-2xl mx-auto pt-4">
+            <div className="text-center max-w-2xl mx-auto pt-2 md:pt-4">
               <h3 className="text-2xl sm:text-4xl font-extrabold tracking-tight mb-2 text-white">
-                Страви <span className="text-[#D97952]">MOKA</span>
+                Страви <MokaWordmark className="text-[#D97952]" />
               </h3>
-              <p className="text-3xl font-handwritten text-[#DFDACF]">
+              <p className="text-2xl sm:text-3xl font-handwritten text-[#DFDACF]">
                 знайомі, але кожного разу відкриваються по-новому
               </p>
             </div>
           </div>
         </section>
 
-        {/* ІНТЕРАКТИВНА ВІТРИНА МЕНЮ ПО ВКЛАДКАХ (44px тап-таргети + snap-x) */}
-        <section id="menu" className="py-14 md:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-8 md:mb-10">
+        {/* ІНТЕРАКТИВНА ВІТРИНА МЕНЮ ПО ВКЛАДКАХ (скрол пальцем + мишкою + підказка-стрілка ›) */}
+        <section id="menu" className="py-12 md:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 md:gap-5 mb-7 md:mb-10">
             <div>
               <span className="font-handwritten text-3xl text-[#A34A28] block leading-none mb-1">
                 Кухня та бар
@@ -466,10 +486,12 @@ export default function Restaurant() {
               </h2>
             </div>
 
-            <div
+            <HorizontalScroller
+              fadeBg="#DFDACF"
+              arrowTheme="light"
               role="tablist"
-              aria-label="Розділи меню ресторану MOKA"
-              className="flex gap-2 overflow-x-auto pb-2 snap-x hide-scrollbar"
+              ariaLabel="Розділи меню ресторану MOKA"
+              innerClassName="flex gap-2 pb-1 snap-x pr-10 sm:pr-0"
             >
               {MENU_TABS.map((tab) => {
                 const isSelected = tab.id === currentMenuTab.id;
@@ -490,7 +512,7 @@ export default function Restaurant() {
                   </button>
                 );
               })}
-            </div>
+            </HorizontalScroller>
           </div>
 
           <div
@@ -627,33 +649,33 @@ export default function Restaurant() {
           </div>
         </section>
 
-        {/* АТМОСФЕРА (без дублю фото коктейлю + реальні фото MOKA) */}
+        {/* АТМОСФЕРА (асиметричний колаж «в розкид» по кілька фото в ряд на мобільному) */}
         <section
           id="atmosphere"
-          className="py-20 md:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-[#232521]/10"
+          className="py-14 md:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-[#232521]/10"
         >
-          <div className="text-center mb-14">
-            <h2 className="text-3xl sm:text-5xl font-extrabold tracking-[-0.03em] mb-3 text-[#232521]">
+          <div className="text-center mb-8 md:mb-14">
+            <h2 className="text-3xl sm:text-5xl font-extrabold tracking-[-0.03em] mb-2 md:mb-3 text-[#232521]">
               Атмосфера
             </h2>
             <p className="text-3xl md:text-4xl font-handwritten text-[#A34A28]">
               Мінімалізм. Дерево. Світло. Смак.
             </p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
             <GalleryImage
               src={MOKA_PHOTOS.birdcage}
               alt="Люстра-клітка в інтер'єрі ресторану MOKA"
-              className="w-full h-[300px] md:h-[380px] rounded-[2.5rem] border-4 border-white shadow-sm"
+              className="row-span-2 h-full min-h-[260px] md:row-span-1 md:h-[380px] rounded-[1.5rem] md:rounded-[2.5rem] border-3 md:border-4 border-white shadow-sm"
               onOpen={setGalleryPhoto}
             />
             <GalleryImage
               src={MOKA_PHOTOS.tableSetting}
               alt="Сервірування столу в ресторані MOKA"
-              className="w-full h-[300px] md:h-[380px] rounded-[2.5rem] border-4 border-white shadow-sm"
+              className="w-full h-[126px] sm:h-[165px] md:h-[380px] rounded-[1.5rem] md:rounded-[2.5rem] border-3 md:border-4 border-white shadow-sm"
               onOpen={setGalleryPhoto}
             />
-            <div className="col-span-1 md:col-span-2 md:aspect-[21/9] rounded-[2.5rem] overflow-hidden relative border-4 border-white shadow-sm">
+            <div className="h-[126px] sm:h-[165px] md:h-auto md:col-span-2 md:aspect-[21/9] rounded-[1.5rem] md:rounded-[2.5rem] overflow-hidden relative border-3 md:border-4 border-white shadow-sm">
               <GalleryImage
                 src={MOKA_PHOTOS.hallWide}
                 alt="Панорамний вигляд інтер'єру ресторану MOKA"
@@ -663,12 +685,12 @@ export default function Restaurant() {
             </div>
             <div
               style={{ backgroundColor: COLORS.dark }}
-              className="col-span-1 md:col-span-2 rounded-[2.5rem] p-10 md:p-20 flex items-center justify-center text-center text-[#DFDACF] shadow-xl"
+              className="col-span-2 rounded-[1.75rem] md:rounded-[2.5rem] p-6 sm:p-10 md:p-20 flex items-center justify-center text-center text-[#DFDACF] shadow-xl my-1 md:my-0"
             >
-              <p className="text-2xl md:text-4xl font-medium tracking-tight leading-relaxed">
+              <p className="text-xl sm:text-2xl md:text-4xl font-medium tracking-tight leading-relaxed">
                 Це ресторан, де приємно снідати в тиші
                 <br />й вечеряти в колі
-                <span className="font-bold text-[#D97952] font-handwritten text-4xl md:text-5xl ml-2">
+                <span className="font-bold text-[#D97952] font-handwritten text-3xl sm:text-4xl md:text-5xl ml-2">
                   близьких.
                 </span>
               </p>
@@ -676,20 +698,20 @@ export default function Restaurant() {
             <GalleryImage
               src={MOKA_PHOTOS.gastroEvening}
               alt="Гастровечір у ресторані MOKA"
-              className="w-full h-[300px] md:h-[380px] rounded-[2.5rem] border-4 border-white shadow-sm"
+              className="w-full aspect-[4/5] md:aspect-auto md:h-[380px] rounded-[1.5rem] md:rounded-[2.5rem] border-3 md:border-4 border-white shadow-sm"
               onOpen={setGalleryPhoto}
             />
             <GalleryImage
               src={MOKA_PHOTOS.eveningLive}
               alt="Жива музика та вечори у ресторані MOKA"
-              className="w-full h-[300px] md:h-[380px] rounded-[2.5rem] border-4 border-white shadow-sm"
+              className="w-full aspect-[4/5] md:aspect-auto md:h-[380px] mt-3 md:mt-0 rounded-[1.5rem] md:rounded-[2.5rem] border-3 md:border-4 border-white shadow-sm"
               onOpen={setGalleryPhoto}
             />
           </div>
         </section>
 
         {/* ШВИДКЕ БРОНЮВАННЯ */}
-        <section className="relative py-28 mt-8 rounded-t-[2.5rem] md:rounded-t-[3.5rem] overflow-hidden">
+        <section className="relative py-16 md:py-28 mt-4 md:mt-8 rounded-t-[2.25rem] md:rounded-t-[3.5rem] overflow-hidden">
           <div className="absolute inset-0 w-full h-full">
             <img
               src={MOKA_PHOTOS.openKitchen}
@@ -702,20 +724,20 @@ export default function Restaurant() {
           <div className="relative z-10 max-w-3xl mx-auto px-4">
             <div
               style={{ backgroundColor: COLORS.beige }}
-              className="rounded-[2.5rem] p-8 sm:p-12 md:p-14 text-center shadow-2xl border-4 border-white/85"
+              className="rounded-[2rem] md:rounded-[2.5rem] p-6 sm:p-12 md:p-14 text-center shadow-2xl border-4 border-white/85"
             >
-              <h2 className="text-3xl md:text-5xl font-extrabold tracking-[-0.03em] mb-3 leading-tight text-[#232521]">
-                Хочеш завітати в <span className="text-[#A34A28]">MOKA</span>?
+              <h2 className="text-2xl sm:text-3xl md:text-5xl font-extrabold tracking-[-0.03em] mb-2.5 leading-tight text-[#232521]">
+                Хочеш завітати в <MokaWordmark className="text-[#A34A28]" />?
                 <br />
                 Бронюй просто зараз
               </h2>
-              <p className="font-handwritten text-3xl md:text-4xl text-[#A34A28] mb-8">
+              <p className="font-handwritten text-2xl sm:text-3xl md:text-4xl text-[#A34A28] mb-6 md:mb-8">
                 Ми вже готуємо твій улюблений столик...
               </p>
               <button
                 type="button"
                 onClick={openBooking}
-                className="tactile inline-flex items-center gap-3 px-10 py-4 rounded-full text-sm font-extrabold uppercase tracking-wider text-white bg-[#A34A28] hover:bg-[#8A3B1E] btn-shine shadow-[0_10px_25px_rgba(163,74,40,0.4)] cursor-pointer"
+                className="tactile min-h-[48px] inline-flex items-center justify-center gap-3 w-full sm:w-auto px-8 sm:px-10 py-3.5 sm:py-4 rounded-full text-sm font-extrabold uppercase tracking-wider text-white bg-[#A34A28] hover:bg-[#8A3B1E] btn-shine shadow-[0_10px_25px_rgba(163,74,40,0.4)] cursor-pointer"
               >
                 Забронювати столик <ArrowRight className="w-5 h-5" />
               </button>

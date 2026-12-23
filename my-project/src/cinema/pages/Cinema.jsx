@@ -35,6 +35,7 @@ import Logo from '../components/Logo';
 import Footer from '../components/Footer';
 import BookingModal from '../components/BookingModal';
 import { BookingContext } from '../BookingContext';
+import HorizontalScroller from '../../shared/components/HorizontalScroller';
 
 export default function Cinema() {
   const [user, setUser] = useState(null);
@@ -600,7 +601,12 @@ export default function Cinema() {
                 </div>
 
                 {heroQuickSessions.length > 0 ? (
-                  <div className="flex flex-nowrap md:flex-wrap overflow-x-auto md:overflow-visible hide-scrollbar gap-2 -mx-1 px-1">
+                  <HorizontalScroller
+                    fadeBg="#232521"
+                    arrowTheme="dark"
+                    className="min-w-0 md:max-w-[60%]"
+                    innerClassName="flex flex-nowrap md:flex-wrap gap-2 pr-10 md:pr-0"
+                  >
                     {heroQuickSessions.map(({ movie, time, is3d }) => (
                       <button
                         key={`${movie.id}-${time}`}
@@ -613,7 +619,7 @@ export default function Cinema() {
                         {is3d ? ' · 3D' : ''}
                       </button>
                     ))}
-                  </div>
+                  </HorizontalScroller>
                 ) : (
                   <button
                     type="button"
@@ -644,8 +650,13 @@ export default function Cinema() {
                 </h2>
               </div>
 
-              {/* Фільтри формату та віку */}
-              <div className="flex flex-nowrap sm:flex-wrap gap-2 overflow-x-auto sm:overflow-visible hide-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-1 sm:pb-0">
+              {/* Фільтри формату та віку (скрол пальцем + мишкою + стрілка-підказка ›) */}
+              <HorizontalScroller
+                fadeBg="#232521"
+                arrowTheme="dark"
+                className="min-w-0"
+                innerClassName="flex flex-nowrap sm:flex-wrap gap-2 pb-1 sm:pb-0 pr-10 sm:pr-0"
+              >
                 {[
                   { id: 'all', label: `Усі (${movies.length})` },
                   { id: '3d', label: '3D' },
@@ -669,11 +680,16 @@ export default function Cinema() {
                     </button>
                   );
                 })}
-              </div>
+              </HorizontalScroller>
             </div>
 
-            {/* 7-денна стрічка дат прямо в афіші */}
-            <div className="flex gap-2 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 pb-3 mb-6 md:mb-8 hide-scrollbar">
+            {/* 7-денна стрічка дат прямо в афіші (скрол пальцем + мишкою + стрілка-підказка ›) */}
+            <HorizontalScroller
+              fadeBg="#232521"
+              arrowTheme="dark"
+              className="mb-6 md:mb-8"
+              innerClassName="flex gap-2 pb-2 pr-10 sm:pr-0"
+            >
               {afishaDates.map((d, idx) => {
                 const isSelected = toSessionDateKey(d) === afishaDateKey;
                 const dayLabel = idx === 0 ? 'Сьогодні' : idx === 1 ? 'Завтра' : getWeekday(d);
@@ -698,7 +714,7 @@ export default function Cinema() {
                   </button>
                 );
               })}
-            </div>
+            </HorizontalScroller>
 
             {isLoadingMovies ? (
               <div className="flex flex-col items-center justify-center py-20 text-[#DFDACF]">

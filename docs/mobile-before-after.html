@@ -1,0 +1,1415 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MOKA Mobile Upgrade — Було vs Стало (360px · 390px · 768px · 1280px)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Montserrat:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --beige: #dfdacf;
+        --beige-soft: #eae5dc;
+        --dark: #232521;
+        --accent: #a34a28;
+        --accent-light: #d97952;
+        --white: #ffffff;
+        --ok: #1f7a4c;
+        --bad: #b91c1c;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--beige);
+        color: var(--dark);
+        font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .hand {
+        font-family: 'Caveat', cursive;
+      }
+
+      /* Top sticky header */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: rgba(35, 37, 33, 0.96);
+        backdrop-filter: blur(12px);
+        color: var(--beige);
+        border-bottom: 1px solid rgba(223, 218, 207, 0.16);
+        padding: 12px 20px;
+      }
+
+      .topbar-inner {
+        max-width: 1280px;
+        margin: 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .brand-badge {
+        background: var(--accent);
+        color: #fff;
+        font-weight: 900;
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        padding: 6px 11px;
+        border-radius: 999px;
+      }
+
+      .brand-title {
+        font-size: 14px;
+        font-weight: 800;
+        color: #fff;
+      }
+
+      .brand-sub {
+        font-size: 11px;
+        color: rgba(223, 218, 207, 0.72);
+        font-weight: 600;
+      }
+
+      .nav-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .nav-pill {
+        appearance: none;
+        border: 1px solid rgba(223, 218, 207, 0.22);
+        background: transparent;
+        color: var(--beige);
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 8px 13px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: all 0.18s ease;
+      }
+
+      .nav-pill:hover {
+        border-color: var(--accent-light);
+        color: #fff;
+      }
+
+      .nav-pill.active {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+
+      /* Page container */
+      .wrap {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 28px 20px 64px;
+      }
+
+      .hero-card {
+        background: var(--dark);
+        color: var(--beige);
+        border-radius: 28px;
+        padding: 28px 30px;
+        margin-bottom: 24px;
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        gap: 24px;
+        align-items: center;
+        box-shadow: 0 18px 40px rgba(35, 37, 33, 0.16);
+      }
+
+      @media (max-width: 860px) {
+        .hero-card {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .hero-card h1 {
+        margin: 4px 0 10px;
+        font-size: clamp(1.6rem, 3vw, 2.35rem);
+        line-height: 1.12;
+        letter-spacing: -0.03em;
+        color: #fff;
+      }
+
+      .hero-card p {
+        margin: 0;
+        font-size: 13.5px;
+        line-height: 1.6;
+        color: rgba(223, 218, 207, 0.82);
+      }
+
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .kpi {
+        background: rgba(223, 218, 207, 0.08);
+        border: 1px solid rgba(223, 218, 207, 0.16);
+        border-radius: 18px;
+        padding: 13px 14px;
+      }
+
+      .kpi-val {
+        font-size: 20px;
+        font-weight: 900;
+        color: var(--accent-light);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .kpi-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: rgba(223, 218, 207, 0.8);
+        margin-top: 3px;
+      }
+
+      /* Section visibility */
+      .panel {
+        display: none;
+        animation: fadeIn 0.22s ease;
+      }
+
+      .panel.active {
+        display: block;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .section-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      .section-head h2 {
+        margin: 0;
+        font-size: clamp(1.3rem, 2.4vw, 1.85rem);
+        font-weight: 900;
+        letter-spacing: -0.02em;
+      }
+
+      .section-head .subtitle {
+        font-size: 13px;
+        color: rgba(35, 37, 33, 0.72);
+        font-weight: 600;
+        margin-top: 4px;
+      }
+
+      .chip-viewport {
+        background: #fff;
+        border: 1px solid rgba(35, 37, 33, 0.12);
+        border-radius: 999px;
+        padding: 7px 14px;
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--dark);
+      }
+
+      /* Compare grid */
+      .compare-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+        align-items: start;
+      }
+
+      @media (max-width: 960px) {
+        .compare-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .compare-col {
+        background: var(--white);
+        border-radius: 26px;
+        padding: 20px;
+        border: 1px solid rgba(35, 37, 33, 0.1);
+        box-shadow: 0 10px 28px rgba(35, 37, 33, 0.06);
+      }
+
+      .col-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 16px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid rgba(35, 37, 33, 0.08);
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 900;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 5px 11px;
+        border-radius: 999px;
+      }
+
+      .badge.before {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+
+      .badge.after {
+        background: #dcfce7;
+        color: #166534;
+      }
+
+      .col-metric {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: rgba(35, 37, 33, 0.68);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Phone frame */
+      .phone-stage {
+        display: flex;
+        justify-content: center;
+        padding: 6px 0 14px;
+      }
+
+      .phone {
+        width: 340px;
+        max-width: 100%;
+        border-radius: 34px;
+        background: #141513;
+        padding: 10px;
+        box-shadow: 0 22px 44px rgba(35, 37, 33, 0.24);
+      }
+
+      .phone.tablet {
+        width: 470px;
+      }
+
+      .phone-notch {
+        width: 96px;
+        height: 16px;
+        background: #141513;
+        border-radius: 0 0 12px 12px;
+        margin: 0 auto -12px;
+        position: relative;
+        z-index: 15;
+      }
+
+      .screen {
+        border-radius: 25px;
+        overflow: hidden;
+        background: var(--beige);
+        position: relative;
+        min-height: 540px;
+        display: flex;
+        flex-direction: column;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .screen.dark {
+        background: var(--dark);
+        color: var(--beige);
+      }
+
+      /* Callout annotations */
+      .callout-list {
+        margin: 12px 0 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .callout-list li {
+        font-size: 12.5px;
+        line-height: 1.45;
+        font-weight: 600;
+        padding: 9px 12px;
+        border-radius: 12px;
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+      }
+
+      .callout-list.bad li {
+        background: #fef2f2;
+        color: #7f1d1d;
+        border: 1px solid #fecaca;
+      }
+
+      .callout-list.good li {
+        background: #f0fdf4;
+        color: #14532d;
+        border: 1px solid #bbf7d0;
+      }
+
+      /* Visual indicator tags inside mockups */
+      .err-ring {
+        outline: 2px dashed #ef4444;
+        outline-offset: 2px;
+      }
+
+      .ok-ring {
+        outline: 2px solid #22c55e;
+        outline-offset: 1px;
+      }
+
+      .pin-bad {
+        display: inline-block;
+        background: #dc2626;
+        color: #fff;
+        font-size: 9px;
+        font-weight: 800;
+        padding: 2px 6px;
+        border-radius: 6px;
+        letter-spacing: 0.02em;
+      }
+
+      .pin-good {
+        display: inline-block;
+        background: #15803d;
+        color: #fff;
+        font-size: 9px;
+        font-weight: 800;
+        padding: 2px 6px;
+        border-radius: 6px;
+        letter-spacing: 0.02em;
+      }
+
+      /* Mockup primitives */
+      .m-header {
+        background: var(--dark);
+        color: var(--beige);
+        padding: 18px 12px 9px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        font-size: 10px;
+        font-weight: 700;
+      }
+
+      .m-pill-btn {
+        background: var(--accent);
+        color: #fff;
+        border-radius: 999px;
+        font-weight: 800;
+        font-size: 10px;
+        padding: 6px 10px;
+        white-space: nowrap;
+      }
+
+      .m-split-top {
+        flex: 1;
+        background: linear-gradient(160deg, rgba(223, 218, 207, 0.92), rgba(223, 218, 207, 0.72)),
+          radial-gradient(circle at 20% 20%, #b79c7d, #dfdacf);
+        padding: 20px 16px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+      }
+
+      .m-split-bot {
+        flex: 1;
+        background: linear-gradient(160deg, rgba(35, 37, 33, 0.94), rgba(35, 37, 33, 0.85)),
+          radial-gradient(circle at 80% 70%, #5b3221, #232521);
+        color: var(--beige);
+        padding: 20px 16px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+      }
+
+      .m-complex-pill {
+        position: absolute;
+        left: 50%;
+        top: 52%;
+        transform: translate(-50%, -50%);
+        background: rgba(35, 37, 33, 0.92);
+        color: var(--beige);
+        border: 1px solid rgba(223, 218, 207, 0.3);
+        border-radius: 999px;
+        padding: 7px 14px;
+        font-size: 11px;
+        font-weight: 900;
+        letter-spacing: 0.14em;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      }
+
+      /* Seat map mockup */
+      .seat-screen {
+        height: 4px;
+        width: 78%;
+        margin: 8px auto 12px;
+        border-radius: 999px;
+        background: var(--accent);
+        box-shadow: 0 4px 12px rgba(163, 74, 40, 0.45);
+      }
+
+      .seat-grid-bad {
+        display: grid;
+        grid-template-columns: 18px repeat(5, 56px);
+        gap: 8px;
+        padding: 8px 10px;
+        overflow: hidden;
+      }
+
+      .seat-grid-good {
+        display: grid;
+        grid-template-columns: 18px repeat(5, minmax(0, 1fr));
+        gap: 6px;
+        padding: 8px 10px;
+        width: 100%;
+      }
+
+      .seat {
+        height: 34px;
+        border-radius: 8px;
+        background: #fff;
+        border: 1px solid rgba(35, 37, 33, 0.14);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 800;
+        color: var(--dark);
+      }
+
+      .seat.sel {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+
+      .seat.occ {
+        background: rgba(35, 37, 33, 0.12);
+        color: rgba(35, 37, 33, 0.35);
+      }
+
+      .row-num {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        font-weight: 800;
+        color: rgba(35, 37, 33, 0.55);
+      }
+
+      /* Summary Table */
+      .table-card {
+        background: #fff;
+        border-radius: 24px;
+        padding: 22px;
+        border: 1px solid rgba(35, 37, 33, 0.1);
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 680px;
+      }
+
+      th,
+      td {
+        text-align: left;
+        padding: 12px 14px;
+        border-bottom: 1px solid rgba(35, 37, 33, 0.08);
+        font-size: 12.5px;
+      }
+
+      th {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: rgba(35, 37, 33, 0.6);
+        font-weight: 800;
+      }
+
+      td.bad-cell {
+        color: #991b1b;
+        font-weight: 700;
+        background: #fef2f2;
+      }
+
+      td.good-cell {
+        color: #166534;
+        font-weight: 800;
+        background: #f0fdf4;
+      }
+
+      /* Live iframe lab */
+      .live-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 16px;
+        align-items: center;
+      }
+
+      .live-btn {
+        appearance: none;
+        border: 1px solid rgba(35, 37, 33, 0.18);
+        background: #fff;
+        color: var(--dark);
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 800;
+        padding: 9px 14px;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+
+      .live-btn.active {
+        background: var(--dark);
+        border-color: var(--dark);
+        color: var(--beige);
+      }
+
+      .live-btn.accent.active {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+
+      .iframe-shell {
+        background: #141513;
+        border-radius: 34px;
+        padding: 12px;
+        display: inline-block;
+        box-shadow: 0 22px 50px rgba(35, 37, 33, 0.25);
+        max-width: 100%;
+      }
+
+      .iframe-shell iframe {
+        display: block;
+        border: none;
+        border-radius: 24px;
+        background: var(--beige);
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-badge">MOKA MOBILE 2.0</span>
+          <div>
+            <div class="brand-title">Було vs Стало · Мобільна та планшетна верстка</div>
+            <div class="brand-sub">Фірмова палітра збережена 1:1 (#DFDACF · #232521 · #A34A28)</div>
+          </div>
+        </div>
+
+        <nav class="nav-pills" aria-label="Розділи порівняння">
+          <button class="nav-pill active" data-tab="cinema-hero">1. Кіно Hero</button>
+          <button class="nav-pill" data-tab="seatmap">2. Схема 6×5 і Модалка</button>
+          <button class="nav-pill" data-tab="afisha">3. Афіша 360 / 768</button>
+          <button class="nav-pill" data-tab="restaurant">4. Ресторан і Футер</button>
+          <button class="nav-pill" data-tab="home">5. Головна /</button>
+          <button class="nav-pill" data-tab="metrics">6. Таблиця замірів</button>
+          <button class="nav-pill" data-tab="live">7. Живий тест 360/768</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <!-- Summary hero -->
+      <section class="hero-card">
+        <div>
+          <span class="hand" style="font-size: 28px; color: var(--accent-light); display: block; line-height: 1">
+            MOKA Mobile-First Audit & Fix
+          </span>
+          <h1>Вся мобільна верстка доведена до 0px переповнення та ≥44px тач-зон</h1>
+          <p>
+            Перевірено живими замірами в браузері на <strong>360×800</strong>, <strong>390×844</strong>,
+            <strong>768×1024</strong> та <strong>1280×800</strong>. Перемикайте вкладки зверху, щоб
+            побачити кожен екран «Було → Стало», або відкрийте вкладку «Живий тест» і поклікайте реальний сайт
+            у рамці телефона прямо тут.
+          </p>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-val">0 px</div>
+            <div class="kpi-label">Горизонтальний скрол на всіх 4 екранах</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val">≥ 44 px</div>
+            <div class="kpi-label">Усі кнопки, таби, фільтри й крісла</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val">100%</div>
+            <div class="kpi-label">Відкрите фото кінозалу на телефоні</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val">0</div>
+            <div class="kpi-label">Помилок консолі та витоків адмінки</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 1: CINEMA HERO -->
+      <section id="tab-cinema-hero" class="panel active">
+        <div class="section-head">
+          <div>
+            <h2>1. Кінотеатр `/cinema` — Перший екран (Hero)</h2>
+            <div class="subtitle">Фото залу більше не перекрите плашкою сеансів, прибрано дубль логотипу</div>
+          </div>
+          <span class="chip-viewport">360 × 800 px</span>
+        </div>
+
+        <div class="compare-grid">
+          <!-- BEFORE -->
+          <div class="compare-col">
+            <div class="col-header">
+              <span class="badge before">✕ Було</span>
+              <span class="col-metric">43% фото перекрито · кнопки 30px</span>
+            </div>
+            <div class="phone-stage">
+              <div class="phone">
+                <div class="phone-notch"></div>
+                <div class="screen">
+                  <div class="m-header" style="background: rgba(223, 218, 207, 0.95); color: var(--dark); border-bottom: 1px solid rgba(35,37,33,.1)">
+                    <strong style="font-size: 13px; letter-spacing: 0.08em">MOKA <span style="color: var(--accent)">Cinema</span></strong>
+                    <span style="padding: 6px 8px; border: 1px solid rgba(35,37,33,.2); border-radius: 8px">☰</span>
+                  </div>
+                  <div style="padding: 12px 14px; text-align: center">
+                    <div class="err-ring" style="display: inline-block; padding: 4px 10px; border-radius: 10px; margin-bottom: 6px">
+                      <strong style="font-size: 15px">MOKA <span style="color: var(--accent)">Cinema</span></strong>
+                      <span class="pin-bad" style="margin-left: 4px">Дубль лого</span>
+                    </div>
+                    <div style="font-size: 24px; font-weight: 900; line-height: 1.05; margin-bottom: 6px">
+                      Кіно <span class="hand" style="color: var(--accent); font-size: 30px">поруч зі смаком</span>
+                    </div>
+                    <div style="font-size: 10.5px; opacity: 0.75; margin-bottom: 10px">
+                      Затишна атмосфера, камерний зал на 30 крісел…
+                    </div>
+
+                    <!-- Photo with huge overlapping bar -->
+                    <div style="position: relative; border-radius: 22px; overflow: hidden; border: 3px solid #fff; height: 240px; background: linear-gradient(135deg, #3a231c, #181a17 55%, #4a2a1e)">
+                      <div style="position: absolute; top: 8px; left: 8px; background: rgba(35,37,33,.9); color: var(--beige); font-size: 9px; font-weight: 700; padding: 4px 9px; border-radius: 999px">
+                        ● Відкрито до 23:00 · 30 крісел
+                      </div>
+                      <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.35); font-size: 12px; font-weight: 700">
+                        [ Фото залу MOKA ]
+                      </div>
+                      <div class="err-ring" style="position: absolute; left: 8px; right: 8px; bottom: 8px; background: rgba(35,37,33,.94); color: #fff; border-radius: 14px; padding: 10px; text-align: left">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px">
+                          <span style="font-size: 10px; font-weight: 800">Сеанси сьогодні · від 120 ₴</span>
+                          <span class="pin-bad">Закриває 43% фото!</span>
+                        </div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 4px">
+                          <span style="font-size: 9px; padding: 4px 7px; border-radius: 7px; border: 1px solid rgba(255,255,255,.25)">11:00 · 3D</span>
+                          <span style="font-size: 9px; padding: 4px 7px; border-radius: 7px; border: 1px solid rgba(255,255,255,.25)">13:00</span>
+                          <span style="font-size: 9px; padding: 4px 7px; border-radius: 7px; border: 1px solid rgba(255,255,255,.25)">14:50</span>
+                          <span style="font-size: 9px; padding: 4px 7px; border-radius: 7px; border: 1px solid rgba(255,255,255,.25)">16:30</span>
+                          <span style="font-size: 9px; padding: 4px 7px; border-radius: 7px; border: 1px solid rgba(255,255,255,.25)">19:10 · 3D</span>
+                        </div>
+                        <div style="margin-top: 4px"><span class="pin-bad">Чіпи 30px (тісно для пальця)</span></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <ul class="callout-list bad">
+              <li>✕ Логотип MOKA Cinema дублювався двічі підряд у верхній частині екрана.</li>
+              <li>✕ Оверлей сеансів у 2 ряди закривав 40–43% фотографії кінозалу.</li>
+              <li>✕ Кнопки часу мали висоту 30px (нижче мінімуму 44px для пальця).</li>
+            </ul>
+          </div>
+
+          <!-- AFTER -->
+          <div class="compare-col">
+            <div class="col-header">
+              <span class="badge after">✓ Стало</span>
+              <span class="col-metric">100% фото відкрите · кнопки 44px</span>
+            </div>
+            <div class="phone-stage">
+              <div class="phone">
+                <div class="phone-notch"></div>
+                <div class="screen">
+                  <div class="m-header" style="background: rgba(223, 218, 207, 0.96); color: var(--dark); border-bottom: 1px solid rgba(35,37,33,.1)">
+                    <strong style="font-size: 13px; letter-spacing: 0.08em">MOKA <span style="color: var(--accent)">Cinema</span></strong>
+                    <span class="ok-ring" style="padding: 6px 10px; border-radius: 999px; background: var(--dark); color: var(--beige); font-size: 10px">☰ Меню</span>
+                  </div>
+                  <div style="padding: 12px 14px; text-align: center">
+                    <div style="font-size: 24px; font-weight: 900; line-height: 1.08; margin: 4px 0 6px">
+                      Кіно <span class="hand" style="color: var(--accent); font-size: 30px">поруч зі смаком</span>
+                    </div>
+                    <div style="font-size: 10.5px; opacity: 0.78; margin-bottom: 10px">
+                      Камерний зал на 30 преміальних крісел. Оплата на касі перед сеансом.
+                    </div>
+
+                    <!-- Clean 100% photo + docked dark strip below -->
+                    <div style="border-radius: 22px; overflow: hidden; border: 3px solid #fff; background: var(--dark)">
+                      <div class="ok-ring" style="position: relative; height: 185px; background: linear-gradient(135deg, #3a231c, #181a17 55%, #4a2a1e)">
+                        <div style="position: absolute; top: 8px; left: 8px; background: rgba(35,37,33,.9); color: var(--beige); font-size: 9px; font-weight: 700; padding: 4px 9px; border-radius: 999px">
+                          ● Відкрито до 23:00 · 30 крісел
+                        </div>
+                        <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: rgba(255,255,255,.85); font-size: 12px; font-weight: 700">
+                          <span>[ Фото залу MOKA ]</span>
+                          <span class="pin-good">100% фото відкрито</span>
+                        </div>
+                      </div>
+                      <div style="padding: 11px 12px; text-align: left; color: #fff">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px">
+                          <span style="font-size: 10.5px; font-weight: 800">Сеанси сьогодні · від 120 ₴</span>
+                          <span class="pin-good">Док під фото</span>
+                        </div>
+                        <div style="display: flex; gap: 6px; overflow: hidden">
+                          <span class="ok-ring" style="flex-shrink: 0; height: 36px; display: inline-flex; align-items: center; padding: 0 11px; border-radius: 10px; background: rgba(223,218,207,.14); border: 1px solid rgba(223,218,207,.24); font-size: 10px; font-weight: 800">11:00 · 3D</span>
+                          <span style="flex-shrink: 0; height: 36px; display: inline-flex; align-items: center; padding: 0 11px; border-radius: 10px; background: rgba(223,218,207,.14); border: 1px solid rgba(223,218,207,.24); font-size: 10px; font-weight: 800">13:00</span>
+                          <span style="flex-shrink: 0; height: 36px; display: inline-flex; align-items: center; padding: 0 11px; border-radius: 10px; background: rgba(223,218,207,.14); border: 1px solid rgba(223,218,207,.24); font-size: 10px; font-weight: 800">14:50</span>
+                          <span style="flex-shrink: 0; height: 36px; display: inline-flex; align-items: center; padding: 0 11px; border-radius: 10px; background: rgba(223,218,207,.14); border: 1px solid rgba(223,218,207,.24); font-size: 10px; font-weight: 800">16:30 →</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <ul class="callout-list good">
+              <li>✓ Дублюючий логотип у Hero приховано на телефонах (`hidden md:block`) — більше повітря.</li>
+              <li>✓ Стрічка сеансів пристикована під фото в єдиній рамці — 100% залу видно одразу.</li>
+              <li>✓ Кнопки часу скроляться в 1 ряд і мають висоту 44px — зручно натискати великим пальцем.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: SEATMAP & BOOKING MODAL -->
+      <section id="tab-seatmap" class="panel">
+        <div class="section-head">
+          <div>
+            <h2>2. Схема залу 6×5 та Модалка бронювання квитків</h2>
+            <div class="subtitle">Головне виправлення: 5-те місце більше не обрізається, а кнопка «Продовжити» завжди на екрані</div>
+          </div>
+          <span class="chip-viewport">360 × 800 px + 768 × 1024 px</span>
+        </div>
+
+        <div class="compare-grid">
+          <!-- BEFORE -->
+          <div class="compare-col">
+            <div class="col-header">
+              <span class="badge before">✕ Було</span>
+              <span class="col-metric">5-те крісло обрізане · CTA на y=1206px</span>
+            </div>
+            <div class="phone-stage">
+              <div class="phone">
+                <div class="phone-notch"></div>
+                <div class="screen" style="background: var(--beige-soft)">
+                  <div style="position: relative; padding: 18px 12px 10px">
+                    <span class="err-ring" style="position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; border-radius: 999px; background: #fff; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 13px">×</span>
+                    <div style="font-size: 10px; font-weight: 800; color: var(--accent)">23 ГРУДНЯ · 13:00</div>
+                    <div style="font-size: 14px; font-weight: 900; padding-right: 36px">Бойові мурахи Арні і Барні</div>
+                    <span class="pin-bad" style="margin-top: 4px">Плаваючий × налізав на поля Кроку 2</span>
+                  </div>
+
+                  <div class="seat-screen"></div>
+                  <div class="err-ring" style="margin: 0 6px; border-radius: 14px; overflow: hidden">
+                    <div class="seat-grid-bad">
+                      <span class="row-num">1</span>
+                      <span class="seat">1</span>
+                      <span class="seat sel">2</span>
+                      <span class="seat sel">3</span>
+                      <span class="seat">4</span>
+                      <span class="seat" style="background: #fee2e2; border-color: #dc2626; color: #991b1b">5✂</span>
+                      <span class="row-num">2</span>
+                      <span class="seat">1</span>
+                      <span class="seat occ">2</span>
+                      <span class="seat occ">3</span>
+                      <span class="seat">4</span>
+                      <span class="seat" style="background: #fee2e2; border-color: #dc2626; color: #991b1b">5✂</span>
+                      <span class="row-num">3</span>
+                      <span class="seat">1</span>
+                      <span class="seat">2</span>
+                      <span class="seat">3</span>
+                      <span class="seat">4</span>
+                      <span class="seat" style="background: #fee2e2; border-color: #dc2626; color: #991b1b">5✂</span>
+                    </div>
+                  </div>
+                  <div style="padding: 8px 12px; display: flex; justify-content: space-between; align-items: center">
+                    <span class="pin-bad">Місце 5 вилазило за край (scrollX)</span>
+                  </div>
+
+                  <div style="margin-top: auto; padding: 14px; background: #fff; border-top: 2px dashed #dc2626; text-align: center">
+                    <div style="font-size: 11px; font-weight: 800; color: #991b1b">
+                      ↓ «Ваше бронювання» і кнопка «Продовжити» ↓
+                    </div>
+                    <div style="font-size: 10px; color: #7f1d1d; margin-top: 3px">
+                      За межами екрана на y = 1206 px — потрібно довго гортати вниз
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <ul class="callout-list bad">
+              <li>✕ Фіксовані 52px крісла не влазили в 360px — 5-й стовпець обрізався.</li>
+              <li>✕ Кнопка «Продовжити» ховалась внизу на y=1206px, а на планшеті 768px чек падав під схему.</li>
+              <li>✕ Плаваючий хрестик перекривав поля форми при скролі на Кроці 2.</li>
+            </ul>
+          </div>
+
+          <!-- AFTER -->
+          <div class="compare-col">
+            <div class="col-header">
+              <span class="badge after">✓ Стало</span>
+              <span class="col-metric">53.6×44px рівно в 360px · липкий бар 48px</span>
+            </div>
+            <div class="phone-stage">
+              <div class="phone">
+                <div class="phone-notch"></div>
+                <div class="screen" style="background: var(--beige-soft)">
+                  <!-- Sticky header -->
+                  <div class="ok-ring" style="background: var(--beige); padding: 18px 12px 10px; border-bottom: 1px solid rgba(35,37,33,.12); display: flex; align-items: center; justify-content: space-between; gap: 8px">
+                    <div style="min-width: 0">
+                      <div style="font-size: 9px; font-weight: 800; color: var(--accent)">23 ГРУДНЯ · 13:00</div>
+                      <div style="font-size: 13px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Бойові мурахи Арні і Барні</div>
+                    </div>
+                    <span style="width: 38px; height: 38px; border-radius: 999px; background: #fff; border: 1px solid rgba(35,37,33,.14); display: flex; align-items: center; justify-content: center; font-weight: 900; flex-shrink: 0">×</span>
+                  </div>
+
+                  <div class="seat-screen"></div>
+                  <div class="ok-ring" style="margin: 0 8px; border-radius: 14px">
+                    <div class="seat-grid-good">
+                      <span class="row-num">1</span>
+                      <span class="seat">1</span>
+                      <span class="seat sel">2</span>
+                      <span class="seat sel">3</span>
+                      <span class="seat">4</span>
+                      <span class="seat">5</span>
+                      <span class="row-num">2</span>
+                      <span class="seat">1</span>
+                      <span class="seat occ">2</span>
+                      <span class="seat occ">3</span>
+                      <span class="seat">4</span>
+                      <span class="seat">5</span>
+                      <span class="row-num">3</span>
+                      <span class="seat">1</span>
+                      <span class="seat">2</span>
+                      <span class="seat">3</span>
+                      <span class="seat">4</span>
+                      <span class="seat">5</span>
+                      <span class="row-num">4</span>
+                      <span class="seat">1</span>
+                      <span class="seat">2</span>
+                      <span class="seat">3</span>
+                      <span class="seat">4</span>
+                      <span class="seat">5</span>
+                    </div>
+                  </div>
+                  <div style="padding: 8px 12px">
+                    <span class="pin-good">Усі 5 місць без скролу (48px..340px)</span>
+                  </div>
+
+                  <!-- Sticky bottom bar -->
+                  <div class="ok-ring" style="margin-top: auto; background: #fff; border-top: 1px solid rgba(35,37,33,.12); padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px">
+                    <div>
+                      <div style="font-size: 9.5px; color: rgba(35,37,33,.65); font-weight: 700">Обрано місць: 2</div>
+                      <div style="font-size: 16px; font-weight: 900; color: var(--accent)">240 ₴ <span style="font-size: 9.5px; color: #5b5650; font-weight: 600">на касі</span></div>
+                    </div>
+                    <span style="background: var(--accent); color: #fff; font-size: 12px; font-weight: 800; padding: 12px 18px; border-radius: 12px">Продовжити</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <ul class="callout-list good">
+              <li>✓ Адаптивна сітка `minmax(0,1fr)` — усі 6×5 крісел повністю в екрані 360px (висота 44px).</li>
+              <li>✓ Виділена липка шапка з хрестиком 44×44px і липкий нижній бар із сумою + кнопкою 48px.</li>
+              <li>✓ На планшеті 768×1024 (`md:flex-row`) чек «Ваше бронювання» стоїть поруч праворуч.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: AFISHA -->
+      <section id="tab-afisha" class="panel">
+        <div class="section-head">
+          <div>
+            <h2>3. Афіша `/cinema` — Фільтри та сітка постерів</h2>
+            <div class="subtitle">На телефоні 2 компактні колонки замість нескінченного скролу; на планшеті 768px рівна сітка 3+2</div>
+          </div>
+          <span class="chip-viewport">360 × 800 px & 768 × 1024 px</span>
+        </div>
+
+        <div class="compare-grid">
+          <div class="compare-col">
+            <div class="col-header">
+              <span class="badge before">✕ Було</span>
+              <span class="col-metric">Фільтри в 2 ряди (34px) · Планшет 2+2+1</span>
+            </div>
+            <div class="phone-stage">
+              <div class="phone">
+                <div class="phone-notch"></div>
+                <div class="screen dark" style="padding: 18px 14px">
+                  <div class="hand" style="color: var(--accent-light); font-size: 20px">Афіша MOKA</div>
+                  <div style="font-size: 20px; font-weight: 900; margin-bottom: 10px">Розклад сеансів</div>
+                  <div class="err-ring" style="display: flex; flex-wrap: wrap; gap: 5px; padding: 5px; border-radius: 12px; margin-bottom: 10px">
+                    <span style="font-size: 9.5px; padding: 5px 10px; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 800">Усі (5)</span>
+                    <span style="font-size: 9.5px; padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(223,218,207,.25)">3D</span>
+                    <span style="font-size: 9.5px; padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(223,218,207,.25)">Сімейні 0+</span>
+                    <span style="font-size: 9.5px; padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(223,218,207,.25)">Вечірні 16+</span>
+                  </div>
+                  <div style="background: rgba(223,218,207,.07); border: 1px solid rgba(223,218,207,.16); border-radius: 18px; overflow: hidden">
+                    <div style="height: 220px; background: linear-gradient(145deg, #43281d, #1c1e1a); display: flex; align-items: center; justify-content: center; font-size: 11px; color: rgba(255,255,255,.55)">
+                      1 гігантська картка на весь екран (540px висоти)
+                    </div>
+                    <div style="padding: 10px">
+                      <div style="font-size: 13px; font-weight: 800; color: #fff">Чарокрай: Королівство магії</div>
+                      <div class="err-ring" style="margin-top: 8px; background: var(--beige); color: var(--dark); padding: 7px 10px; border-radius: 10px; font-size: 10px; font-weight: 800; display: flex; justify-content: space-between">
+                        <span>11:00</span><span style="color: var(--accent)">120 ₴ → (36px)</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <ul class="callout-list bad">
+              <li>✕ Фільтри переносились на 2 ряди, кнопки мали висоту 34px і 36px.</li>
+              <li>✕ На 360px один постер займав майже весь екран; на планшеті 768px 5 фільмів ставали як 2+2+1 (одинока картка).</li>
+            </ul>
+          </div>
+
+          <div class="compare-col">
+            <div class="col-header">
+              <span class="badge after">✓ Стало</span>
+              <span class="col-metric">1 ряд 44px · 2 кол. (360px) / 3+2 (768px)</span>
+            </div>
+            <div class="phone-stage">
+              <div class="phone">
+                <div class="phone-notch"></div>
+                <div class="screen dark" style="padding: 18px 12px">
+                  <div class="hand" style="color: var(--accent-light); font-size: 20px">Афіша MOKA</div>
+                  <div style="font-size: 20px; font-weight: 900; margin-bottom: 10px">Розклад сеансів</div>
+                  <div class="ok-ring" style="display: flex; gap: 6px; overflow: hidden; padding: 3px; border-radius: 12px; margin-bottom: 12px">
+                    <span style="flex-shrink: 0; font-size: 10px; padding: 10px 12px; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 800">Усі (5)</span>
+                    <span style="flex-shrink: 0; font-size: 10px; padding: 10px 12px; border-radius: 999px; border: 1px solid rgba(223,218,207,.25)">3D</span>
+                    <span style="flex-shrink: 0; font-size: 10px; padding: 10px 12px; border-radius: 999px; border: 1px solid rgba(223,218,207,.25)">Сімейні 0+</span>
+                    <span style="flex-shrink: 0; font-size: 10px; padding: 10px 12px; border-radius: 999px; border: 1px solid rgba(223,218,207,.25)">Вечірні →</span>
+                  </div>
+                  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+                    <div style="background: rgba(223,218,207,.07); border: 1px solid rgba(223,218,207,.16); border-radius: 16px; overflow: hidden">
+                      <div style="aspect-ratio: 2/3; background: linear-gradient(145deg, #4b2b1e, #1c1e1a); display: flex; align-items: center; justify-content: center; font-size: 10px; color: rgba(255,255,255,.7)">2:3 Постер 1</div>
+                      <div style="padding: 8px">
+                        <div style="font-size: 11px; font-weight: 800; color: #fff; margin-bottom: 6px">Чарокрай</div>
+                        <div class="ok-ring" style="background: var(--beige); color: var(--dark); padding: 9px 7px; border-radius: 9px; font-size: 9.5px; font-weight: 800; display: flex; justify-content: space-between">
+                          <span>11:00</span><span style="color: var(--accent)">120₴</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div style="background: rgba(223,218,207,.07); border: 1px solid rgba(223,218,207,.16); border-radius: 16px; overflow: hidden">
+                      <div style="aspect-ratio: 2/3; background: linear-gradient(145deg, #3c3428, #1c1e1a); display: flex; align-items: center; justify-content: center; font-size: 10px; color: rgba(255,255,255,.7)">2:3 Постер 2</div>
+                      <div style="padding: 8px">
+                        <div style="font-size: 11px; font-weight: 800; color: #fff; margin-bottom: 6px">Бойові мурахи</div>
+                        <div class="ok-ring" style="background: var(--beige); color: var(--dark); padding: 9px 7px; border-radius: 9px; font-size: 9.5px; font-weight: 800; display: flex; justify-content: space-between">
+                          <span>13:00</span><span style="color: var(--accent)">120₴</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <ul class="callout-list good">
+              <li>✓ Фільтри скроляться в один чистий ряд, висота кожного фільтра та кнопки сеансу — рівно 44px.</li>
+              <li>✓ 2 вертикальні постери 2:3 в ряд на телефоні, збалансовані 3+2 на планшеті 768px і 5 у ряд на десктопі.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: RESTAURANT & FOOTER -->
+      <section id="tab-restaurant" class="panel">
+        <div class="section-head">
+          <div>
+            <h2>4. Ресторан `/restaurant` — Модалка столика та Футер</h2>
+            <div class="subtitle">Кнопка підтвердження завжди внизу екрана, прибрано світлий зазор над баром і наїзд кнопки «Вгору»</div>
+          </div>
+          <span class="chip-viewport">360 × 800 px</span>
+        </div>
+
+        <div class="compare-grid">
+          <div class="compare-col">
+            <div class="col-header">
+              <span class="badge before">✕ Було</span>
+              <span class="col-metric">Світлий зазор · кнопка за екраном</span>
+            </div>
+            <div class="phone-stage">
+              <div class="phone">
+                <div class="phone-notch"></div>
+                <div class="screen" style="background: #f5f2ec">
+                  <div style="padding: 18px 14px 10px; background: var(--white); border-bottom: 1px solid rgba(35,37,33,.08)">
+                    <div style="font-size: 14px; font-weight: 900">Бронювання столика</div>
+                    <div style="font-size: 10px; color: #5b5650">Час, гості, ім’я, телефон — усе гортається разом</div>
+                    <div style="margin-top: 8px; padding: 8px; border-radius: 10px; border: 1px dashed #dc2626; font-size: 10px; color: #991b1b; font-weight: 700">
+                      ✕ Кнопка «Підтвердити» нижче y=800px
+                    </div>
+                  </div>
+                  <div style="margin-top: auto">
+                    <div style="background: var(--dark); color: var(--beige); padding: 18px 12px 14px; text-align: center; border-radius: 22px 22px 0 0; position: relative">
+                      <div style="font-size: 11px; font-weight: 900; margin-bottom: 6px">MOKA Restaurant</div>
+                      <div style="font-size: 9px; letter-spacing: 0.08em; opacity: 0.8">© 2026 MOKA RESTAURANT. ВСІ ПРАВА ЗАХИЩЕНО.</div>
+                      <span class="err-ring" style="position: absolute; right: 10px; bottom: 8px; width: 34px; height: 34px; border-radius: 999px; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 900">↑</span>
+                    </div>
+                    <div class="err-ring" style="height: 22px; background: var(--beige); display: flex; align-items: center; justify-content: center">
+                      <span class="pin-bad">20px світлий бежевий зазор!</span>
+                    </div>
+                    <div style="background: var(--dark); color: #fff; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center">
+                      <span style="font-size: 10px; font-weight: 700">MOKA Restaurant</span>
+                      <span style="background: var(--accent); padding: 6px 12px; border-radius: 999px; font-size: 10px; font-weight: 800">Забронювати</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <ul class="callout-list bad">
+              <li>✕ Між темним футером і темною липкою панеллю просвічувала 20px бежева смуга.</li>
+              <li>✕ Кнопка «Вгору» перекривала слово «ПРАВА» в копірайті на 360px.</li>
+              <li>✕ У модалці бронювання столика кнопка сабміту ховалась за межами екрана.</li>
+            </ul>
+          </div>
+
+          <div class="compare-col">
+            <div class="col-header">
+              <span class="badge after">✓ Стало</span>
+              <span class="col-metric">Липкий сабміт 48px · безшовний футер</span>
+            </div>
+            <div class="phone-stage">
+              <div class="phone">
+                <div class="phone-notch"></div>
+                <div class="screen" style="background: #f5f2ec">
+                  <div style="padding: 18px 14px 10px; background: var(--white); border-bottom: 1px solid rgba(35,37,33,.08)">
+                    <div style="display: flex; justify-content: space-between; align-items: center">
+                      <strong style="font-size: 14px">Бронювання столика</strong>
+                      <span class="ok-ring" style="width: 34px; height: 34px; border-radius: 999px; background: var(--beige); display: flex; align-items: center; justify-content: center; font-weight: 900">×</span>
+                    </div>
+                    <div class="ok-ring" style="margin-top: 8px; background: var(--accent); color: #fff; text-align: center; padding: 10px; border-radius: 12px; font-size: 11px; font-weight: 800">
+                      Підтвердити бронювання (48px · завжди видно)
+                    </div>
+                  </div>
+                  <div style="margin-top: auto">
+                    <div class="ok-ring" style="background: var(--dark); color: var(--beige); padding: 18px 54px 36px; text-align: center; border-radius: 22px 22px 0 0; position: relative">
+                      <div style="font-size: 11px; font-weight: 900; margin-bottom: 6px">MOKA Restaurant</div>
+                      <div style="font-size: 9px; letter-spacing: 0.08em; opacity: 0.85; line-height: 1.5">© 2026 MOKA RESTAURANT.<br />ВСІ ПРАВА ЗАХИЩЕНО.</div>
+                      <span style="position: absolute; right: 10px; bottom: 10px; width: 34px; height: 34px; border-radius: 999px; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 900">↑</span>
+                    </div>
+                    <div style="background: rgba(35,37,33,.98); border-top: 1px solid rgba(223,218,207,.15); color: #fff; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center">
+                      <span style="font-size: 10px; font-weight: 700">MOKA Restaurant · 11:00–23:00</span>
+                      <span style="background: var(--accent); padding: 9px 14px; border-radius: 999px; font-size: 10px; font-weight: 800">Забронювати</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <ul class="callout-list good">
+              <li>✓ Відступ перенесено всередину темного футера (`pb-32 px-16`) — нуль світлих зазорів і нуль наїзду «Вгору».</li>
+              <li>✓ У модалці столика додано липку шапку (44×44px) і липку кнопку сабміту (48px) прямо на екрані.</li>
+              <li>✓ Вкладки меню, слоти часу (12 шт.) та липкий CTA приведені до 44px; овал «ЕМОЦІЮ» без обрізки.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: HOME SPLIT -->
+      <section id="tab-home" class="panel">
+        <div class="section-head">
+          <div>
+            <h2>5. Головна `/` — Вхідний спліт-екран комплексу</h2>
+            <div class="subtitle">Точний 100dvh без скролу на телефонах і чиста шапка без колізії на планшеті 768px</div>
+          </div>
+          <span class="chip-viewport">360 × 800 px & 768 × 1024 px</span>
+        </div>
+
+        <div class="compare-grid">
+          <div class="compare-col">
+            <div class="col-header">
+              <span class="badge before">✕ Було</span>
+              <span class="col-metric">Вертикальний виліт +24px · обрізка шапки на 768px</span>
+            </div>
+            <div class="phone-stage">
+              <div class="phone">
+                <div class="phone-notch"></div>
+                <div class="screen">
+                  <div class="m-header err-ring">
+                    <span>● 11:00–23:00</span>
+                    <span class="m-pill-btn">Найближчий сеанс: 13:00…✂</span>
+                  </div>
+                  <div class="m-split-top">
+                    <div class="hand" style="color: var(--accent); font-size: 20px">Смакуй</div>
+                    <div style="font-size: 26px; font-weight: 900">Ресторан</div>
+                    <div style="margin-top: 8px; background: var(--dark); color: var(--beige); padding: 8px 16px; border-radius: 999px; font-size: 10px; font-weight: 800">Меню та бронювання →</div>
+                  </div>
+                  <div class="m-complex-pill">MOKA</div>
+                  <div class="m-split-bot">
+                    <div class="hand" style="color: var(--accent-light); font-size: 20px">Дивись</div>
+                    <div style="font-size: 26px; font-weight: 900; color: #fff">Кінотеатр</div>
+                    <div style="margin-top: 8px; background: var(--beige); color: var(--dark); padding: 8px 16px; border-radius: 999px; font-size: 10px; font-weight: 800">Афіша та квитки →</div>
+                  </div>
+                  <div style="background: #fee2e2; color: #991b1b; font-size: 10px; font-weight: 800; text-align: center; padding: 6px">
+                    ✕ +24px зайвого вертикального скролу знизу
+                  </div>
+                </div>
+              </div>
+            </div>
+            <ul class="callout-list bad">
+              <li>✕ Екран не поміщався у 100vh на 360px/390px (+24px / +21px скролу).</li>
+              <li>✕ На планшеті 768px адреса «ТРЦ Mary-Gio» наїжджала на довгу назву фільму в шапці.</li>
+            </ul>
+          </div>
+
+          <div class="compare-col">
+            <div class="col-header">
+              <span class="badge after">✓ Стало</span>
+              <span class="col-metric">0px по X і Y · усі кнопки ≥44px</span>
+            </div>
+            <div class="phone-stage">
+              <div class="phone">
+                <div class="phone-notch"></div>
+                <div class="screen">
+                  <div class="m-header ok-ring">
+                    <span>● 11:00–23:00</span>
+                    <span class="m-pill-btn" style="padding: 9px 12px">Сеанс 13:00 →</span>
+                  </div>
+                  <div class="m-split-top">
+                    <div class="hand" style="color: var(--accent); font-size: 20px">Смакуй</div>
+                    <div style="font-size: 26px; font-weight: 900">Ресторан</div>
+                    <div class="ok-ring" style="margin-top: 10px; background: var(--dark); color: var(--beige); padding: 11px 18px; border-radius: 999px; font-size: 10.5px; font-weight: 800">Меню та бронювання →</div>
+                  </div>
+                  <div class="m-complex-pill">MOKA</div>
+                  <div class="m-split-bot">
+                    <div class="hand" style="color: var(--accent-light); font-size: 20px">Дивись</div>
+                    <div style="font-size: 26px; font-weight: 900; color: #fff">Кінотеатр</div>
+                    <div class="ok-ring" style="margin-top: 10px; background: var(--beige); color: var(--dark); padding: 11px 18px; border-radius: 999px; font-size: 10.5px; font-weight: 800">Афіша та квитки →</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <ul class="callout-list good">
+              <li>✓ Строгий `h-[100dvh] overflow-hidden` — рівно 0px зайвого скролу на всіх 4 екранах.</li>
+              <li>✓ Короткий чистий чіп `Сеанс HH:MM →` (44px) на телефонах і без колізії на 768px (`hidden lg:inline-flex` для адреси).</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: METRICS TABLE -->
+      <section id="tab-metrics" class="panel">
+        <div class="section-head">
+          <div>
+            <h2>6. Повна таблиця вимірювань у браузері</h2>
+            <div class="subtitle">Фактичні заміри Playwright до та після мобільного апгрейду (коміт `0055005`)</div>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr>
+                <th>Метрика / Елемент</th>
+                <th>Роздільна здатність</th>
+                <th>Було (до фіксу)</th>
+                <th>Стало (після фіксу)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Головна `/`</strong> — вертикальний оверфлоу</td>
+                <td>360×800 / 390×844</td>
+                <td class="bad-cell">+24 px / +21 px (скрол)</td>
+                <td class="good-cell">0 px / 0 px (точний 100dvh)</td>
+              </tr>
+              <tr>
+                <td><strong>Головна `/`</strong> — шапка + CTA-пігулка</td>
+                <td>360×800 / 768×1024</td>
+                <td class="bad-cell">36px, колізія адреси на 768px</td>
+                <td class="good-cell">44px, 0 колізій і 0 обрізки</td>
+              </tr>
+              <tr>
+                <td><strong>Кіно Hero</strong> — перекриття фото залу</td>
+                <td>360×800 / 390×844</td>
+                <td class="bad-cell">40–43% фото закрито + дубль лого</td>
+                <td class="good-cell">0% перекриття (док під фото), 1 лого</td>
+              </tr>
+              <tr>
+                <td><strong>Кіно Афіша</strong> — фільтри та кнопки сеансів</td>
+                <td>360×800</td>
+                <td class="bad-cell">2 ряди (34px), кнопки 36px</td>
+                <td class="good-cell">1 скрол-ряд (44px), кнопки 44px</td>
+              </tr>
+              <tr>
+                <td><strong>Кіно Афіша</strong> — сітка карток фільмів</td>
+                <td>360px / 768px / 1280px</td>
+                <td class="bad-cell">1 кол. / 2+2+1 сирота / 5 кол.</td>
+                <td class="good-cell">2 кол. / 3+2 рівно / 5 кол.</td>
+              </tr>
+              <tr>
+                <td><strong>Схема залу 6×5 (`SeatMap`)</strong></td>
+                <td>360×800</td>
+                <td class="bad-cell">5-те місце обрізане, гориз. скрол</td>
+                <td class="good-cell">53.6×44px, 0px скролу (x: 48..340px)</td>
+              </tr>
+              <tr>
+                <td><strong>Модалка квитків</strong> — доступність CTA</td>
+                <td>360×800 / 768×1024</td>
+                <td class="bad-cell">y=1206px (далеко), на 768px внизу</td>
+                <td class="good-cell">Липкий бар y=740..788 (48px), 768px поруч</td>
+              </tr>
+              <tr>
+                <td><strong>Модалка столика</strong> — форма і сабміт</td>
+                <td>360×800</td>
+                <td class="bad-cell">Кнопка сабміту нижче 800px</td>
+                <td class="good-cell">Липкий хедер 44×44 + сабміт 48px на екрані</td>
+              </tr>
+              <tr>
+                <td><strong>Футер + липкий бар + «Вгору»</strong></td>
+                <td>360×800</td>
+                <td class="bad-cell">20px світлий зазор + наїзд на «ПРАВА»</td>
+                <td class="good-cell">0px зазору (`pb-32 px-16`), чисто</td>
+              </tr>
+              <tr>
+                <td><strong>Горизонтальний скрол по всьому сайту</strong></td>
+                <td>360 / 390 / 768 / 1280</td>
+                <td class="bad-cell">Переповнення всередині SeatMap</td>
+                <td class="good-cell">0 px всюди · 0 помилок консолі</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 7: LIVE INTERACTIVE PREVIEW -->
+      <section id="tab-live" class="panel">
+        <div class="section-head">
+          <div>
+            <h2>7. Живий інтерактивний перегляд готового сайту</h2>
+            <div class="subtitle">Перемикай ширину (360px / 390px / 768px) та сторінки прямо всередині цього HTML</div>
+          </div>
+        </div>
+
+        <div class="live-controls">
+          <button class="live-btn active" data-w="360" data-h="760">Телефон 360px</button>
+          <button class="live-btn" data-w="390" data-h="800">iPhone 390px</button>
+          <button class="live-btn" data-w="768" data-h="840">Планшет 768px</button>
+          <span style="width: 1px; height: 22px; background: rgba(35,37,33,.18); margin: 0 4px"></span>
+          <button class="live-btn accent active" data-route="/">/</button>
+          <button class="live-btn accent" data-route="/restaurant">/restaurant</button>
+          <button class="live-btn accent" data-route="/cinema">/cinema</button>
+          <span style="width: 1px; height: 22px; background: rgba(35,37,33,.18); margin: 0 4px"></span>
+          <a
+            href="https://moka-complex.pages.dev/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="live-btn"
+            style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px"
+          >
+            Відкрити прод у новій вкладці ↗
+          </a>
+        </div>
+
+        <div style="text-align: center; overflow-x: auto; padding-bottom: 12px">
+          <div class="iframe-shell">
+            <iframe
+              id="live-frame"
+              title="Живий перегляд MOKA"
+              src="http://localhost:5173/"
+              width="360"
+              height="760"
+            ></iframe>
+          </div>
+          <p style="font-size: 12px; color: rgba(35,37,33,.7); margin-top: 10px; font-weight: 600">
+            Рамка відкриває локальний дев-сервер <code>http://localhost:5173</code> (прод захищений заголовком <code>X-Frame-Options: sameorigin</code>, тому відкривається кнопкою вище).
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const navPills = document.querySelectorAll('.nav-pill');
+      const panels = document.querySelectorAll('.panel');
+
+      navPills.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          navPills.forEach((b) => b.classList.remove('active'));
+          panels.forEach((p) => p.classList.remove('active'));
+          btn.classList.add('active');
+          const target = document.getElementById('tab-' + btn.dataset.tab);
+          if (target) target.classList.add('active');
+        });
+      });
+
+      const frame = document.getElementById('live-frame');
+      const sizeBtns = document.querySelectorAll('.live-btn[data-w]');
+      const routeBtns = document.querySelectorAll('.live-btn[data-route]');
+
+      const currentOrigin = 'http://localhost:5173';
+      let currentRoute = '/';
+
+      const syncFrame = () => {
+        frame.src = currentOrigin + currentRoute;
+      };
+
+      sizeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          sizeBtns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          frame.width = btn.dataset.w;
+          frame.height = btn.dataset.h;
+        });
+      });
+
+      routeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          routeBtns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentRoute = btn.dataset.route;
+          syncFrame();
+        });
+      });
+    </script>
+  </body>
+</html>

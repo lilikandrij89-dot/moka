@@ -58,6 +58,7 @@ export default function BookingModal() {
     appliedPromo,
     setAppliedPromo,
     bookingCode,
+    confirmedBooking,
   } = useContext(BookingContext);
 
   const [isAgreed, setIsAgreed] = useState(false);
@@ -85,15 +86,24 @@ export default function BookingModal() {
     closeModal();
   };
 
+  const ticketData = confirmedBooking || {
+    bookingCode,
+    movieTitle: bookingModal.movie?.title || '—',
+    sessionDate: selectedDate,
+    sessionTime: bookingModal.session || '',
+    seats: selectedSeats,
+    totalAmount,
+  };
+
   const buildTicketShareText = () => {
-    const dateLabel = selectedDate ? getFullDateName(selectedDate) : '';
-    const seatsFormatted = formatSeatsList(selectedSeats);
+    const dateLabel = ticketData.sessionDate ? getFullDateName(ticketData.sessionDate) : '';
+    const seatsFormatted = formatSeatsList(ticketData.seats);
     return [
-      `MOKA Cinema — Бронь ${bookingCode || ''}`.trim(),
-      `Фільм: ${bookingModal.movie?.title || '—'}`,
-      `Сеанс: ${dateLabel} · ${bookingModal.session || ''}`,
+      `MOKA Cinema — Бронь ${ticketData.bookingCode || ''}`.trim(),
+      `Фільм: ${ticketData.movieTitle || '—'}`,
+      `Сеанс: ${dateLabel} · ${ticketData.sessionTime || ''}`,
       `Місця: ${seatsFormatted}`,
-      `До сплати на касі: ${formatUAH(totalAmount)}`,
+      `До сплати на касі: ${formatUAH(ticketData.totalAmount)}`,
       `Адреса: ${CONTACTS.addressLine1}`,
     ].join('\n');
   };
@@ -115,7 +125,7 @@ export default function BookingModal() {
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
         await navigator.share({
-          title: `Квиток MOKA Cinema ${bookingCode || ''}`.trim(),
+          title: `Квиток MOKA Cinema ${ticketData.bookingCode || ''}`.trim(),
           text,
         });
         return;
@@ -128,13 +138,13 @@ export default function BookingModal() {
 
   const handleDownloadIcs = () => {
     const ics = buildCinemaTicketIcs({
-      movieTitle: bookingModal.movie?.title,
-      date: selectedDate,
-      sessionTime: bookingModal.session,
-      seats: selectedSeats,
-      bookingCode,
+      movieTitle: ticketData.movieTitle,
+      date: ticketData.sessionDate,
+      sessionTime: ticketData.sessionTime,
+      seats: ticketData.seats,
+      bookingCode: ticketData.bookingCode,
       address: CONTACTS.addressLine1,
-      totalPrice: totalAmount,
+      totalPrice: ticketData.totalAmount,
     });
     if (!ics) return;
 
@@ -142,13 +152,13 @@ export default function BookingModal() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    const safeCode = (bookingCode || 'ticket').toLowerCase().replace(/[^a-z0-9-]/g, '');
+    const safeCode = (ticketData.bookingCode || 'ticket').toLowerCase().replace(/[^a-z0-9-]/g, '');
     link.setAttribute('download', `moka-cinema-${safeCode}.ics`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-    toast.success('Файл календаря (.ics) завантажено');
+    toast.success('Подію для календаря завантажено');
   };
 
   // Точечная проверка промокода по ID (без скачивания всей коллекции promos!)
@@ -749,7 +759,7 @@ export default function BookingModal() {
                     Код броні для каси
                   </span>
                   <span className="block text-2xl sm:text-3xl font-extrabold tracking-widest text-white tabular-nums mt-0.5">
-                    {bookingCode || 'MOKA'}
+                    {ticketData.bookingCode || 'MOKA'}
                   </span>
                 </div>
                 <button
@@ -774,19 +784,19 @@ export default function BookingModal() {
                 <div className="flex justify-between gap-3">
                   <span className="text-[#5B5650] shrink-0">Фільм</span>
                   <span className="font-bold text-[#1C1E1A] text-right">
-                    {bookingModal.movie?.title}
+                    {ticketData.movieTitle}
                   </span>
                 </div>
                 <div className="flex justify-between gap-3">
                   <span className="text-[#5B5650] shrink-0">Сеанс</span>
                   <span className="font-bold text-[#1C1E1A] tabular-nums text-right">
-                    {selectedDate ? getFullDateName(selectedDate) : ''} · {bookingModal.session}
+                    {ticketData.sessionDate ? getFullDateName(ticketData.sessionDate) : ''} · {ticketData.sessionTime}
                   </span>
                 </div>
                 <div className="flex justify-between items-start gap-3">
                   <span className="text-[#5B5650] shrink-0">Місця</span>
                   <div className="flex flex-wrap justify-end gap-1.5">
-                    {selectedSeats.map((seat) => (
+                    {ticketData.seats.map((seat) => (
                       <span
                         key={seat}
                         className="px-2.5 py-1 rounded-lg bg-[#F6F2EB] border border-[#232521]/10 text-[#232521] text-xs font-bold tabular-nums"
@@ -799,7 +809,7 @@ export default function BookingModal() {
                 <div className="flex justify-between items-baseline gap-3 pt-2.5 border-t border-[#232521]/10">
                   <span className="text-[#5B5650] font-medium">До сплати на касі</span>
                   <span className="text-xl font-extrabold text-[#A34A28] tabular-nums">
-                    {formatUAH(totalAmount)}
+                    {formatUAH(ticketData.totalAmount)}
                   </span>
                 </div>
               </div>
@@ -818,7 +828,7 @@ export default function BookingModal() {
                 onClick={handleDownloadIcs}
                 className="tactile min-h-[44px] px-4 py-2.5 rounded-xl bg-white border border-[#232521]/15 hover:border-[#A34A28] text-[#232521] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
-                <CalendarPlus size={15} /> У календар (.ics)
+                <CalendarPlus size={15} /> Додати в календар
               </button>
             </div>
 

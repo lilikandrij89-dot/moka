@@ -16,6 +16,11 @@ export default function ModalShell({
 }) {
   const modalId = useId();
   const panelRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -33,7 +38,7 @@ export default function ModalShell({
     const handleKeyDown = (event) => {
       if (event.key === 'Escape' && modalStack[modalStack.length - 1] === modalId) {
         event.stopPropagation();
-        onClose();
+        onCloseRef.current?.();
       }
     };
 
@@ -50,7 +55,7 @@ export default function ModalShell({
         previouslyFocused.focus({ preventScroll: true });
       }
     };
-  }, [isOpen, onClose, modalId]);
+  }, [isOpen, modalId]);
 
   if (!isOpen) return null;
 

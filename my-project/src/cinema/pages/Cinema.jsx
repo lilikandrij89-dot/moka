@@ -70,6 +70,7 @@ export default function Cinema() {
   const [bookingError, setBookingError] = useState('');
   const [phoneError, setPhoneError] = useState('');
   const [bookingCode, setBookingCode] = useState('');
+  const [confirmedBooking, setConfirmedBooking] = useState(null);
   const [formData, setFormData] = useState({ name: '', phone: '+380' });
 
   useEffect(() => {
@@ -170,6 +171,7 @@ export default function Cinema() {
       !bookingModal.movie ||
       !bookingModal.session ||
       checkoutStep < 0 ||
+      checkoutStep >= 2 ||
       !selectedDate
     ) {
       return undefined;
@@ -346,6 +348,7 @@ export default function Cinema() {
     setBookingError('');
     setPhoneError('');
     setBookingCode('');
+    setConfirmedBooking(null);
     setFormData({ name: '', phone: '+380' });
   };
 
@@ -384,6 +387,14 @@ export default function Cinema() {
 
       const dateStr = toSessionDateKey(selectedDate);
       let issuedCode = generateBookingCode();
+      const seatsSnapshot = [...selectedSeats];
+      const localTotals = calculateOrderTotals({
+        date: selectedDate,
+        sessionTime: bookingModal.session,
+        seatCount: seatsSnapshot.length,
+        discountPercent: appliedPromo?.discount || 0,
+      });
+      let finalTotalAmount = localTotals.totalAmount;
 
       if (USE_SERVER_BOOKING) {
         const createBooking = httpsCallable(functions, 'createCinemaBooking');
@@ -393,32 +404,29 @@ export default function Cinema() {
           movieId: bookingModal.movie.id,
           sessionDate: dateStr,
           sessionTime: bookingModal.session,
-          seats: [...selectedSeats],
+          seats: seatsSnapshot,
           promoCode: appliedPromo ? appliedPromo.code : null,
         });
         if (data?.bookingCode) issuedCode = data.bookingCode;
+        if (typeof data?.totalPrice === 'number') finalTotalAmount = data.totalPrice;
       } else {
         const sessionId = `${bookingModal.movie.id}-${dateStr}-${bookingModal.session.replace(':', '')}`;
         const sessionRef = doc(db, 'sessions', sessionId);
 
-        const { unitPrice, totalAmount } = calculateOrderTotals({
-          date: selectedDate,
-          sessionTime: bookingModal.session,
-          seatCount: selectedSeats.length,
-          discountPercent: appliedPromo?.discount || 0,
-        });
+        const { unitPrice, totalAmount } = localTotals;
+        finalTotalAmount = totalAmount;
 
         await runTransaction(db, async (transaction) => {
           const sessionDoc = await transaction.get(sessionRef);
           const currentBooked = sessionDoc.exists() ? sessionDoc.data().bookedSeats || [] : [];
-          const conflicts = selectedSeats.filter((seat) => currentBooked.includes(seat));
+          const conflicts = seatsSnapshot.filter((seat) => currentBooked.includes(seat));
           if (conflicts.length > 0) {
             throw new Error('Вибачте, деякі місця щойно викупили. Оберіть інші.');
           }
 
           transaction.set(
             sessionRef,
-            { bookedSeats: [...currentBooked, ...selectedSeats] },
+            { bookedSeats: [...currentBooked, ...seatsSnapshot] },
             { merge: true }
           );
         });
@@ -432,7 +440,7 @@ export default function Cinema() {
           movieTitle: bookingModal.movie.title,
           sessionDate: dateStr,
           sessionTime: bookingModal.session,
-          seats: [...selectedSeats],
+          seats: seatsSnapshot,
           unitPrice,
           totalPrice: totalAmount,
           promoUsed: appliedPromo ? appliedPromo.code : null,
@@ -456,6 +464,14 @@ export default function Cinema() {
       }
 
       setBookingCode(issuedCode);
+      setConfirmedBooking({
+        bookingCode: issuedCode,
+        movieTitle: bookingModal.movie.title,
+        sessionDate: selectedDate,
+        sessionTime: bookingModal.session,
+        seats: seatsSnapshot,
+        totalAmount: finalTotalAmount,
+      });
       changeStep(2);
     } catch (error) {
       console.error('Booking Error:', error);
@@ -504,6 +520,7 @@ export default function Cinema() {
     appliedPromo,
     setAppliedPromo,
     bookingCode,
+    confirmedBooking,
   };
 
   const filteredMovies = useMemo(() => {

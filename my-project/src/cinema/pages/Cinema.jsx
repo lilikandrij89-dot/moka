@@ -18,6 +18,7 @@ import { auth, db, functions, USE_SERVER_BOOKING } from '../../shared/firebase';
 import { COLORS, CONTACTS, MOKA_PHOTOS, ROW_1, ROW_2, ROW_3 } from '../../shared/data';
 import {
   formatPhoneInput,
+  generateBookingCode,
   generateDates,
   getDatesForMovie,
   getMonthShort,
@@ -68,6 +69,7 @@ export default function Cinema() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [bookingError, setBookingError] = useState('');
   const [phoneError, setPhoneError] = useState('');
+  const [bookingCode, setBookingCode] = useState('');
   const [formData, setFormData] = useState({ name: '', phone: '+380' });
 
   useEffect(() => {
@@ -343,6 +345,7 @@ export default function Cinema() {
     setCheckoutStep(-1);
     setBookingError('');
     setPhoneError('');
+    setBookingCode('');
     setFormData({ name: '', phone: '+380' });
   };
 
@@ -380,10 +383,11 @@ export default function Cinema() {
       }
 
       const dateStr = toSessionDateKey(selectedDate);
+      let issuedCode = generateBookingCode();
 
       if (USE_SERVER_BOOKING) {
         const createBooking = httpsCallable(functions, 'createCinemaBooking');
-        await createBooking({
+        const { data } = await createBooking({
           customerName: formData.name.trim(),
           customerPhone: formData.phone,
           movieId: bookingModal.movie.id,
@@ -392,6 +396,7 @@ export default function Cinema() {
           seats: [...selectedSeats],
           promoCode: appliedPromo ? appliedPromo.code : null,
         });
+        if (data?.bookingCode) issuedCode = data.bookingCode;
       } else {
         const sessionId = `${bookingModal.movie.id}-${dateStr}-${bookingModal.session.replace(':', '')}`;
         const sessionRef = doc(db, 'sessions', sessionId);
@@ -420,6 +425,7 @@ export default function Cinema() {
 
         const orderPayload = {
           userId: currentUser.uid,
+          bookingCode: issuedCode,
           customerName: formData.name.trim(),
           customerPhone: formData.phone,
           movieId: bookingModal.movie.id,
@@ -437,6 +443,7 @@ export default function Cinema() {
         await addDoc(collection(db, 'orders'), orderPayload);
 
         await notifyBookingWebhook('cinema_order', {
+          bookingCode: issuedCode,
           customerName: orderPayload.customerName,
           customerPhone: orderPayload.customerPhone,
           movieTitle: orderPayload.movieTitle,
@@ -448,6 +455,7 @@ export default function Cinema() {
         });
       }
 
+      setBookingCode(issuedCode);
       changeStep(2);
     } catch (error) {
       console.error('Booking Error:', error);
@@ -495,6 +503,7 @@ export default function Cinema() {
     handlePaymentSubmit,
     appliedPromo,
     setAppliedPromo,
+    bookingCode,
   };
 
   const filteredMovies = useMemo(() => {

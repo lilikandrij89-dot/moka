@@ -4,16 +4,28 @@ import { httpsCallable } from 'firebase/functions';
 import {
   ArrowLeft,
   CalendarDays,
+  CalendarPlus,
+  Check,
   CheckCircle2,
   Clock,
+  Copy,
   Loader2,
   Percent,
+  Share2,
   X,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { BookingContext } from '../BookingContext';
+import { CONTACTS } from '../../shared/data';
 import { db, functions, USE_SERVER_BOOKING } from '../../shared/firebase';
-import { formatUAH, getFullDateName, isSessionPast } from '../../shared/helpers';
+import {
+  buildCinemaTicketIcs,
+  formatSeatLabel,
+  formatSeatsList,
+  formatUAH,
+  getFullDateName,
+  isSessionPast,
+} from '../../shared/helpers';
 import { calculateOrderTotals, HALL_CONFIG } from '../../shared/pricing';
 import ModalShell from '../../shared/components/ModalShell';
 import PrivacyModal from '../../shared/components/PrivacyModal';
@@ -45,6 +57,7 @@ export default function BookingModal() {
     handlePaymentSubmit,
     appliedPromo,
     setAppliedPromo,
+    bookingCode,
   } = useContext(BookingContext);
 
   const [isAgreed, setIsAgreed] = useState(false);
@@ -52,6 +65,7 @@ export default function BookingModal() {
   const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
   const [promoInput, setPromoInput] = useState('');
   const [isPromoChecking, setIsPromoChecking] = useState(false);
+  const [isCopied, setIsCopied] = useState(false);
 
   const discountPercent = appliedPromo?.discount || 0;
   const { unitPrice, baseAmount, totalAmount } = calculateOrderTotals({
@@ -66,8 +80,75 @@ export default function BookingModal() {
     setAgreeError(false);
     setIsPrivacyOpen(false);
     setPromoInput('');
+    setIsCopied(false);
     setAppliedPromo(null);
     closeModal();
+  };
+
+  const buildTicketShareText = () => {
+    const dateLabel = selectedDate ? getFullDateName(selectedDate) : '';
+    const seatsFormatted = formatSeatsList(selectedSeats);
+    return [
+      `MOKA Cinema — Бронь ${bookingCode || ''}`.trim(),
+      `Фільм: ${bookingModal.movie?.title || '—'}`,
+      `Сеанс: ${dateLabel} · ${bookingModal.session || ''}`,
+      `Місця: ${seatsFormatted}`,
+      `До сплати на касі: ${formatUAH(totalAmount)}`,
+      `Адреса: ${CONTACTS.addressLine1}`,
+    ].join('\n');
+  };
+
+  const handleCopyTicket = async () => {
+    const text = buildTicketShareText();
+    try {
+      await navigator.clipboard.writeText(text);
+      setIsCopied(true);
+      toast.success('Деталі квитка скопійовано');
+      setTimeout(() => setIsCopied(false), 2200);
+    } catch {
+      toast.error('Не вдалося скопіювати — зробіть скріншот екрана');
+    }
+  };
+
+  const handleShareTicket = async () => {
+    const text = buildTicketShareText();
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: `Квиток MOKA Cinema ${bookingCode || ''}`.trim(),
+          text,
+        });
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+    await handleCopyTicket();
+  };
+
+  const handleDownloadIcs = () => {
+    const ics = buildCinemaTicketIcs({
+      movieTitle: bookingModal.movie?.title,
+      date: selectedDate,
+      sessionTime: bookingModal.session,
+      seats: selectedSeats,
+      bookingCode,
+      address: CONTACTS.addressLine1,
+      totalPrice: totalAmount,
+    });
+    if (!ics) return;
+
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    const safeCode = (bookingCode || 'ticket').toLowerCase().replace(/[^a-z0-9-]/g, '');
+    link.setAttribute('download', `moka-cinema-${safeCode}.ics`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    toast.success('Файл календаря (.ics) завантажено');
   };
 
   // Точечная проверка промокода по ID (без скачивания всей коллекции promos!)
@@ -645,47 +726,100 @@ export default function BookingModal() {
           </>
         )}
 
-        {/* КРОК 2: Успішне бронювання */}
+        {/* КРОК 2: Успішне бронювання — готовий квиток з кодом для каси, копіюванням/шером та .ics */}
         {checkoutStep === 2 && (
-          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-6 sm:p-10 text-center space-y-5">
-            <div className="w-16 h-16 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center mx-auto">
-              <CheckCircle2 size={32} strokeWidth={1.75} />
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5 sm:p-8 text-center space-y-5">
+            <div className="w-14 h-14 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center mx-auto">
+              <CheckCircle2 size={28} strokeWidth={1.75} />
             </div>
             <div>
-              <p className="font-handwritten text-3xl text-[#A34A28]">Готово</p>
-              <h3 className="font-display text-xl sm:text-2xl font-semibold text-[#1C1E1A] mt-1">
-                Місця заброньовано
+              <p className="font-handwritten text-3xl text-[#A34A28] leading-none">Готово</p>
+              <h3 className="font-display text-xl sm:text-2xl font-extrabold text-[#1C1E1A] mt-1">
+                Ваш квиток заброньовано
               </h3>
-              <p className="text-sm text-[#5B5650] mt-2">
-                Оплата відбувається на касі MOKA Cinema перед початком сеансу.
+              <p className="text-xs sm:text-sm text-[#5B5650] mt-1.5">
+                Назвіть код броні на касі MOKA Cinema перед початком сеансу.
               </p>
             </div>
 
-            <div className="bg-white p-5 rounded-2xl border border-[#232521]/8 text-sm space-y-1.5 text-left">
-              <div className="flex justify-between gap-2">
-                <span className="text-[#5B5650]">Фільм</span>
-                <span className="font-semibold text-[#1C1E1A] text-right">
-                  {bookingModal.movie?.title}
-                </span>
+            <div className="bg-white rounded-3xl border border-[#232521]/10 shadow-sm overflow-hidden text-left">
+              <div className="bg-[#232521] text-[#DFDACF] px-5 py-4 flex items-center justify-between gap-3">
+                <div>
+                  <span className="block text-[11px] font-bold uppercase tracking-wider text-[#D97952]">
+                    Код броні для каси
+                  </span>
+                  <span className="block text-2xl sm:text-3xl font-extrabold tracking-widest text-white tabular-nums mt-0.5">
+                    {bookingCode || 'MOKA'}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCopyTicket}
+                  aria-label="Скопіювати деталі бронювання"
+                  className="tactile shrink-0 min-h-[44px] px-3.5 rounded-xl bg-[#DFDACF]/12 hover:bg-[#A34A28] border border-[#DFDACF]/25 text-white text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  {isCopied ? (
+                    <>
+                      <Check size={14} /> Є!
+                    </>
+                  ) : (
+                    <>
+                      <Copy size={14} /> Копія
+                    </>
+                  )}
+                </button>
               </div>
-              <div className="flex justify-between gap-2">
-                <span className="text-[#5B5650]">Сеанс</span>
-                <span className="font-semibold text-[#1C1E1A] tabular-nums">
-                  {selectedDate ? getFullDateName(selectedDate) : ''} · {bookingModal.session}
-                </span>
+
+              <div className="relative px-5 py-4 space-y-2.5 text-sm border-t-2 border-dashed border-[#DFDACF]">
+                <div className="flex justify-between gap-3">
+                  <span className="text-[#5B5650] shrink-0">Фільм</span>
+                  <span className="font-bold text-[#1C1E1A] text-right">
+                    {bookingModal.movie?.title}
+                  </span>
+                </div>
+                <div className="flex justify-between gap-3">
+                  <span className="text-[#5B5650] shrink-0">Сеанс</span>
+                  <span className="font-bold text-[#1C1E1A] tabular-nums text-right">
+                    {selectedDate ? getFullDateName(selectedDate) : ''} · {bookingModal.session}
+                  </span>
+                </div>
+                <div className="flex justify-between items-start gap-3">
+                  <span className="text-[#5B5650] shrink-0">Місця</span>
+                  <div className="flex flex-wrap justify-end gap-1.5">
+                    {selectedSeats.map((seat) => (
+                      <span
+                        key={seat}
+                        className="px-2.5 py-1 rounded-lg bg-[#F6F2EB] border border-[#232521]/10 text-[#232521] text-xs font-bold tabular-nums"
+                      >
+                        {formatSeatLabel(seat)}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <div className="flex justify-between items-baseline gap-3 pt-2.5 border-t border-[#232521]/10">
+                  <span className="text-[#5B5650] font-medium">До сплати на касі</span>
+                  <span className="text-xl font-extrabold text-[#A34A28] tabular-nums">
+                    {formatUAH(totalAmount)}
+                  </span>
+                </div>
               </div>
-              <div className="flex justify-between gap-2">
-                <span className="text-[#5B5650]">Місця</span>
-                <span className="font-semibold text-[#1C1E1A] tabular-nums">
-                  {selectedSeats.join(', ')}
-                </span>
-              </div>
-              <div className="flex justify-between gap-2 pt-2 border-t border-[#232521]/10">
-                <span className="text-[#5B5650]">До сплати на касі</span>
-                <span className="font-bold text-[#A34A28] tabular-nums">
-                  {formatUAH(totalAmount)}
-                </span>
-              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={handleShareTicket}
+                className="tactile min-h-[44px] px-4 py-2.5 rounded-xl bg-white border border-[#232521]/15 hover:border-[#A34A28] text-[#232521] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              >
+                <Share2 size={15} /> Поділитися
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadIcs}
+                className="tactile min-h-[44px] px-4 py-2.5 rounded-xl bg-white border border-[#232521]/15 hover:border-[#A34A28] text-[#232521] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              >
+                <CalendarPlus size={15} /> У календар (.ics)
+              </button>
             </div>
 
             <button

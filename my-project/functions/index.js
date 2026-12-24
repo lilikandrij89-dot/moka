@@ -295,9 +295,11 @@ exports.createCinemaBooking = onCall(
 
       // 5. Атомарная запись мест, заказа и rate-limit
       const orderRef = db.collection('orders').doc();
+      const bookingCode = `MK-${1000 + (Math.floor(Math.random() * 9000))}`;
       tx.set(sessionRef, { bookedSeats: [...currentBooked, ...uniqueSeats] }, { merge: true });
       tx.set(orderRef, {
         userId: request.auth.uid,
+        bookingCode,
         customerName,
         customerPhone,
         movieId,
@@ -318,6 +320,7 @@ exports.createCinemaBooking = onCall(
 
       return {
         orderId: orderRef.id,
+        bookingCode,
         unitPrice,
         baseAmount,
         discountAmount,

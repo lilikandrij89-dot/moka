@@ -1,12 +1,27 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import tailwindcss from '@tailwindcss/vite'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
+
+function publicAnalyticsPlugin(analyticsToken) {
+  return {
+    name: 'moka-cloudflare-analytics',
+    transformIndexHtml(html) {
+      if (!analyticsToken) return html
+      const safeToken = analyticsToken.replace(/[^a-zA-Z0-9_-]/g, '')
+      if (!safeToken) return html
+      return html.replace(
+        '</head>',
+        `    <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${safeToken}"}'></script>\n  </head>`
+      )
+    },
+  }
+}
 
 function adminSecurityAssetsPlugin() {
   return {
@@ -16,6 +31,9 @@ function adminSecurityAssetsPlugin() {
         .replace(/<title>.*?<\/title>/i, '<title>MOKA Staff Panel</title>')
         .replace(/<meta\s+name="(?:description|keywords|geo\.[^"]+)"[\s\S]*?\/>/gi, '')
         .replace(/<meta\s+property="og:[^"]+"[\s\S]*?\/>/gi, '')
+        .replace(/<meta\s+name="twitter:[^"]+"[\s\S]*?\/>/gi, '')
+        .replace(/<link\s+rel="canonical"[\s\S]*?\/>/gi, '')
+        .replace(/<script\s+type="application\/ld\+json">[\s\S]*?<\/script>/gi, '')
         .replace(
           '</head>',
           '    <meta name="robots" content="noindex, nofollow, noarchive" />\n  </head>'
@@ -66,6 +84,8 @@ function adminSecurityAssetsPlugin() {
 
 export default defineConfig(({ mode }) => {
   const isAdminBuild = mode === 'admin'
+  const env = loadEnv(mode, __dirname, '')
+  const cfAnalyticsToken = isAdminBuild ? '' : (env.VITE_CF_WEB_ANALYTICS_TOKEN || '').trim()
 
   return {
     resolve: {
@@ -101,6 +121,7 @@ export default defineConfig(({ mode }) => {
       ...(isAdminBuild
         ? [adminSecurityAssetsPlugin()]
         : [
+            publicAnalyticsPlugin(cfAnalyticsToken),
             VitePWA({
               registerType: 'autoUpdate',
               includeAssets: ['favicon.png', 'favicon2.png', 'favicon3.png', 'favicon5.png'],

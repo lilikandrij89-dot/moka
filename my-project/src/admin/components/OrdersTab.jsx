@@ -14,6 +14,7 @@ import {
 import {
   escapeCsvCell,
   formatCompactDate,
+  formatSeatsList,
   formatUAH,
   isSessionPast,
 } from '../../shared/helpers';
@@ -75,6 +76,7 @@ export default function OrdersTab({
       if (sourceFilter === 'cashier' && order.source !== 'cashier_sale') return false;
       if (!q) return true;
       const haystack = [
+        order.bookingCode,
         order.customerName,
         order.customerPhone,
         order.movieTitle,
@@ -91,6 +93,7 @@ export default function OrdersTab({
 
   const handleExportCsv = () => {
     const headers = [
+      'Код броні',
       'Дата',
       'Час',
       'Клієнт',
@@ -106,12 +109,13 @@ export default function OrdersTab({
       headers.map(escapeCsvCell).join(','),
       ...filteredOrders.map((o) =>
         [
+          o.bookingCode || '',
           formatCompactDate(o.sessionDate),
           o.sessionTime || '',
           o.customerName || '',
           o.customerPhone || '',
           o.movieTitle || '',
-          Array.isArray(o.seats) ? o.seats.join('; ') : '',
+          formatSeatsList(o.seats),
           o.promoUsed || '',
           o.paymentMethod === 'card' ? 'Картка' : o.paymentMethod === 'cash' ? 'Готівка' : 'Бронь на сайті',
           Number(o.totalPrice) || 0,
@@ -238,7 +242,7 @@ export default function OrdersTab({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Пошук клієнта, телефону, фільму"
+              placeholder="Код MK-, клієнт, телефон, фільм"
               className="w-full sm:w-64 pl-9 pr-3 py-2 rounded-xl bg-[#F6F2EB] border border-transparent focus:border-[#A34A28] text-base sm:text-sm"
             />
           </div>
@@ -319,8 +323,13 @@ export default function OrdersTab({
                       <div className="font-semibold text-[#232521]">{order.movieTitle}</div>
                       <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
                         <span className="px-2 py-0.5 rounded-md bg-[#F6F2EB] text-[#232521] font-medium tabular-nums">
-                          Місця: {Array.isArray(order.seats) ? order.seats.join(', ') : '—'}
+                          Місця: {formatSeatsList(order.seats)}
                         </span>
+                        {order.bookingCode && (
+                          <span className="px-2 py-0.5 rounded-md bg-[#232521] text-[#DFDACF] font-bold tracking-wide tabular-nums">
+                            {order.bookingCode}
+                          </span>
+                        )}
                         {order.promoUsed && (
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-semibold">
                             <Tag size={11} /> {order.promoUsed}

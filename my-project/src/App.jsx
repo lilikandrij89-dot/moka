@@ -3,7 +3,8 @@ import { Routes, Route, Link, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { ArrowRight, Clock, Loader2, MapPin, Ticket } from 'lucide-react';
 import { CONTACTS, MOKA_PHOTOS } from './shared/data';
-import { isComplexOpenNow, isSessionPast } from './shared/helpers';
+import { isComplexOpenNow, isSessionPast, updateCanonicalMeta } from './shared/helpers';
+import ErrorBoundary from './shared/components/ErrorBoundary';
 import mokaComplexLogo from './assets/logo-complex-dark.webp';
 
 // Code splitting: публичный сайт содержит только Ресторан и Кинотеатр (код админки полностью вынесен в сборку build:admin)
@@ -18,11 +19,12 @@ function RouteFallback() {
   );
 }
 
-function ScrollToTop() {
+function RouteEffects() {
   const { pathname } = useLocation();
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    updateCanonicalMeta(pathname);
   }, [pathname]);
 
   return null;
@@ -262,8 +264,8 @@ function NotFound() {
 
 export default function App() {
   return (
-    <>
-      <ScrollToTop />
+    <ErrorBoundary>
+      <RouteEffects />
       <Toaster
         position="top-center"
         toastOptions={{
@@ -287,6 +289,6 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
-    </>
+    </ErrorBoundary>
   );
 }

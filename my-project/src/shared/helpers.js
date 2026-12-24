@@ -175,3 +175,123 @@ export const escapeCsvCell = (value) => {
   }
   return safe;
 };
+
+// Форматирование ID места ('2-3') в читаемый вид ('Ряд 2, місце 3')
+export const formatSeatLabel = (seatId) => {
+  const raw = String(seatId ?? '').trim();
+  const match = raw.match(/^(\d+)-(\d+)$/);
+  if (!match) return raw;
+  return `Ряд ${match[1]}, місце ${match[2]}`;
+};
+
+export const formatSeatsList = (seats) => {
+  if (!Array.isArray(seats) || seats.length === 0) return '—';
+  return seats.map(formatSeatLabel).join('; ');
+};
+
+// Короткий код бронирования, удобный для диктовки на кассе (MK-4829)
+export const generateBookingCode = () => {
+  let num;
+  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    const buf = new Uint32Array(1);
+    crypto.getRandomValues(buf);
+    num = 1000 + (buf[0] % 9000);
+  } else {
+    num = 1000 + Math.floor(Math.random() * 9000);
+  }
+  return `MK-${num}`;
+};
+
+const escapeIcsText = (text) =>
+  String(text ?? '')
+    .replace(/\\/g, '\\\\')
+    .replace(/\r?\n/g, '\\n')
+    .replace(/,/g, '\\,')
+    .replace(/;/g, '\\;');
+
+// Генерация файла календаря .ics для сеанса MOKA Cinema (Europe/Kyiv)
+export const buildCinemaTicketIcs = ({
+  movieTitle,
+  date,
+  sessionTime,
+  seats,
+  bookingCode,
+  address,
+  totalPrice,
+  durationMinutes = 120,
+}) => {
+  const d = parseLocalDate(date);
+  if (!d || !sessionTime) return null;
+
+  const [hours, minutes] = String(sessionTime).split(':').map(Number);
+  if (Number.isNaN(hours) || Number.isNaN(minutes)) return null;
+
+  const startLocal = new Date(d.getFullYear(), d.getMonth(), d.getDate(), hours, minutes, 0);
+  const endLocal = new Date(startLocal.getTime() + durationMinutes * 60 * 1000);
+
+  const fmtLocal = (dt) =>
+    `${dt.getFullYear()}${String(dt.getMonth() + 1).padStart(2, '0')}${String(dt.getDate()).padStart(2, '0')}T${String(dt.getHours()).padStart(2, '0')}${String(dt.getMinutes()).padStart(2, '0')}00`;
+
+  const now = new Date();
+  const dtStamp = `${now.getUTCFullYear()}${String(now.getUTCMonth() + 1).padStart(2, '0')}${String(now.getUTCDate()).padStart(2, '0')}T${String(now.getUTCHours()).padStart(2, '0')}${String(now.getUTCMinutes()).padStart(2, '0')}${String(now.getUTCSeconds()).padStart(2, '0')}Z`;
+
+  const seatsText = formatSeatsList(seats);
+  const description = [
+    bookingCode ? `Код броні: ${bookingCode}` : null,
+    `Фільм: ${movieTitle || 'MOKA Cinema'}`,
+    `Місця: ${seatsText}`,
+    typeof totalPrice === 'number' ? `До сплати на касі: ${formatUAH(totalPrice)}` : null,
+    'Оплата на касі MOKA Cinema перед початком сеансу.',
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  const safeUid = `${(bookingCode || 'moka').replace(/[^a-zA-Z0-9-]/g, '')}-${fmtLocal(startLocal)}@moka-cinema`;
+
+  return [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//MOKA Cinema//Ticket Booking//UK',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    'BEGIN:VEVENT',
+    `UID:${safeUid}`,
+    `DTSTAMP:${dtStamp}`,
+    `DTSTART;TZID=Europe/Kyiv:${fmtLocal(startLocal)}`,
+    `DTEND;TZID=Europe/Kyiv:${fmtLocal(endLocal)}`,
+    `SUMMARY:${escapeIcsText(`Кіно в MOKA: ${movieTitle || 'Сеанс'}`)}`,
+    `LOCATION:${escapeIcsText(address || 'ТРЦ «Mary-Gio», вул. Центральна, 156, Маршинці')}`,
+    `DESCRIPTION:${escapeIcsText(description)}`,
+    'BEGIN:VALARM',
+    'TRIGGER:-PT30M',
+    'ACTION:DISPLAY',
+    'DESCRIPTION:Нагадування про сеанс у MOKA Cinema через 30 хв',
+    'END:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ].join('\r\n');
+};
+
+// Обновление canonical и og:url для SPA-роутов
+export const updateCanonicalMeta = (pathname = '/') => {
+  if (typeof document === 'undefined') return;
+  const origin = (import.meta.env.VITE_SITE_URL || 'https://moka-complex.pages.dev').replace(/\/+$/, '');
+  const cleanPath = pathname === '/' ? '/' : `/${String(pathname).replace(/^\/+|\/+$/g, '')}`;
+  const fullUrl = `${origin}${cleanPath}`;
+
+  let canonical = document.querySelector('link[rel="canonical"]');
+  if (!canonical) {
+    canonical = document.createElement('link');
+    canonical.setAttribute('rel', 'canonical');
+    document.head.appendChild(canonical);
+  }
+  canonical.setAttribute('href', fullUrl);
+
+  let ogUrl = document.querySelector('meta[property="og:url"]');
+  if (!ogUrl) {
+    ogUrl = document.createElement('meta');
+    ogUrl.setAttribute('property', 'og:url');
+    document.head.appendChild(ogUrl);
+  }
+  ogUrl.setAttribute('content', fullUrl);
+};

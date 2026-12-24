@@ -56,6 +56,16 @@ export const getDatesForMovie = (movie) => {
   return dates;
 };
 
+// Проверка, идёт ли фильм в прокате в конкретную дату (startDate <= date <= endDate)
+export const isMovieActiveOnDate = (movie, date) => {
+  if (!movie || !date) return false;
+  const target = parseLocalDate(date);
+  const startDate = parseLocalDate(movie.startDate);
+  const endDate = parseLocalDate(movie.endDate);
+  if (!target || !startDate || !endDate) return true;
+  return target >= startDate && target <= endDate;
+};
+
 export const toDateInputValue = (dateObj) => {
   const d = parseLocalDate(dateObj);
   if (!d) return '';

@@ -3,7 +3,7 @@ import { Routes, Route, Link, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { ArrowRight, Clock, Loader2, MapPin, Ticket } from 'lucide-react';
 import { CONTACTS, MOKA_PHOTOS } from './shared/data';
-import { isComplexOpenNow, isSessionPast, updateCanonicalMeta } from './shared/helpers';
+import { isComplexOpenNow, isMovieActiveOnDate, isSessionPast, updateCanonicalMeta } from './shared/helpers';
 import ErrorBoundary from './shared/components/ErrorBoundary';
 import mokaComplexLogo from './assets/logo-complex-dark.webp';
 
@@ -53,13 +53,12 @@ function HomeHub() {
         const snap = await getDocs(collection(db, 'movies'));
         if (!active) return;
 
+        const today = new Date();
         const visible = snap.docs
           .map((d) => ({ id: d.id, ...d.data() }))
-          .filter((m) => !m.isHidden);
+          .filter((m) => !m.isHidden && isMovieActiveOnDate(m, today));
 
         if (visible.length > 0) setMovieCount(visible.length);
-
-        const today = new Date();
         const upcoming = [];
         for (const movie of visible) {
           const sessions = Array.isArray(movie.sessions) ? movie.sessions : [];

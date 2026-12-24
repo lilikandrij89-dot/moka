@@ -24,6 +24,7 @@ import {
   getMonthShort,
   getWeekday,
   isComplexOpenNow,
+  isMovieActiveOnDate,
   isSessionPast,
   isValidUkrainianPhone,
   parseLocalDate,
@@ -523,19 +524,25 @@ export default function Cinema() {
     confirmedBooking,
   };
 
+  const moviesOnSelectedDate = useMemo(
+    () => movies.filter((m) => isMovieActiveOnDate(m, afishaDate)),
+    [movies, afishaDate]
+  );
+
   const filteredMovies = useMemo(() => {
-    return movies.filter((m) => {
+    return moviesOnSelectedDate.filter((m) => {
       if (afishaFilter === '3d') return isMovie3D(m);
       if (afishaFilter === 'family') return m.rating === '0+' || m.rating === '6+';
       if (afishaFilter === 'evening') return m.rating === '12+' || m.rating === '16+' || m.rating === '18+';
       return true;
     });
-  }, [movies, afishaFilter]);
+  }, [moviesOnSelectedDate, afishaFilter]);
 
   const heroQuickSessions = useMemo(() => {
     const today = new Date();
     const list = [];
     for (const movie of movies) {
+      if (!isMovieActiveOnDate(movie, today)) continue;
       for (const s of movie.sessions || []) {
         list.push({
           movie,
@@ -680,7 +687,7 @@ export default function Cinema() {
                 innerClassName="flex flex-nowrap sm:flex-wrap gap-2 pb-1 sm:pb-0"
               >
                 {[
-                  { id: 'all', label: `Усі (${movies.length})` },
+                  { id: 'all', label: `Усі (${moviesOnSelectedDate.length})` },
                   { id: '3d', label: '3D' },
                   { id: 'family', label: 'Сімейні 0+' },
                   { id: 'evening', label: 'Вечірні 16+' },
@@ -746,14 +753,25 @@ export default function Cinema() {
             ) : filteredMovies.length === 0 ? (
               <div className="text-center py-16 text-[#DFDACF]/80">
                 <p className="text-base font-semibold mb-4">
-                  За обраним фільтром сеансів немає.
+                  {moviesOnSelectedDate.length === 0
+                    ? 'На обрану дату розклад ще формується.'
+                    : 'За обраним фільтром сеансів немає.'}
                 </p>
                 <button
                   type="button"
-                  onClick={() => setAfishaFilter('all')}
+                  onClick={() => {
+                    if (moviesOnSelectedDate.length === 0) {
+                      setAfishaDate(afishaDates[0]);
+                      setAfishaFilter('all');
+                    } else {
+                      setAfishaFilter('all');
+                    }
+                  }}
                   className="tactile min-h-[44px] px-6 py-2.5 rounded-full bg-[#DFDACF] text-[#232521] text-xs font-extrabold cursor-pointer"
                 >
-                  Показати всі фільми
+                  {moviesOnSelectedDate.length === 0
+                    ? 'Сеанси на сьогодні'
+                    : 'Показати всі фільми'}
                 </button>
               </div>
             ) : (

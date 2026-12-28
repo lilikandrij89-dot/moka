@@ -305,3 +305,27 @@ export const updateCanonicalMeta = (pathname = '/') => {
   }
   ogUrl.setAttribute('content', fullUrl);
 };
+
+// Безопасное извлечение ID видео YouTube из обычной/короткой/embed ссылки
+export const extractYouTubeId = (rawUrl) => {
+  const input = String(rawUrl ?? '').trim();
+  if (!input) return null;
+  if (/^[a-zA-Z0-9_-]{11}$/.test(input)) return input;
+  try {
+    const parsed = new URL(input);
+    const host = parsed.hostname.replace(/^www\./, '').toLowerCase();
+    if (host === 'youtu.be') {
+      const id = parsed.pathname.slice(1).split('/')[0];
+      return /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : null;
+    }
+    if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
+      const v = parsed.searchParams.get('v');
+      if (v && /^[a-zA-Z0-9_-]{11}$/.test(v)) return v;
+      const match = parsed.pathname.match(/^\/(?:embed|shorts|live)\/([a-zA-Z0-9_-]{11})/);
+      if (match) return match[1];
+    }
+  } catch {
+    return null;
+  }
+  return null;
+};

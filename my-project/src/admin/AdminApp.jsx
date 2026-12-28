@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { Routes, Route, Link } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { Loader2, ShieldAlert } from 'lucide-react';
+import ErrorBoundary from '../shared/components/ErrorBoundary';
 
 const Admin = lazy(() => import('./Admin'));
 const CustomerScreen = lazy(() => import('./CustomerScreen'));
@@ -80,7 +81,7 @@ export default function AdminApp() {
   }
 
   return (
-    <>
+    <ErrorBoundary>
       <Toaster
         position="top-center"
         toastOptions={{
@@ -103,6 +104,6 @@ export default function AdminApp() {
           <Route path="*" element={<AdminNotFound />} />
         </Routes>
       </Suspense>
-    </>
+    </ErrorBoundary>
   );
 }

@@ -23,6 +23,17 @@ function publicAnalyticsPlugin(analyticsToken) {
   }
 }
 
+const ADMIN_HEADERS_CONTENT = [
+  '/*',
+  '  X-Robots-Tag: noindex, nofollow, noarchive',
+  '  X-Frame-Options: DENY',
+  '  X-Content-Type-Options: nosniff',
+  '  Referrer-Policy: no-referrer',
+  '  Permissions-Policy: camera=(), microphone=(), geolocation=()',
+  "  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://www.google.com https://www.gstatic.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.cloudfunctions.net https://*.run.app https://*.firebaseapp.com wss://*.firebaseio.com https://www.google.com https://www.recaptcha.net; frame-src 'self' https://www.google.com https://www.recaptcha.net https://*.firebaseapp.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+  '',
+].join('\n')
+
 function adminSecurityAssetsPlugin() {
   return {
     name: 'moka-admin-security-assets',
@@ -48,14 +59,7 @@ function adminSecurityAssetsPlugin() {
       this.emitFile({
         type: 'asset',
         fileName: '_headers',
-        source: [
-          '/*',
-          '  X-Robots-Tag: noindex, nofollow, noarchive',
-          '  X-Frame-Options: DENY',
-          '  X-Content-Type-Options: nosniff',
-          '  Referrer-Policy: no-referrer',
-          '',
-        ].join('\n'),
+        source: ADMIN_HEADERS_CONTENT,
       })
     },
     closeBundle() {
@@ -66,18 +70,7 @@ function adminSecurityAssetsPlugin() {
         fs.unlinkSync(sitemapPath)
       }
       fs.writeFileSync(path.join(adminDir, 'robots.txt'), 'User-agent: *\nDisallow: /\n', 'utf8')
-      fs.writeFileSync(
-        path.join(adminDir, '_headers'),
-        [
-          '/*',
-          '  X-Robots-Tag: noindex, nofollow, noarchive',
-          '  X-Frame-Options: DENY',
-          '  X-Content-Type-Options: nosniff',
-          '  Referrer-Policy: no-referrer',
-          '',
-        ].join('\n'),
-        'utf8'
-      )
+      fs.writeFileSync(path.join(adminDir, '_headers'), ADMIN_HEADERS_CONTENT, 'utf8')
     },
   }
 }
@@ -124,10 +117,11 @@ export default defineConfig(({ mode }) => {
             publicAnalyticsPlugin(cfAnalyticsToken),
             VitePWA({
               registerType: 'autoUpdate',
-              includeAssets: ['favicon.png', 'favicon2.png', 'favicon3.png', 'favicon5.png'],
+              includeAssets: ['favicon.png', 'favicon2.png', 'favicon3.png', 'favicon5.png', 'icon-192.png', 'icon-512.png'],
               manifest: {
                 name: 'MOKA Complex',
                 short_name: 'MOKA',
+                lang: 'uk',
                 description: 'Ресторан та Кінотеатр MOKA у Маршинцях',
                 theme_color: '#232521',
                 background_color: '#DFDACF',
@@ -135,13 +129,14 @@ export default defineConfig(({ mode }) => {
                 start_url: '/',
                 icons: [
                   {
-                    src: '/favicon3.png',
-                    sizes: '96x96',
+                    src: '/icon-192.png',
+                    sizes: '192x192',
                     type: 'image/png',
+                    purpose: 'any maskable',
                   },
                   {
-                    src: '/favicon5.png',
-                    sizes: '180x180',
+                    src: '/icon-512.png',
+                    sizes: '512x512',
                     type: 'image/png',
                     purpose: 'any maskable',
                   },

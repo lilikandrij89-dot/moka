@@ -18,23 +18,23 @@ export const CONTACTS = {
   mapsUrl: 'https://maps.app.goo.gl/db1SPGTRA7mokBFA8',
 };
 
-// Реальные фото комплекса MOKA с mokarest.pp.ua
+// Локальные фото комплекса MOKA (хранятся прямо в public/media — не зависят от сторонних сайтов)
 export const MOKA_PHOTOS = {
-  hall: 'https://mokarest.pp.ua/restaurant/img/hall.webp',
-  hallWide: 'https://mokarest.pp.ua/og-home.jpg',
-  hallBirdcage: 'https://mokarest.pp.ua/restaurant/img/hall-birdcage.webp',
-  loungeRed: 'https://mokarest.pp.ua/restaurant/img/lounge-red.webp',
-  birdcage: 'https://mokarest.pp.ua/restaurant/img/birdcage.webp',
-  openKitchen: 'https://mokarest.pp.ua/restaurant/img/open-kitchen.webp',
-  cocktailRed: 'https://mokarest.pp.ua/restaurant/img/cocktail-red.webp',
-  mirrorMoka: 'https://mokarest.pp.ua/restaurant/img/mirror-moka.webp',
-  kidsPlay: 'https://mokarest.pp.ua/restaurant/img/kids-play.webp',
-  kidsPizza: 'https://mokarest.pp.ua/restaurant/img/poster-pizza.webp',
-  tableSetting: 'https://mokarest.pp.ua/uploads/UbbHoFK0HubO.webp',
-  eveningLive: 'https://mokarest.pp.ua/uploads/8paA8ZH2xjf4.webp',
-  gastroEvening: 'https://mokarest.pp.ua/uploads/qAVAgwKax3Ey.webp',
-  cinemaScreening: 'https://mokarest.pp.ua/restaurant/img/screening-4.webp',
-  cinemaOg: 'https://mokarest.pp.ua/og-kino.jpg',
+  hall: '/media/hall.webp',
+  hallWide: '/media/og-home.jpg',
+  hallBirdcage: '/media/hall-birdcage.webp',
+  loungeRed: '/media/lounge-red.webp',
+  birdcage: '/media/birdcage.webp',
+  openKitchen: '/media/open-kitchen.webp',
+  cocktailRed: '/media/cocktail-red.webp',
+  mirrorMoka: '/media/mirror-moka.webp',
+  kidsPlay: '/media/kids-play.webp',
+  kidsPizza: '/media/poster-pizza.webp',
+  tableSetting: '/media/table-setting.webp',
+  eveningLive: '/media/evening-live.webp',
+  gastroEvening: '/media/gastro-evening.webp',
+  cinemaScreening: '/media/screening-4.webp',
+  cinemaOg: '/media/og-kino.jpg',
 };
 
 // -- Дані Кінотеатру (3 стрічки галереї з реальних фото MOKA) --
@@ -177,36 +177,5 @@ export const MENU_TABS = [
         desc: 'Освіжаючі авторські поєднання для водіїв та сімейних вечорів.',
       },
     ],
-  },
-];
-
-export const MENU_ITEMS = [
-  {
-    id: '01',
-    title: 'Салати\nта закуски',
-    desc: 'легкі й збалансовані',
-    img: MOKA_PHOTOS.hall,
-    reverse: false,
-  },
-  {
-    id: '02',
-    title: 'Гарячі\nстрави',
-    desc: "з м'яса, риби, овочів —\nусе подається з турботою",
-    img: MOKA_PHOTOS.openKitchen,
-    reverse: true,
-  },
-  {
-    id: '03',
-    title: 'Десерти\nта подача',
-    desc: 'із характером,\nне приторні,\nзавжди доречні',
-    img: MOKA_PHOTOS.tableSetting,
-    reverse: false,
-  },
-  {
-    id: '04',
-    title: 'Вино та\nНапої',
-    desc: 'зібрані спеціально\nдля нашого ресторану',
-    img: MOKA_PHOTOS.cocktailRed,
-    reverse: true,
   },
 ];

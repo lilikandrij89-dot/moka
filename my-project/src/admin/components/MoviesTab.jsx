@@ -7,6 +7,7 @@ const INITIAL_FORM = {
   title: '',
   genre: '',
   image: '',
+  trailerUrl: '',
   rating: '16+',
   startDate: '',
   endDate: '',
@@ -25,6 +26,7 @@ export default function MoviesTab({ movies, onSaveMovie, onDeleteMovie, onToggle
       title: movie.title || '',
       genre: movie.genre || '',
       image: movie.image || '',
+      trailerUrl: movie.trailerUrl || '',
       rating: movie.rating || '16+',
       startDate: toDateInputValue(movie.startDate),
       endDate: toDateInputValue(movie.endDate),
@@ -84,6 +86,7 @@ export default function MoviesTab({ movies, onSaveMovie, onDeleteMovie, onToggle
       title: movieForm.title.trim(),
       genre: movieForm.genre.trim(),
       image: movieForm.image.trim(),
+      trailerUrl: movieForm.trailerUrl.trim(),
       rating: movieForm.rating.trim() || '0+',
       startDate: movieForm.startDate,
       endDate: movieForm.endDate,
@@ -179,6 +182,19 @@ export default function MoviesTab({ movies, onSaveMovie, onDeleteMovie, onToggle
                 <span className="text-xs text-[#5B5650]">Попередній перегляд постера</span>
               </div>
             )}
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-[#5B5650] mb-1.5">
+              Трейлер YouTube (необов’язково)
+            </label>
+            <input
+              type="url"
+              value={movieForm.trailerUrl}
+              onChange={(e) => setMovieForm({ ...movieForm, trailerUrl: e.target.value })}
+              placeholder="https://www.youtube.com/watch?v=..."
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#232521]/15 focus:border-[#A34A28] text-base sm:text-xs font-medium"
+            />
           </div>
 
           <div className="grid grid-cols-2 gap-3">

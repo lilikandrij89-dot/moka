@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUp, Clock, Loader2, Ticket, Utensils, X } from 'lucide-react';
+import { ArrowRight, ArrowUp, Clock, Loader2, Play, Ticket, Utensils, X } from 'lucide-react';
 import { onAuthStateChanged, signInAnonymously } from 'firebase/auth';
 import {
   addDoc,
@@ -17,6 +17,7 @@ import toast from 'react-hot-toast';
 import { auth, db, functions, USE_SERVER_BOOKING } from '../../shared/firebase';
 import { COLORS, CONTACTS, MOKA_PHOTOS, ROW_1, ROW_2, ROW_3 } from '../../shared/data';
 import {
+  extractYouTubeId,
   formatPhoneInput,
   generateBookingCode,
   generateDates,
@@ -38,6 +39,7 @@ import Footer from '../components/Footer';
 import BookingModal from '../components/BookingModal';
 import { BookingContext } from '../BookingContext';
 import HorizontalScroller from '../../shared/components/HorizontalScroller';
+import ModalShell from '../../shared/components/ModalShell';
 
 export default function Cinema() {
   const [user, setUser] = useState(null);
@@ -57,6 +59,7 @@ export default function Cinema() {
   const [availableDates, setAvailableDates] = useState([]);
   const [selectedDate, setSelectedDate] = useState(null);
   const [galleryImg, setGalleryImg] = useState(null);
+  const [activeTrailer, setActiveTrailer] = useState(null);
 
   const [bookingModal, setBookingModal] = useState({
     isOpen: false,
@@ -529,6 +532,17 @@ export default function Cinema() {
     [movies, afishaDate]
   );
 
+  const upcomingMovies = useMemo(() => {
+    const today = parseLocalDate(new Date());
+    if (!today) return [];
+    return movies
+      .filter((m) => {
+        const start = parseLocalDate(m.startDate);
+        return start && start > today;
+      })
+      .sort((a, b) => (parseLocalDate(a.startDate) || 0) - (parseLocalDate(b.startDate) || 0));
+  }, [movies]);
+
   const filteredMovies = useMemo(() => {
     return moviesOnSelectedDate.filter((m) => {
       if (afishaFilter === '3d') return isMovie3D(m);
@@ -786,6 +800,7 @@ export default function Cinema() {
                       ? sessionFreeMap[firstSessionId]
                       : HALL_CONFIG.totalSeats;
                   const movie3D = isMovie3D(movie);
+                  const trailerId = extractYouTubeId(movie.trailerUrl);
 
                   return (
                     <article
@@ -822,6 +837,19 @@ export default function Cinema() {
                             </span>
                           )}
                         </div>
+                        {trailerId && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setActiveTrailer({ title: movie.title, videoId: trailerId });
+                            }}
+                            aria-label={`Дивитись трейлер ${movie.title}`}
+                            className="tactile absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#232521]/90 hover:bg-[#A34A28] text-white border border-[#DFDACF]/25 text-[11px] font-extrabold shadow-md cursor-pointer transition-colors"
+                          >
+                            <Play size={11} fill="currentColor" /> Трейлер
+                          </button>
+                        )}
                       </div>
 
                       <div className="p-3 sm:p-4 flex-1 flex flex-col">
@@ -866,6 +894,64 @@ export default function Cinema() {
                     </article>
                   );
                 })}
+              </div>
+            )}
+
+            {/* Скоро у прокаті (показується лише якщо в базі є майбутні прем'єри) */}
+            {upcomingMovies.length > 0 && (
+              <div className="mt-12 md:mt-14 pt-8 md:pt-10 border-t border-[#DFDACF]/12">
+                <div className="mb-5">
+                  <span className="font-handwritten text-2xl text-[#D97952] block leading-none mb-1">
+                    Анонси
+                  </span>
+                  <h3 className="text-2xl sm:text-3xl font-extrabold text-[#DFDACF] tracking-tight">
+                    Скоро у прокаті
+                  </h3>
+                </div>
+                <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-5">
+                  {upcomingMovies.map((movie) => {
+                    const start = parseLocalDate(movie.startDate);
+                    const trailerId = extractYouTubeId(movie.trailerUrl);
+                    return (
+                      <div
+                        key={movie.id}
+                        className="bg-[#DFDACF]/[0.05] rounded-2xl overflow-hidden border border-[#DFDACF]/15 flex flex-col"
+                      >
+                        <div className="aspect-[2/3] relative overflow-hidden bg-[#232521]">
+                          <img
+                            src={movie.image}
+                            alt={`Постер ${movie.title}`}
+                            loading="lazy"
+                            className="w-full h-full object-cover opacity-90"
+                          />
+                          <span className="absolute top-2 left-2 bg-[#A34A28] text-white px-2.5 py-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold">
+                            {start ? `З ${start.getDate()} ${getMonthShort(start)}` : 'Скоро'}
+                          </span>
+                          {trailerId && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setActiveTrailer({ title: movie.title, videoId: trailerId })
+                              }
+                              aria-label={`Дивитись трейлер ${movie.title}`}
+                              className="tactile absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#232521]/92 hover:bg-[#A34A28] text-white border border-[#DFDACF]/25 text-[11px] font-extrabold cursor-pointer transition-colors"
+                            >
+                              <Play size={11} fill="currentColor" /> Трейлер
+                            </button>
+                          )}
+                        </div>
+                        <div className="p-3">
+                          <h4 className="text-sm font-extrabold text-white line-clamp-2">
+                            {movie.title}
+                          </h4>
+                          <p className="text-[11px] text-[#DFDACF]/65 mt-0.5 line-clamp-1">
+                            {movie.genre}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             )}
           </div>
@@ -1054,6 +1140,32 @@ export default function Cinema() {
       <BookingContext.Provider value={bookingContextValue}>
         <BookingModal />
       </BookingContext.Provider>
+
+      {/* Модальне вікно YouTube-трейлера */}
+      <ModalShell
+        isOpen={Boolean(activeTrailer)}
+        onClose={() => setActiveTrailer(null)}
+        title={activeTrailer ? `Трейлер: ${activeTrailer.title}` : 'Трейлер'}
+        maxWidthClass="max-w-3xl"
+        panelClassName="!bg-[#232521] !border-[#DFDACF]/20"
+      >
+        {activeTrailer && (
+          <div className="p-3 sm:p-5 space-y-3">
+            <h3 className="text-base sm:text-lg font-extrabold text-[#DFDACF] pr-12 truncate">
+              {activeTrailer.title}
+            </h3>
+            <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-black">
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${activeTrailer.videoId}?autoplay=1&rel=0`}
+                title={`Трейлер ${activeTrailer.title}`}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="w-full h-full border-0"
+              />
+            </div>
+          </div>
+        )}
+      </ModalShell>
 
       <button
         type="button"

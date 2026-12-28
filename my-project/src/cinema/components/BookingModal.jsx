@@ -30,6 +30,7 @@ import { calculateOrderTotals, HALL_CONFIG } from '../../shared/pricing';
 import ModalShell from '../../shared/components/ModalShell';
 import PrivacyModal from '../../shared/components/PrivacyModal';
 import SeatMap from '../../shared/components/SeatMap';
+import TicketQr from '../../shared/components/TicketQr';
 import DateSelector from './DateSelector';
 
 export default function BookingModal() {
@@ -753,31 +754,32 @@ export default function BookingModal() {
             </div>
 
             <div className="bg-white rounded-3xl border border-[#232521]/10 shadow-sm overflow-hidden text-left">
-              <div className="bg-[#232521] text-[#DFDACF] px-5 py-4 flex items-center justify-between gap-3">
-                <div>
+              <div className="bg-[#232521] text-[#DFDACF] px-4 sm:px-5 py-4 flex items-center justify-between gap-3">
+                <div className="min-w-0">
                   <span className="block text-[11px] font-bold uppercase tracking-wider text-[#D97952]">
                     Код броні для каси
                   </span>
                   <span className="block text-2xl sm:text-3xl font-extrabold tracking-widest text-white tabular-nums mt-0.5">
                     {ticketData.bookingCode || 'MOKA'}
                   </span>
+                  <button
+                    type="button"
+                    onClick={handleCopyTicket}
+                    aria-label="Скопіювати деталі бронювання"
+                    className="tactile mt-2.5 min-h-[38px] px-3 rounded-lg bg-[#DFDACF]/12 hover:bg-[#A34A28] border border-[#DFDACF]/25 text-white text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    {isCopied ? (
+                      <>
+                        <Check size={14} /> Скопійовано
+                      </>
+                    ) : (
+                      <>
+                        <Copy size={14} /> Копіювати
+                      </>
+                    )}
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleCopyTicket}
-                  aria-label="Скопіювати деталі бронювання"
-                  className="tactile shrink-0 min-h-[44px] px-3.5 rounded-xl bg-[#DFDACF]/12 hover:bg-[#A34A28] border border-[#DFDACF]/25 text-white text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  {isCopied ? (
-                    <>
-                      <Check size={14} /> Є!
-                    </>
-                  ) : (
-                    <>
-                      <Copy size={14} /> Копія
-                    </>
-                  )}
-                </button>
+                <TicketQr value={ticketData.bookingCode || 'MOKA'} size={84} />
               </div>
 
               <div className="relative px-5 py-4 space-y-2.5 text-sm border-t-2 border-dashed border-[#DFDACF]">

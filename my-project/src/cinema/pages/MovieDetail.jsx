@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { db } from '../../shared/firebase';
-import { COLORS, CONTACTS } from '../../shared/data';
+import { COLORS, CONTACTS, enrichMovieMeta } from '../../shared/data';
 import {
   buildMovieSeo,
   clearMovieJsonLd,
@@ -84,10 +84,10 @@ export default function MovieDetail() {
 
   const movie = useMemo(() => {
     if (!movieId) return null;
-    return (
+    const found =
       movies.find((m) => m.id === movieId || m.slug === movieId || buildMovieSeo(m).slug === movieId) ||
-      null
-    );
+      null;
+    return found ? enrichMovieMeta(found) : null;
   }, [movies, movieId]);
 
   const otherMovies = useMemo(() => {
@@ -281,10 +281,15 @@ export default function MovieDetail() {
                   <h1 className="text-3xl sm:text-5xl font-extrabold tracking-[-0.03em] text-white leading-tight">
                     {movie.title}
                   </h1>
+                  {movie.originalTitle && (
+                    <p className="text-sm font-semibold text-[#DFDACF]/60 mt-1">
+                      {movie.originalTitle}
+                    </p>
+                  )}
                   <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs sm:text-sm font-semibold text-[#DFDACF]/80">
                     <span>{movie.genre}</span>
-                    {movie.year && <span>{movie.year}</span>}
-                    {movie.duration && <span>{movie.duration}</span>}
+                    {movie.year && <span className="tabular-nums">{movie.year}</span>}
+                    {movie.duration && <span className="tabular-nums">{movie.duration}</span>}
                     <span className="inline-flex items-center gap-1.5 tabular-nums text-[#DFDACF]/90">
                       <CalendarDays size={14} className="text-[#D97952] shrink-0" />
                       {formatCompactDate(toDateInputValue(movie.startDate))} —{' '}

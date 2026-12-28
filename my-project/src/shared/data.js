@@ -300,3 +300,123 @@ export const getActivePromoEvents = (nowMs = Date.now()) => {
     }
   });
 };
+
+// Реальні минулі події ресторану MOKA для блоку «Як це було» (соціальний доказ)
+export const PAST_EVENTS = [
+  {
+    id: 'past-live-band',
+    title: 'Музичний супровід',
+    dateLabel: '26–27 грудня',
+    subtitle: 'Живий гурт і два вечори музики на вихідних',
+    image: '/media/past-live-band.webp',
+  },
+  {
+    id: 'past-corporate',
+    title: 'Корпоративи в MOKA',
+    dateLabel: '17–20 грудня',
+    subtitle: 'Ведучий Петро Романтик, жива музика й DJ-сети',
+    image: '/media/past-corporate.webp',
+  },
+  {
+    id: 'past-igor-ratsa',
+    title: 'Ігор Раца',
+    dateLabel: '13 грудня',
+    subtitle: 'Свій серед своїх: співає так, що підспівують усі',
+    image: '/media/past-igor-ratsa.webp',
+  },
+  {
+    id: 'past-illusion',
+    title: 'The Art of Illusion',
+    dateLabel: '14 листопада',
+    subtitle: 'Магія, що відбувається просто між столиками',
+    image: '/media/past-illusion.webp',
+  },
+  {
+    id: 'past-dj-maryan',
+    title: 'DJ Мар’ян',
+    dateLabel: '12 грудня',
+    subtitle: 'Головний по настрою на танцполі',
+    image: '/media/past-dj-maryan.webp',
+  },
+  {
+    id: 'past-karolina',
+    title: 'Кароліна Руссу',
+    dateLabel: '5 грудня',
+    subtitle: 'Вечір із дрібниць, які запам’ятовуються',
+    image: '/media/past-karolina.webp',
+  },
+  {
+    id: 'past-acoustic',
+    title: 'Акустичний вечір',
+    dateLabel: '14 листопада',
+    subtitle: 'Живий вокал та затишна атмосфера в залі',
+    image: '/media/past-acoustic.webp',
+  },
+  {
+    id: 'past-dj-night',
+    title: 'DJ-сет у MOKA',
+    dateLabel: '5 листопада',
+    subtitle: 'Улюблені хіти та авторський бар до вечора',
+    image: '/media/past-dj-night.webp',
+  },
+];
+
+// Довідкові метадані актуальних прем'єр (пріоритет завжди у полів з адмінки Firestore)
+const MOVIE_META_BY_KEYWORD = [
+  {
+    match: 'angry birds',
+    originalTitle: 'The Angry Birds Movie 3',
+    year: '2026',
+    duration: '1 год 30 хв',
+    description:
+      'Улюблені пташки повертаються у новій яскравій сімейній пригоді на великому екрані. Ще більше гумору, несподіваних викликів і драйву для всієї родини у форматі 3D.',
+  },
+  {
+    match: 'мурах',
+    originalTitle: 'Arnie & Barney',
+    year: '2026',
+    duration: '1 год 15 хв',
+    description:
+      'Шалена анімаційна комедія від сценариста мультбастерів «100% та 200% вовк». Комахи в небезпеці через страшну посуху, і двоє найкумедніших друзів з мурашника — Арні і Барні — вирішують діяти самостійно, щоб урятувати рідний луг.',
+  },
+  {
+    match: 'скажене різдво',
+    originalTitle: 'Crazy Christmas',
+    year: '2026',
+    duration: '1 год 25 хв',
+    description:
+      'Щоб зібрати дітей та їхні сім’ї на свята, Середюк вигадує хитру байку про своє «останнє Різдво». У гості приїжджають діти, онуки та свати — і маленька брехня миттєво переростає у велику сімейну комедію.',
+  },
+  {
+    match: 'месники',
+    originalTitle: 'Avengers: Doomsday',
+    year: '2026',
+    duration: '2 год 20 хв',
+    trailerUrl: 'https://youtu.be/35MV0gbbLx0?si=zIl9s5L584DhO9KL',
+    description:
+      'Улюблені герої з трьох різних всесвітів опиняються на смертельно небезпечному шляху та стикаються із загрозою Доктора Дума — масштаби битви перевершують усе, що було раніше.',
+  },
+  {
+    match: 'джумандж',
+    originalTitle: 'Jumanji: Open World',
+    year: '2026',
+    duration: '1 год 40 хв',
+    description:
+      'Двейн Джонсон, Джек Блек, Кевін Гарт та Карен Ґіллан повертаються у новій частині пригодницької франшизи. Цього разу правила не діють — джунглі й фантастичні створіння самі вириваються у наш світ.',
+  },
+];
+
+export const enrichMovieMeta = (movie) => {
+  if (!movie) return movie;
+  const hay = `${movie.title || ''} ${movie.slug || ''}`.toLowerCase();
+  const hit = MOVIE_META_BY_KEYWORD.find((item) => hay.includes(item.match));
+  if (!hit) return movie;
+  return {
+    ...movie,
+    originalTitle: movie.originalTitle || hit.originalTitle,
+    year: movie.year || hit.year,
+    duration: movie.duration || hit.duration,
+    description: movie.description || hit.description,
+    trailerUrl: movie.trailerUrl || hit.trailerUrl || '',
+  };
+};

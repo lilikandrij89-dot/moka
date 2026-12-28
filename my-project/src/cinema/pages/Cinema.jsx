@@ -15,7 +15,7 @@ import {
 import { httpsCallable } from 'firebase/functions';
 import toast from 'react-hot-toast';
 import { auth, db, functions, USE_SERVER_BOOKING } from '../../shared/firebase';
-import { COLORS, CONTACTS, MOKA_PHOTOS, ROW_1, ROW_2, ROW_3 } from '../../shared/data';
+import { COLORS, CONTACTS, enrichMovieMeta, MOKA_PHOTOS, ROW_1, ROW_2, ROW_3 } from '../../shared/data';
 import {
   buildMovieSeo,
   extractYouTubeId,
@@ -92,13 +92,13 @@ export default function Cinema() {
         const fetchedMovies = querySnapshot.docs
           .map((d) => {
             const data = d.data();
-            return {
+            return enrichMovieMeta({
               id: d.id,
               ...data,
               startDate: parseLocalDate(data.startDate) || new Date(),
               endDate: parseLocalDate(data.endDate) || new Date(),
               sessions: Array.isArray(data.sessions) ? data.sessions : [],
-            };
+            });
           })
           .filter((m) => !m.isHidden)
           .sort((a, b) => (a.sessions?.[0] || '').localeCompare(b.sessions?.[0] || ''));
@@ -638,14 +638,12 @@ export default function Cinema() {
               <Logo onClick={scrollToTop} />
             </div>
 
-            <h1 className="sr-only">Кінотеатр MOKA Cinema в Маршинцях</h1>
-
-            <h2 className="text-[clamp(1.95rem,8.4vw,3.75rem)] font-extrabold tracking-[-0.03em] text-[#232521] leading-[1.08] mb-2.5">
+            <h1 className="text-[clamp(1.95rem,8.4vw,3.75rem)] font-extrabold tracking-[-0.03em] text-[#232521] leading-[1.08] mb-2.5">
               Кіно{' '}
               <span className="font-handwritten text-[#A34A28] font-bold text-[1.16em]">
                 поруч зі смаком
               </span>
-            </h2>
+            </h1>
 
             <p className="text-sm sm:text-base md:text-lg text-[#232521]/78 max-w-2xl mx-auto font-medium leading-relaxed mb-5 md:mb-8">
               Затишна атмосфера, камерний зал на 30 преміальних крісел та великий екран у Маршинцях.

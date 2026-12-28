@@ -29,6 +29,7 @@ import {
   KIDS_ROOM_IMAGES,
   MENU_TABS,
   MOKA_PHOTOS,
+  PAST_EVENTS,
 } from '../../shared/data';
 import {
   formatPhoneInput,
@@ -81,6 +82,7 @@ export default function Restaurant() {
   const [scheduleDates] = useState(() => generateDates(10));
   const [galleryPhoto, setGalleryPhoto] = useState(null);
   const [activeMenuTab, setActiveMenuTab] = useState(MENU_TABS[0].id);
+  const [showAllPastEvents, setShowAllPastEvents] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   const [bookingModal, setBookingModal] = useState({ isOpen: false, step: 1, eventTitle: '' });
@@ -391,11 +393,14 @@ export default function Restaurant() {
                   <button
                     type="button"
                     onClick={(e) => scrollToSection(e, 'events')}
-                    className="tactile mb-3.5 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#A34A28] lg:bg-[#232521] hover:bg-[#8A3B1E] text-white text-[11px] sm:text-xs font-extrabold shadow-sm cursor-pointer transition-colors"
+                    className="tactile mb-3.5 max-w-full inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 rounded-full bg-[#A34A28] lg:bg-[#232521] hover:bg-[#8A3B1E] text-white text-[11px] sm:text-xs font-extrabold shadow-sm cursor-pointer transition-colors"
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#DFDACF]" aria-hidden="true" />
-                    <span className="tabular-nums">{FEATURED_EVENT.shortDate}</span>
-                    <span>· «{FEATURED_EVENT.title}» →</span>
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#DFDACF] shrink-0" aria-hidden="true" />
+                    <span className="tabular-nums whitespace-nowrap shrink-0">
+                      {FEATURED_EVENT.shortDate}
+                    </span>
+                    <span className="truncate">«{FEATURED_EVENT.title}»</span>
+                    <ArrowRight size={13} className="shrink-0" />
                   </button>
                 )}
 
@@ -666,6 +671,69 @@ export default function Restaurant() {
                 ))}
               </div>
             )}
+
+            {/* Архів минулих подій «Як це було» — соціальний доказ живого закладу */}
+            {PAST_EVENTS.length > 0 && (
+              <div className="pt-5 md:pt-7">
+                <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
+                  <div>
+                    <span className="font-handwritten text-2xl sm:text-3xl text-[#A34A28] block leading-none mb-0.5">
+                      Як це було
+                    </span>
+                    <h3 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#232521]">
+                      Минулі вечори та події
+                    </h3>
+                  </div>
+
+                  {PAST_EVENTS.length > 4 && (
+                    <button
+                      type="button"
+                      onClick={() => setShowAllPastEvents((v) => !v)}
+                      className="tactile min-h-[42px] px-4 py-2 rounded-full bg-white hover:bg-[#232521] text-[#232521] hover:text-[#DFDACF] border border-[#232521]/15 text-xs font-extrabold transition-colors cursor-pointer"
+                    >
+                      {showAllPastEvents
+                        ? 'Згорнути архів'
+                        : `Показати всі (${PAST_EVENTS.length})`}
+                    </button>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                  {(showAllPastEvents ? PAST_EVENTS : PAST_EVENTS.slice(0, 4)).map((ev) => (
+                    <button
+                      key={ev.id}
+                      type="button"
+                      onClick={() =>
+                        setGalleryPhoto({
+                          src: ev.image,
+                          alt: `${ev.title} — ${ev.dateLabel}`,
+                        })
+                      }
+                      aria-label={`Відкрити афішу: ${ev.title}`}
+                      className="group relative aspect-[3/4] rounded-2xl md:rounded-[1.75rem] overflow-hidden bg-[#232521] shadow-md border border-[#232521]/10 text-left cursor-pointer"
+                    >
+                      <img
+                        src={ev.image}
+                        alt={`${ev.title} у ресторані MOKA`}
+                        loading="lazy"
+                        className="w-full h-full object-cover object-top group-hover:scale-[1.04] transition-transform duration-500"
+                      />
+                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#232521]/95 via-[#232521]/65 to-transparent p-3 sm:p-4 pt-12">
+                        <span className="inline-block px-2 py-0.5 rounded-full bg-[#A34A28] text-white text-[10px] font-extrabold mb-1.5">
+                          {ev.dateLabel}
+                        </span>
+                        <h4 className="text-xs sm:text-sm font-extrabold text-white leading-snug line-clamp-1">
+                          {ev.title}
+                        </h4>
+                        <p className="text-[11px] text-[#DFDACF]/80 line-clamp-1 mt-0.5 hidden sm:block">
+                          {ev.subtitle}
+                        </p>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </section>
         )}
 
@@ -725,12 +793,12 @@ export default function Restaurant() {
 
         {/* ІНТЕРАКТИВНА ВІТРИНА МЕНЮ ПО ВКЛАДКАХ (чистий свайп пальцем + drag мишкою, без стрілочок) */}
         <section id="menu" className="py-12 md:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 md:gap-5 mb-7 md:mb-10">
-            <div>
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 md:gap-6 mb-7 md:mb-10">
+            <div className="lg:shrink-0">
               <span className="font-handwritten text-3xl text-[#A34A28] block leading-none mb-1">
                 Кухня та бар
               </span>
-              <h2 className="text-3xl sm:text-5xl font-extrabold tracking-[-0.03em] text-[#232521]">
+              <h2 className="text-3xl sm:text-5xl font-extrabold tracking-[-0.03em] text-[#232521] lg:whitespace-nowrap">
                 Акценти нашого меню
               </h2>
             </div>
@@ -738,7 +806,8 @@ export default function Restaurant() {
             <HorizontalScroller
               role="tablist"
               ariaLabel="Розділи меню ресторану MOKA"
-              innerClassName="flex lg:flex-wrap lg:justify-end gap-2 pb-1 snap-x"
+              className="lg:shrink-0"
+              innerClassName="flex lg:flex-nowrap lg:justify-end gap-2 pb-1 snap-x"
             >
               {MENU_TABS.map((tab) => {
                 const isSelected = tab.id === currentMenuTab.id;
@@ -749,7 +818,7 @@ export default function Restaurant() {
                     role="tab"
                     aria-selected={isSelected}
                     onClick={() => setActiveMenuTab(tab.id)}
-                    className={`tactile snap-start shrink-0 min-h-[44px] px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-extrabold border cursor-pointer ${
+                    className={`tactile snap-start shrink-0 whitespace-nowrap min-h-[44px] px-4 py-2.5 rounded-full text-xs sm:text-sm font-extrabold border cursor-pointer ${
                       isSelected
                         ? 'bg-[#232521] border-[#232521] text-[#DFDACF] shadow-sm'
                         : 'bg-white border-[#232521]/15 text-[#232521] hover:border-[#A34A28]'

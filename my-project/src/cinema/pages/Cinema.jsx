@@ -347,8 +347,21 @@ export default function Cinema() {
     setBookingError('');
   };
 
-  // Авто-відкриття BookingModal при переході зі сторінки фільму /cinema/film/:slug
+  // Авто-відкриття модалок за прямими посиланнями:
+  // /cinema?hall=1 («Зал для своїх»), /cinema?tickets=1 («Мій квиток»),
+  // /cinema?movie=<id>&date=<YYYYMMDD>&session=<HH:MM> (схема конкретного сеансу)
   useEffect(() => {
+    const hallParam = searchParams.get('hall');
+    const ticketsParam = searchParams.get('tickets');
+    if (hallParam === '1' || ticketsParam === '1') {
+      const timer = setTimeout(() => {
+        if (hallParam === '1') setIsHallModalOpen(true);
+        if (ticketsParam === '1') setIsMyTicketsOpen(true);
+        setSearchParams({}, { replace: true });
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+
     if (!movies.length) return undefined;
     const movieParam = searchParams.get('movie');
     if (!movieParam) return undefined;

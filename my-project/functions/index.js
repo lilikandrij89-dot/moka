@@ -455,3 +455,65 @@ exports.notifyCinemaOrder = onDocumentCreated(
     await sendTelegram(TELEGRAM_CINEMA_TOKEN.value(), TELEGRAM_CHAT_ID.value(), text);
   }
 );
+
+/**
+ * Безпечний крос-девайс пошук квитка за кодом MK-XXXX + останніми 4 цифрами телефону.
+ * Не розкриває повний телефон або чужі замовлення.
+ */
+exports.lookupCinemaTicket = onCall(
+  { region: REGION, enforceAppCheck: ENFORCE_APP_CHECK },
+  async (request) => {
+    if (!request.auth) {
+      throw new HttpsError('unauthenticated', 'Потрібна авторизація сесії.');
+    }
+
+    const rawCode = typeof request.data?.bookingCode === 'string'
+      ? request.data.bookingCode.trim().toUpperCase().replace(/\s+/g, '')
+      : '';
+    const phoneLast4 = typeof request.data?.phoneLast4 === 'string'
+      ? request.data.phoneLast4.replace(/\D/g, '')
+      : '';
+
+    const normalizedCode = /^\d{4}$/.test(rawCode) ? `MK-${rawCode}` : rawCode;
+    if (!/^MK-\d{4}$/.test(normalizedCode) || phoneLast4.length !== 4) {
+      throw new HttpsError('invalid-argument', 'Введіть код MK-XXXX та останні 4 цифри телефону.');
+    }
+
+    await db.runTransaction(async (tx) => {
+      const rateWrites = await assertRateLimitInTx(
+        tx,
+        [`lookup_uid_${request.auth.uid}`],
+        { maxRequests: 10, windowMs: 10 * 60 * 1000 }
+      );
+      for (const item of rateWrites) {
+        tx.set(item.ref, { timestamps: item.timestamps, updatedAt: FieldValue.serverTimestamp() });
+      }
+    });
+
+    const snap = await db
+      .collection('orders')
+      .where('bookingCode', '==', normalizedCode)
+      .limit(5)
+      .get();
+
+    const match = snap.docs
+      .map((d) => d.data())
+      .find((order) => String(order.customerPhone || '').replace(/\D/g, '').endsWith(phoneLast4));
+
+    if (!match) {
+      return { found: false };
+    }
+
+    return {
+      found: true,
+      ticket: {
+        bookingCode: match.bookingCode,
+        movieTitle: match.movieTitle || 'Фільм',
+        sessionDate: match.sessionDate || '',
+        sessionTime: match.sessionTime || '',
+        seats: Array.isArray(match.seats) ? match.seats : [],
+        totalAmount: Number(match.totalPrice) || 0,
+      },
+    };
+  }
+);

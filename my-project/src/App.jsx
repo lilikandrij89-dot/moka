@@ -11,6 +11,7 @@ import {
   updateCanonicalMeta,
 } from './shared/helpers';
 import ErrorBoundary from './shared/components/ErrorBoundary';
+import UpdatePrompt from './shared/components/UpdatePrompt';
 import mokaComplexLogo from './assets/logo-complex-dark.webp';
 
 // Code splitting: публичный сайт содержит только Ресторан и Кинотеатр (код админки полностью вынесен в сборку build:admin)
@@ -321,6 +322,7 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
+      <UpdatePrompt />
     </ErrorBoundary>
   );
 }

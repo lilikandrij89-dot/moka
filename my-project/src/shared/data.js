@@ -359,6 +359,41 @@ export const PAST_EVENTS = [
     subtitle: 'Улюблені хіти та авторський бар до вечора',
     image: '/media/past-dj-night.webp',
   },
+  {
+    id: 'past-pizza-kids',
+    title: 'Майстер-клас Pizza & Rolls',
+    dateLabel: '1 листопада',
+    subtitle: 'Ковпаки, фартухи й піца, яку діти зробили самі',
+    image: '/media/poster-pizza.webp',
+  },
+  {
+    id: 'past-halloween',
+    title: 'Halloween party з DJ Myrra',
+    dateLabel: '31 жовтня',
+    subtitle: 'Костюми, welcome drink і музика до ночі',
+    image: '/media/past-halloween.webp',
+  },
+  {
+    id: 'past-petro-maryna',
+    title: 'Петро і Марина',
+    dateLabel: '26 вересня',
+    subtitle: 'Дует, що наповнює залу теплом',
+    image: '/media/past-petro-maryna.webp',
+  },
+  {
+    id: 'past-sax',
+    title: 'Вечір із саксофоном',
+    dateLabel: '25 травня',
+    subtitle: 'Вечір, що тече повільно і красиво',
+    image: '/media/past-sax.webp',
+  },
+  {
+    id: 'past-opening',
+    title: 'Гастровечір відкриття',
+    dateLabel: '17 травня',
+    subtitle: 'Перші гості, перші тости та історія MOKA',
+    image: '/media/past-opening.webp',
+  },
 ];
 
 // Довідкові метадані актуальних прем'єр (пріоритет завжди у полів з адмінки Firestore)

@@ -116,7 +116,10 @@ export default defineConfig(({ mode }) => {
         : [
             publicAnalyticsPlugin(cfAnalyticsToken),
             VitePWA({
-              registerType: 'autoUpdate',
+              registerType: 'prompt',
+              workbox: {
+                cleanupOutdatedCaches: true,
+              },
               includeAssets: ['favicon.png', 'favicon2.png', 'favicon3.png', 'favicon5.png', 'icon-192.png', 'icon-512.png'],
               manifest: {
                 name: 'MOKA Complex',

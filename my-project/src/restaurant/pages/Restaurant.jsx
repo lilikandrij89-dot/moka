@@ -1080,12 +1080,20 @@ export default function Restaurant() {
                 </div>
               )}
 
-              <Link
-                to="/cinema"
-                className="tactile inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#DFDACF] hover:bg-[#A34A28] text-[#232521] hover:text-white text-xs sm:text-sm font-extrabold tracking-wide"
-              >
-                Переглянути афішу MOKA Cinema <ArrowRight size={16} />
-              </Link>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <Link
+                  to="/cinema"
+                  className="tactile min-h-[44px] inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#DFDACF] hover:bg-[#A34A28] text-[#232521] hover:text-white text-xs sm:text-sm font-extrabold tracking-wide"
+                >
+                  Переглянути афішу MOKA Cinema <ArrowRight size={16} />
+                </Link>
+                <Link
+                  to="/cinema?hall=1"
+                  className="tactile min-h-[44px] inline-flex items-center gap-2 px-5 py-3 rounded-full bg-transparent border border-[#DFDACF]/35 hover:border-white text-[#DFDACF] hover:text-white text-xs sm:text-sm font-bold transition-colors"
+                >
+                  Зал для своїх
+                </Link>
+              </div>
             </div>
           </div>
         </section>

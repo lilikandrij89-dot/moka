@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
-import { CalendarPlus, Check, Copy, Download, Search, Share2, Ticket, X } from 'lucide-react';
+import { httpsCallable } from 'firebase/functions';
+import { CalendarPlus, Check, Copy, Download, Loader2, Search, Share2, Ticket, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { CONTACTS } from '../../shared/data';
+import { functions, USE_SERVER_BOOKING } from '../../shared/firebase';
 import {
   buildCinemaTicketIcs,
   formatSeatLabel,
@@ -10,6 +12,7 @@ import {
   getFullDateName,
   getMyTickets,
   parseLocalDate,
+  saveMyTicket,
 } from '../../shared/helpers';
 import { downloadCinemaTicketPng } from '../../shared/ticketImage';
 import ModalShell from '../../shared/components/ModalShell';
@@ -18,8 +21,51 @@ import TicketQr from '../../shared/components/TicketQr';
 export default function MyTicketsModal({ isOpen, onClose }) {
   const [searchCode, setSearchCode] = useState('');
   const [copiedCode, setCopiedCode] = useState('');
+  const [showRemoteLookup, setShowRemoteLookup] = useState(false);
+  const [remoteCode, setRemoteCode] = useState('');
+  const [remoteLast4, setRemoteLast4] = useState('');
+  const [isLookingUp, setIsLookingUp] = useState(false);
+  const [refreshTick, setRefreshTick] = useState(0);
 
-  const tickets = useMemo(() => (isOpen ? getMyTickets() : []), [isOpen]);
+  const tickets = useMemo(() => {
+    if (!isOpen) return [];
+    void refreshTick;
+    return getMyTickets();
+  }, [isOpen, refreshTick]);
+
+  const handleRemoteLookup = async (e) => {
+    e.preventDefault();
+    const cleanedCode = remoteCode.trim().toUpperCase().replace(/\s+/g, '');
+    const normalized = /^\d{4}$/.test(cleanedCode) ? `MK-${cleanedCode}` : cleanedCode;
+    const last4 = remoteLast4.replace(/\D/g, '');
+    if (!/^MK-\d{4}$/.test(normalized) || last4.length !== 4) {
+      toast.error('Введіть код MK-XXXX та останні 4 цифри телефону');
+      return;
+    }
+    if (!USE_SERVER_BOOKING) {
+      toast.error(`Крос-девайс пошук тимчасово недоступний — зателефонуйте ${CONTACTS.cinemaPhoneDisplay}`);
+      return;
+    }
+    setIsLookingUp(true);
+    try {
+      const lookup = httpsCallable(functions, 'lookupCinemaTicket');
+      const { data } = await lookup({ bookingCode: normalized, phoneLast4: last4 });
+      if (data?.found && data.ticket) {
+        saveMyTicket(data.ticket);
+        setRefreshTick((v) => v + 1);
+        setRemoteCode('');
+        setRemoteLast4('');
+        setShowRemoteLookup(false);
+        toast.success(`Квиток ${data.ticket.bookingCode} знайдено`);
+      } else {
+        toast.error('Квиток із таким кодом і номером не знайдено');
+      }
+    } catch (err) {
+      toast.error(err?.message || 'Помилка пошуку квитка');
+    } finally {
+      setIsLookingUp(false);
+    }
+  };
 
   const filtered = useMemo(() => {
     const q = searchCode.trim().toUpperCase();
@@ -257,6 +303,48 @@ export default function MyTicketsModal({ isOpen, onClose }) {
             </p>
           </div>
         )}
+
+        <div className="bg-white/70 rounded-2xl p-3 border border-[#232521]/8 space-y-2.5">
+          <button
+            type="button"
+            onClick={() => setShowRemoteLookup((v) => !v)}
+            className="w-full text-left text-xs font-bold text-[#A34A28] hover:text-[#232521] flex items-center justify-between cursor-pointer"
+          >
+            <span>Бронювали з іншого телефону? Знайти квиток</span>
+            <span>{showRemoteLookup ? '−' : '+'}</span>
+          </button>
+
+          {showRemoteLookup && (
+            <form onSubmit={handleRemoteLookup} className="space-y-2 pt-1">
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  value={remoteCode}
+                  onChange={(e) => setRemoteCode(e.target.value.toUpperCase())}
+                  placeholder="MK-4821"
+                  className="min-h-[42px] px-3 rounded-xl bg-white border border-[#232521]/15 focus:border-[#A34A28] text-base sm:text-xs font-bold uppercase tabular-nums"
+                />
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={4}
+                  value={remoteLast4}
+                  onChange={(e) => setRemoteLast4(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                  placeholder="Ост. 4 цифри тел."
+                  className="min-h-[42px] px-3 rounded-xl bg-white border border-[#232521]/15 focus:border-[#A34A28] text-base sm:text-xs font-bold tabular-nums"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={isLookingUp}
+                className="tactile w-full min-h-[42px] rounded-xl bg-[#232521] hover:bg-[#A34A28] text-[#DFDACF] hover:text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+              >
+                {isLookingUp ? <Loader2 size={14} className="animate-spin" /> : <Search size={14} />}
+                Знайти квиток
+              </button>
+            </form>
+          )}
+        </div>
 
         <p className="text-[11px] text-center text-[#5B5650] leading-relaxed px-2">
           Заради безпеки персональних даних на сайті відображаються лише квитки, оформлені з цього браузера.

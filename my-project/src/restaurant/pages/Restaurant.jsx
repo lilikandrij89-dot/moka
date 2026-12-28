@@ -33,6 +33,7 @@ import {
   generateDates,
   isSessionPast,
   isValidUkrainianPhone,
+  parseLocalDate,
   toDateInputValue,
 } from '../../shared/helpers';
 import { notifyBookingWebhook } from '../../shared/notifications';
@@ -78,7 +79,7 @@ export default function Restaurant() {
   const [galleryPhoto, setGalleryPhoto] = useState(null);
   const [activeMenuTab, setActiveMenuTab] = useState(MENU_TABS[0].id);
 
-  const [bookingModal, setBookingModal] = useState({ isOpen: false, step: 1 });
+  const [bookingModal, setBookingModal] = useState({ isOpen: false, step: 1, eventTitle: '' });
   const [isProcessing, setIsProcessing] = useState(false);
   const [bookingError, setBookingError] = useState('');
   const [phoneError, setPhoneError] = useState('');
@@ -182,29 +183,55 @@ export default function Restaurant() {
     setIsMenuOpen(false);
   };
 
-  const openBooking = () => {
+  const openBooking = (preset = null) => {
+    const hasPreset = preset && typeof preset.date === 'string';
     let defaultDate = scheduleDates[0];
-    let validTimes = AVAILABLE_TIMES.filter((t) => !isSessionPast(defaultDate, t));
+    let targetTime = null;
+    let eventTitle = '';
 
-    if (validTimes.length === 0 && scheduleDates.length > 1) {
+    if (hasPreset) {
+      const parsed = parseLocalDate(preset.date);
+      if (parsed) {
+        const matched = scheduleDates.find(
+          (d) => toDateInputValue(d) === toDateInputValue(parsed)
+        );
+        defaultDate = matched || parsed;
+      }
+      if (preset.time && AVAILABLE_TIMES.includes(preset.time)) {
+        targetTime = preset.time;
+      }
+      if (preset.eventTitle) {
+        eventTitle = preset.eventTitle;
+      }
+    }
+
+    let validTimes = AVAILABLE_TIMES.filter((t) => !isSessionPast(defaultDate, t));
+    if (!hasPreset && validTimes.length === 0 && scheduleDates.length > 1) {
       defaultDate = scheduleDates[1];
       validTimes = AVAILABLE_TIMES.filter((t) => !isSessionPast(defaultDate, t));
     }
 
+    const chosenTime =
+      targetTime && validTimes.includes(targetTime)
+        ? targetTime
+        : validTimes.length > 0
+          ? validTimes[0]
+          : AVAILABLE_TIMES[0];
+
     setFormData((prev) => ({
       ...prev,
       date: defaultDate,
-      time: validTimes.length > 0 ? validTimes[0] : AVAILABLE_TIMES[0],
+      time: chosenTime,
     }));
 
-    setBookingModal({ isOpen: true, step: 1 });
+    setBookingModal({ isOpen: true, step: 1, eventTitle });
     setBookingError('');
     setPhoneError('');
     setIsGuestDropdownOpen(false);
   };
 
   const closeBooking = () => {
-    setBookingModal({ isOpen: false, step: 1 });
+    setBookingModal({ isOpen: false, step: 1, eventTitle: '' });
     setFormData({
       name: '',
       phone: '+380',
@@ -507,7 +534,13 @@ export default function Restaurant() {
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 pt-1">
                   <button
                     type="button"
-                    onClick={openBooking}
+                    onClick={() =>
+                      openBooking({
+                        date: FEATURED_EVENT.bookingDate,
+                        time: FEATURED_EVENT.bookingTime,
+                        eventTitle: FEATURED_EVENT.title,
+                      })
+                    }
                     className="tactile btn-shine min-h-[48px] inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-[#A34A28] hover:bg-[#8A3B1E] text-white text-sm font-extrabold cursor-pointer shadow-lg"
                   >
                     Забронювати столик <ArrowRight size={16} />
@@ -630,16 +663,18 @@ export default function Restaurant() {
                   setGalleryPhoto({ src: currentMenuTab.img, alt: currentMenuTab.alt })
                 }
                 aria-label={`Відкрити фото: ${currentMenuTab.alt}`}
-                className="relative group w-full h-full min-h-[250px] sm:min-h-[320px] rounded-[2rem] bg-white border-4 border-white shadow-md overflow-hidden flex items-center justify-center cursor-pointer"
+                className={`relative group w-full h-full min-h-[250px] sm:min-h-[320px] rounded-[2rem] bg-white shadow-sm overflow-hidden flex items-center justify-center cursor-pointer ${
+                  currentMenuTab.imgFit === 'contain' ? '' : 'border-4 border-white shadow-md'
+                }`}
               >
                 <img
                   src={currentMenuTab.img}
                   alt={currentMenuTab.alt}
                   loading="lazy"
-                  className={`w-full h-full max-h-[420px] transition-transform duration-500 group-hover:scale-[1.04] ${
+                  className={`w-full h-full max-h-[420px] transition-transform duration-500 ${
                     currentMenuTab.imgFit === 'contain'
-                      ? 'object-contain p-4 sm:p-6'
-                      : 'object-cover'
+                      ? 'object-contain p-2 sm:p-3 mix-blend-multiply group-hover:scale-[1.06]'
+                      : 'object-cover group-hover:scale-[1.04]'
                   }`}
                 />
                 <span className="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-[#232521]/88 text-[#DFDACF] text-[11px] font-extrabold tracking-wide shadow-sm">
@@ -661,7 +696,11 @@ export default function Restaurant() {
                         setGalleryPhoto({ src: dish.img, alt: dish.name })
                       }
                       aria-label={`Збільшити фото: ${dish.name}`}
-                      className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#F6F2EB]/60 border border-[#232521]/8 overflow-hidden shrink-0 cursor-pointer group"
+                      className={`w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden shrink-0 cursor-pointer group flex items-center justify-center ${
+                        dish.imgFit === 'contain'
+                          ? 'bg-white'
+                          : 'bg-[#F6F2EB]/60 border border-[#232521]/8'
+                      }`}
                     >
                       <img
                         src={dish.img}
@@ -669,7 +708,7 @@ export default function Restaurant() {
                         loading="lazy"
                         className={`w-full h-full transition-transform duration-300 group-hover:scale-105 ${
                           dish.imgFit === 'contain'
-                            ? 'object-contain p-1 bg-white'
+                            ? 'object-contain mix-blend-multiply'
                             : 'object-cover'
                         }`}
                       />

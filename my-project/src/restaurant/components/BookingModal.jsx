@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, ChevronDown, Loader2, X } from 'lucide-react';
 import { AVAILABLE_TIMES, GUEST_OPTIONS } from '../../shared/data';
-import { getMonthShort, getWeekday, isSessionPast } from '../../shared/helpers';
+import { getMonthShort, getWeekday, isSessionPast, toDateInputValue } from '../../shared/helpers';
 import ModalShell from '../../shared/components/ModalShell';
 import PrivacyModal from '../../shared/components/PrivacyModal';
 
@@ -23,6 +23,21 @@ export default function BookingModal({
   const [isAgreed, setIsAgreed] = useState(false);
   const [agreeError, setAgreeError] = useState(false);
   const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
+  const dateStripRef = useRef(null);
+  const timeStripRef = useRef(null);
+
+  useEffect(() => {
+    if (!bookingModal.isOpen || bookingModal.step !== 1) return undefined;
+    const timer = setTimeout(() => {
+      dateStripRef.current
+        ?.querySelector('[aria-pressed="true"]')
+        ?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'instant' });
+      timeStripRef.current
+        ?.querySelector('[aria-pressed="true"]')
+        ?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'instant' });
+    }, 30);
+    return () => clearTimeout(timer);
+  }, [bookingModal.isOpen, bookingModal.step, bookingModal.eventTitle]);
 
   const handleClose = () => {
     setIsAgreed(false);
@@ -44,6 +59,12 @@ export default function BookingModal({
   const availableTimesForSelectedDate = AVAILABLE_TIMES.filter(
     (time) => !isSessionPast(formData.date, time)
   );
+
+  // Якщо передано дату події поза базовими 10 днями — додаємо її в стрічку, щоб завжди підсвічувалась
+  const selectedKey = toDateInputValue(formData.date);
+  const displayDates = scheduleDates.some((d) => toDateInputValue(d) === selectedKey)
+    ? scheduleDates
+    : [...scheduleDates, formData.date].sort((a, b) => a.getTime() - b.getTime());
 
   return (
     <>
@@ -87,19 +108,30 @@ export default function BookingModal({
               onSubmit={onFormSubmit}
               className="flex-1 overflow-y-auto overscroll-contain custom-scroll px-5 sm:px-6 py-4 space-y-4"
             >
+              {bookingModal.eventTitle && (
+                <div className="px-3.5 py-2.5 rounded-xl bg-[#232521] text-[#DFDACF] text-xs font-bold flex items-center justify-between gap-2">
+                  <span className="truncate">
+                    Подія: <strong className="text-white">«{bookingModal.eventTitle}»</strong>
+                  </span>
+                  <span className="shrink-0 text-[#D97952] tabular-nums">
+                    {formData.date.toLocaleDateString('uk-UA', { day: 'numeric', month: 'short' })} · {formData.time}
+                  </span>
+                </div>
+              )}
               {/* Дата */}
               <div>
                 <label className="block text-xs font-bold text-[#232521]/75 mb-2">
                   Оберіть дату
                 </label>
-                <div className="flex gap-2 overflow-x-auto pb-1.5 custom-scroll snap-x">
-                  {scheduleDates.map((date) => {
-                    const isSelected = formData.date.getTime() === date.getTime();
+                <div ref={dateStripRef} className="flex gap-2 overflow-x-auto pb-1.5 custom-scroll snap-x">
+                  {displayDates.map((date) => {
+                    const isSelected = toDateInputValue(formData.date) === toDateInputValue(date);
                     const isAllPast = AVAILABLE_TIMES.every((t) => isSessionPast(date, t));
                     return (
                       <button
                         key={date.getTime()}
                         type="button"
+                        aria-pressed={isSelected}
                         disabled={isAllPast}
                         onClick={() =>
                           handleDateChange
@@ -133,13 +165,14 @@ export default function BookingModal({
                   Оберіть час
                 </label>
                 {availableTimesForSelectedDate.length > 0 ? (
-                  <div className="flex gap-2 overflow-x-auto pb-1.5 custom-scroll snap-x">
+                  <div ref={timeStripRef} className="flex gap-2 overflow-x-auto pb-1.5 custom-scroll snap-x">
                     {availableTimesForSelectedDate.map((time) => {
                       const isSelected = formData.time === time;
                       return (
                         <button
                           key={time}
                           type="button"
+                          aria-pressed={isSelected}
                           onClick={() => setFormData({ ...formData, time })}
                           className={`tactile shrink-0 snap-start min-h-[44px] px-4 py-2 rounded-xl border text-sm font-extrabold tabular-nums cursor-pointer ${
                             isSelected

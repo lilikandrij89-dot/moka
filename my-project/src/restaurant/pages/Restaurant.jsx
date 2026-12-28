@@ -79,6 +79,7 @@ export default function Restaurant() {
   const [scheduleDates] = useState(() => generateDates(10));
   const [galleryPhoto, setGalleryPhoto] = useState(null);
   const [activeMenuTab, setActiveMenuTab] = useState(MENU_TABS[0].id);
+  const [nowMs, setNowMs] = useState(() => Date.now());
 
   const [bookingModal, setBookingModal] = useState({ isOpen: false, step: 1, eventTitle: '' });
   const [isProcessing, setIsProcessing] = useState(false);
@@ -125,6 +126,12 @@ export default function Restaurant() {
     initAuth();
     const unsubscribe = onAuthStateChanged(auth, setUser);
     return () => unsubscribe();
+  }, []);
+
+  // Автоматичне приховування акцій та подій, щойно минає їхній expiresAt (навіть без перезавантаження вкладки)
+  useEffect(() => {
+    const timer = setInterval(() => setNowMs(Date.now()), 60000);
+    return () => clearInterval(timer);
   }, []);
 
   useEffect(() => {
@@ -324,8 +331,8 @@ export default function Restaurant() {
     }
   };
 
-  const showFeaturedEvent = isFeaturedEventActive();
-  const activePromoEvents = getActivePromoEvents();
+  const showFeaturedEvent = isFeaturedEventActive(nowMs);
+  const activePromoEvents = getActivePromoEvents(nowMs);
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
   const currentMenuTab = MENU_TABS.find((tab) => tab.id === activeMenuTab) || MENU_TABS[0];
 

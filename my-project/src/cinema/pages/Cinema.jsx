@@ -1081,10 +1081,10 @@ export default function Cinema() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6">
             <div className="text-center mb-10 md:mb-14">
               <h2 className="text-4xl md:text-5xl text-[#232521] font-handwritten mb-3">
-                Галерея кінотеатру
+                Атмосфера комплексу MOKA
               </h2>
               <p className="text-[#232521]/75 font-medium max-w-2xl mx-auto text-sm md:text-base leading-relaxed">
-                Комфортні крісла, великий екран, сучасний звук — усе для вашого задоволення.
+                Камерний кінозал на 30 крісел і ресторан із піччю на дровах та авторським баром — усе під одним дахом у ТРЦ «Mary-Gio».
               </p>
             </div>
           </div>

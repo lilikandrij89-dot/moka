@@ -34,29 +34,30 @@ export const MOKA_PHOTOS = {
   eveningLive: '/media/evening-live.webp',
   gastroEvening: '/media/gastro-evening.webp',
   cinemaScreening: '/media/screening-4.webp',
+  cinemaSeats: '/media/cinema-seats.webp',
   cinemaOg: '/media/og-kino.jpg',
 };
 
-// -- Дані Кінотеатру (3 стрічки галереї з реальних фото MOKA) --
+// -- Дані галереї комплексу MOKA (реальні фото кінозалу та ресторану) --
 export const ROW_1 = [
   { src: MOKA_PHOTOS.cinemaScreening, aspect: 'aspect-[4/3]' },
+  { src: MOKA_PHOTOS.cinemaSeats, aspect: 'aspect-[3/4]' },
   { src: MOKA_PHOTOS.hall, aspect: 'aspect-square' },
-  { src: MOKA_PHOTOS.cinemaOg, aspect: 'aspect-[16/9]' },
   { src: MOKA_PHOTOS.hallBirdcage, aspect: 'aspect-[3/4]' },
   { src: MOKA_PHOTOS.openKitchen, aspect: 'aspect-[4/3]' },
 ];
 
 export const ROW_2 = [
   { src: MOKA_PHOTOS.hallWide, aspect: 'aspect-[16/9]' },
-  { src: MOKA_PHOTOS.loungeRed, aspect: 'aspect-[3/4]' },
+  { src: MOKA_PHOTOS.cinemaSeats, aspect: 'aspect-[3/4]' },
   { src: MOKA_PHOTOS.cinemaScreening, aspect: 'aspect-[4/3]' },
-  { src: MOKA_PHOTOS.mirrorMoka, aspect: 'aspect-square' },
+  { src: MOKA_PHOTOS.loungeRed, aspect: 'aspect-[3/4]' },
   { src: MOKA_PHOTOS.eveningLive, aspect: 'aspect-[16/9]' },
 ];
 
 export const ROW_3 = [
   { src: MOKA_PHOTOS.cocktailRed, aspect: 'aspect-[3/4]' },
-  { src: MOKA_PHOTOS.cinemaOg, aspect: 'aspect-[16/9]' },
+  { src: MOKA_PHOTOS.mirrorMoka, aspect: 'aspect-square' },
   { src: MOKA_PHOTOS.birdcage, aspect: 'aspect-square' },
   { src: MOKA_PHOTOS.tableSetting, aspect: 'aspect-[4/3]' },
   { src: MOKA_PHOTOS.gastroEvening, aspect: 'aspect-video' },
@@ -237,9 +238,9 @@ export const FEATURED_EVENT = {
   expiresAt: '2027-01-02T23:59:59+02:00',
 };
 
-export const isFeaturedEventActive = () => {
+export const isFeaturedEventActive = (nowMs = Date.now()) => {
   try {
-    return Date.now() <= new Date(FEATURED_EVENT.expiresAt).getTime();
+    return nowMs <= new Date(FEATURED_EVENT.expiresAt).getTime();
   } catch {
     return false;
   }
@@ -275,11 +276,10 @@ export const PROMO_EVENTS = [
   },
 ];
 
-export const getActivePromoEvents = () => {
-  const now = Date.now();
+export const getActivePromoEvents = (nowMs = Date.now()) => {
   return PROMO_EVENTS.filter((ev) => {
     try {
-      return now <= new Date(ev.expiresAt).getTime();
+      return nowMs <= new Date(ev.expiresAt).getTime();
     } catch {
       return false;
     }

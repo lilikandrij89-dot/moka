@@ -90,7 +90,7 @@ export const MENU_TABS = [
     id: 'oven',
     label: 'Піч та хоспер',
     img: '/media/dish-derun.webp',
-    imgFit: 'cover',
+    imgFit: 'contain',
     alt: 'Дерун з грибним соусом та яловичим ростбіфом у MOKA',
     dishes: [
       {
@@ -106,7 +106,7 @@ export const MENU_TABS = [
         price: '290 ₴',
         tag: 'Головні страви',
         img: '/media/dish-derun.webp',
-        imgFit: 'cover',
+        imgFit: 'contain',
         desc: 'Хрусткий золотистий дерун, ніжний ростбіф і насичений вершково-грибний соус.',
       },
       {
@@ -123,7 +123,7 @@ export const MENU_TABS = [
     id: 'salads',
     label: 'Салати й закуски',
     img: '/media/dish-salad-steak.webp',
-    imgFit: 'cover',
+    imgFit: 'contain',
     alt: 'Салат із яловичим стейком та карамелізованою грушею у MOKA',
     dishes: [
       {
@@ -131,7 +131,7 @@ export const MENU_TABS = [
         price: '390 ₴',
         tag: 'Салати',
         img: '/media/dish-salad-steak.webp',
-        imgFit: 'cover',
+        imgFit: 'contain',
         desc: 'Ніжні слайси стейку, свіжа зелень, карамелізована груша та благородний сир.',
       },
       {
@@ -147,7 +147,7 @@ export const MENU_TABS = [
         price: '510 ₴',
         tag: 'Холодні закуски',
         img: '/media/dish-carpaccio.webp',
-        imgFit: 'cover',
+        imgFit: 'contain',
         desc: 'Тонкі слайси яловичини з ароматним трюфельним акцентом та сиром.',
       },
     ],

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { signInAnonymously } from 'firebase/auth';
-import { CheckCircle2, Loader2, Sparkles, X } from 'lucide-react';
+import { CheckCircle2, ChevronDown, Loader2, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { auth, db } from '../../shared/firebase';
 import { CONTACTS } from '../../shared/data';
@@ -10,13 +10,19 @@ import { notifyBookingWebhook } from '../../shared/notifications';
 import ModalShell from '../../shared/components/ModalShell';
 import PrivacyModal from '../../shared/components/PrivacyModal';
 
+const GUEST_TIERS = [
+  { label: 'До 10', value: 10 },
+  { label: '10–20', value: 16 },
+  { label: '20–30', value: 25 },
+];
+
 const OCCASIONS = [
+  'Оренда залу',
   'День народження',
   'Компанія друзів',
   'Сімейний перегляд',
   'Корпоратив',
-  'Освідчення / романтичний вечір',
-  'Інше',
+  'Романтичний вечір',
 ];
 
 const INITIAL_FORM = () => ({
@@ -24,13 +30,14 @@ const INITIAL_FORM = () => ({
   phone: '+380',
   date: toDateInputValue(new Date()),
   time: '18:00',
-  guests: 12,
+  guests: 16,
   occasion: OCCASIONS[0],
   comment: '',
 });
 
 export default function PrivateHallModal({ isOpen, onClose }) {
   const [formData, setFormData] = useState(INITIAL_FORM);
+  const [showDetails, setShowDetails] = useState(false);
   const [isAgreed, setIsAgreed] = useState(false);
   const [agreeError, setAgreeError] = useState(false);
   const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
@@ -41,6 +48,7 @@ export default function PrivateHallModal({ isOpen, onClose }) {
 
   const handleClose = () => {
     setFormData(INITIAL_FORM());
+    setShowDetails(false);
     setIsAgreed(false);
     setAgreeError(false);
     setError('');
@@ -69,7 +77,7 @@ export default function PrivateHallModal({ isOpen, onClose }) {
       setPhoneError('Введіть коректний номер (+380XXXXXXXXX)');
       return;
     }
-    const guestsNum = Math.min(30, Math.max(1, Number(formData.guests) || 1));
+    const guestsNum = Math.min(30, Math.max(1, Number(formData.guests) || 12));
 
     setIsSubmitting(true);
     try {
@@ -84,9 +92,9 @@ export default function PrivateHallModal({ isOpen, onClose }) {
         name: formData.name.trim(),
         phone: formData.phone,
         date: formData.date,
-        time: formData.time,
+        time: formData.time || '18:00',
         guests: guestsNum,
-        occasion: formData.occasion,
+        occasion: formData.occasion || OCCASIONS[0],
         comment: formData.comment.trim().slice(0, 500),
         status: 'new',
         createdAt: serverTimestamp(),
@@ -120,13 +128,13 @@ export default function PrivateHallModal({ isOpen, onClose }) {
         onClose={handleClose}
         hideFloatingClose
         title="Зал для своїх — оренда кінозалу MOKA"
-        maxWidthClass="max-w-xl"
-        panelClassName="!bg-[#DFDACF] !rounded-t-[1.75rem] sm:!rounded-[2rem] flex flex-col max-h-[94dvh] sm:max-h-[90vh]"
+        maxWidthClass="max-w-md"
+        panelClassName="!bg-[#DFDACF] !rounded-t-[1.75rem] sm:!rounded-[2rem] flex flex-col max-h-[92dvh]"
       >
-        <div className="shrink-0 flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 bg-[#DFDACF] border-b border-[#232521]/10">
+        <div className="shrink-0 flex items-center justify-between gap-3 px-5 py-3.5 bg-[#DFDACF] border-b border-[#232521]/10">
           <div className="min-w-0">
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#A34A28]">
-              Усі 30 крісел тільки для вас
+              Усі 30 крісел для вашої компанії
             </p>
             <h3 className="text-lg font-extrabold text-[#232521] leading-tight">
               Зал для своїх
@@ -143,19 +151,18 @@ export default function PrivateHallModal({ isOpen, onClose }) {
         </div>
 
         {isDone ? (
-          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-6 sm:p-10 text-center space-y-5">
-            <div className="w-16 h-16 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center mx-auto">
-              <CheckCircle2 size={32} />
+          <div className="p-6 sm:p-8 text-center space-y-5">
+            <div className="w-14 h-14 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center mx-auto">
+              <CheckCircle2 size={28} />
             </div>
             <div>
               <p className="font-handwritten text-3xl text-[#A34A28]">Дякуємо!</p>
-              <h4 className="text-xl font-extrabold text-[#232521] mt-1">
-                Заявку на оренду залу отримано
+              <h4 className="text-lg font-extrabold text-[#232521] mt-1">
+                Передзвонимо протягом години
               </h4>
               <p className="text-sm text-[#5B5650] mt-2 leading-relaxed">
-                Адміністратор зв’яжеться з вами за номером{' '}
-                <strong className="text-[#232521] tabular-nums">{formData.phone}</strong>,
-                щоб узгодити фільм, дату та деталі.
+                Узгодимо фільм, час та вартість за номером{' '}
+                <strong className="text-[#232521] tabular-nums">{formData.phone}</strong>.
               </p>
             </div>
             <button
@@ -171,32 +178,28 @@ export default function PrivateHallModal({ isOpen, onClose }) {
             <form
               id="private-hall-form"
               onSubmit={handleSubmit}
-              className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-4 custom-scroll"
+              className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 py-4 space-y-3.5 custom-scroll"
             >
-              <div className="bg-[#232521] text-[#DFDACF] p-4 rounded-2xl flex items-start gap-3">
-                <Sparkles size={18} className="text-[#D97952] shrink-0 mt-0.5" />
-                <p className="text-xs sm:text-sm leading-relaxed">
-                  Орендуйте весь камерний зал на 30 преміальних крісел для дня народження,
-                  зустрічі з друзями або корпоративу. Ціну й фільм узгодимо по телефону{' '}
-                  <a
-                    href={CONTACTS.cinemaPhoneHref}
-                    className="text-[#D97952] font-bold underline whitespace-nowrap"
-                  >
-                    {CONTACTS.cinemaPhoneDisplay}
-                  </a>
-                  .
-                </p>
-              </div>
+              <p className="text-xs text-[#232521]/75 leading-relaxed">
+                Залиште номер — зателефонуємо й узгодимо фільм та вартість. Або одразу телефонуйте{' '}
+                <a
+                  href={CONTACTS.cinemaPhoneHref}
+                  className="text-[#A34A28] font-bold underline whitespace-nowrap tabular-nums"
+                >
+                  {CONTACTS.cinemaPhoneDisplay}
+                </a>
+                .
+              </p>
 
               {error && (
-                <div className="bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm font-semibold rounded-xl px-4 py-2.5">
+                <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-semibold rounded-xl px-3.5 py-2.5">
                   {error}
                 </div>
               )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="hall-name" className="block text-xs font-semibold text-[#5B5650] mb-1.5">
+                  <label htmlFor="hall-name" className="block text-xs font-semibold text-[#5B5650] mb-1">
                     Ваше ім’я
                   </label>
                   <input
@@ -205,12 +208,12 @@ export default function PrivateHallModal({ isOpen, onClose }) {
                     required
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    placeholder="Наприклад, Олексій"
-                    className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-white border border-[#232521]/15 focus:border-[#A34A28] text-base sm:text-sm font-medium"
+                    placeholder="Олексій"
+                    className="w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-[#232521]/15 focus:border-[#A34A28] text-base sm:text-sm font-medium"
                   />
                 </div>
                 <div>
-                  <label htmlFor="hall-phone" className="block text-xs font-semibold text-[#5B5650] mb-1.5">
+                  <label htmlFor="hall-phone" className="block text-xs font-semibold text-[#5B5650] mb-1">
                     Телефон
                   </label>
                   <input
@@ -224,19 +227,19 @@ export default function PrivateHallModal({ isOpen, onClose }) {
                       if (phoneError) setPhoneError('');
                     }}
                     placeholder="+380950000000"
-                    className={`w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-white border text-base sm:text-sm font-medium tabular-nums ${
+                    className={`w-full min-h-[44px] px-3.5 py-2 rounded-xl bg-white border text-base sm:text-sm font-medium tabular-nums ${
                       phoneError ? 'border-red-500' : 'border-[#232521]/15 focus:border-[#A34A28]'
                     }`}
                   />
                   {phoneError && (
-                    <p className="mt-1 text-xs font-medium text-red-600">{phoneError}</p>
+                    <p className="mt-1 text-[11px] font-medium text-red-600">{phoneError}</p>
                   )}
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-2.5 sm:gap-3.5">
-                <div className="col-span-3 sm:col-span-1">
-                  <label htmlFor="hall-date" className="block text-xs font-semibold text-[#5B5650] mb-1.5">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="hall-date" className="block text-xs font-semibold text-[#5B5650] mb-1">
                     Дата
                   </label>
                   <input
@@ -246,74 +249,92 @@ export default function PrivateHallModal({ isOpen, onClose }) {
                     min={toDateInputValue(new Date())}
                     value={formData.date}
                     onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                    className="w-full min-h-[46px] px-3 py-2.5 rounded-xl bg-white border border-[#232521]/15 focus:border-[#A34A28] text-base sm:text-sm font-medium"
+                    className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-white border border-[#232521]/15 focus:border-[#A34A28] text-base sm:text-sm font-medium"
                   />
                 </div>
-                <div className="col-span-2 sm:col-span-1">
-                  <label htmlFor="hall-time" className="block text-xs font-semibold text-[#5B5650] mb-1.5">
-                    Бажаний час
-                  </label>
-                  <input
-                    id="hall-time"
-                    type="time"
-                    required
-                    value={formData.time}
-                    onChange={(e) => setFormData({ ...formData, time: e.target.value })}
-                    className="w-full min-h-[46px] px-3 py-2.5 rounded-xl bg-white border border-[#232521]/15 focus:border-[#A34A28] text-base sm:text-sm font-medium tabular-nums"
-                  />
-                </div>
-                <div className="col-span-1">
-                  <label htmlFor="hall-guests" className="block text-xs font-semibold text-[#5B5650] mb-1.5">
-                    Гостей
-                  </label>
-                  <input
-                    id="hall-guests"
-                    type="number"
-                    min={1}
-                    max={30}
-                    required
-                    value={formData.guests}
-                    onChange={(e) => setFormData({ ...formData, guests: e.target.value })}
-                    className="w-full min-h-[46px] px-3 py-2.5 rounded-xl bg-white border border-[#232521]/15 focus:border-[#A34A28] text-base sm:text-sm font-bold tabular-nums"
-                  />
+                <div>
+                  <span className="block text-xs font-semibold text-[#5B5650] mb-1">Гостей</span>
+                  <div className="grid grid-cols-3 gap-1">
+                    {GUEST_TIERS.map((tier) => {
+                      const active = formData.guests === tier.value;
+                      return (
+                        <button
+                          key={tier.value}
+                          type="button"
+                          onClick={() => setFormData({ ...formData, guests: tier.value })}
+                          className={`tactile min-h-[44px] px-1 rounded-xl text-[11px] font-extrabold border cursor-pointer tabular-nums ${
+                            active
+                              ? 'bg-[#232521] border-[#232521] text-[#DFDACF]'
+                              : 'bg-white border-[#232521]/15 text-[#232521] hover:border-[#A34A28]'
+                          }`}
+                        >
+                          {tier.label}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
 
-              <div>
-                <label htmlFor="hall-occasion" className="block text-xs font-semibold text-[#5B5650] mb-1.5">
-                  Привід
-                </label>
-                <select
-                  id="hall-occasion"
-                  value={formData.occasion}
-                  onChange={(e) => setFormData({ ...formData, occasion: e.target.value })}
-                  className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-white border border-[#232521]/15 focus:border-[#A34A28] text-base sm:text-sm font-medium"
-                >
-                  {OCCASIONS.map((o) => (
-                    <option key={o} value={o}>
-                      {o}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="hall-comment" className="block text-xs font-semibold text-[#5B5650] mb-1.5">
-                  Побажання або фільм (необов’язково)
-                </label>
-                <textarea
-                  id="hall-comment"
-                  rows={2}
-                  maxLength={500}
-                  value={formData.comment}
-                  onChange={(e) => setFormData({ ...formData, comment: e.target.value })}
-                  placeholder="Наприклад: хочемо мультфільм для дітей або вечірній показ + фуршет з ресторану"
-                  className="w-full px-4 py-2.5 rounded-xl bg-white border border-[#232521]/15 focus:border-[#A34A28] text-base sm:text-sm font-medium resize-none"
+              <button
+                type="button"
+                onClick={() => setShowDetails((v) => !v)}
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#A34A28] hover:text-[#232521] cursor-pointer py-1 transition-colors"
+              >
+                <ChevronDown
+                  size={14}
+                  className={`transition-transform duration-150 ${showDetails ? 'rotate-180' : ''}`}
                 />
-              </div>
+                {showDetails ? 'Сховати деталі' : 'Додати час, привід або фільм (необов’язково)'}
+              </button>
 
-              <div className={`rounded-xl p-2.5 ${agreeError ? 'bg-red-50 border border-red-300' : ''}`}>
-                <div className="flex items-start gap-3">
+              {showDetails && (
+                <div className="space-y-3 pt-1">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label htmlFor="hall-time" className="block text-xs font-semibold text-[#5B5650] mb-1">
+                        Бажаний час
+                      </label>
+                      <input
+                        id="hall-time"
+                        type="time"
+                        value={formData.time}
+                        onChange={(e) => setFormData({ ...formData, time: e.target.value })}
+                        className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-white border border-[#232521]/15 focus:border-[#A34A28] text-base sm:text-sm font-medium tabular-nums"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="hall-occasion" className="block text-xs font-semibold text-[#5B5650] mb-1">
+                        Привід
+                      </label>
+                      <select
+                        id="hall-occasion"
+                        value={formData.occasion}
+                        onChange={(e) => setFormData({ ...formData, occasion: e.target.value })}
+                        className="w-full min-h-[44px] px-2.5 py-2 rounded-xl bg-white border border-[#232521]/15 focus:border-[#A34A28] text-base sm:text-xs font-medium"
+                      >
+                        {OCCASIONS.map((o) => (
+                          <option key={o} value={o}>
+                            {o}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                  <textarea
+                    id="hall-comment"
+                    rows={2}
+                    maxLength={500}
+                    value={formData.comment}
+                    onChange={(e) => setFormData({ ...formData, comment: e.target.value })}
+                    placeholder="Який фільм бажаєте або чи потрібен фуршет з ресторану"
+                    className="w-full px-3.5 py-2 rounded-xl bg-white border border-[#232521]/15 focus:border-[#A34A28] text-base sm:text-xs font-medium resize-none"
+                  />
+                </div>
+              )}
+
+              <div className={`rounded-xl p-2 ${agreeError ? 'bg-red-50 border border-red-300' : ''}`}>
+                <div className="flex items-center gap-2.5">
                   <input
                     id="privacy-hall"
                     type="checkbox"
@@ -322,9 +343,9 @@ export default function PrivateHallModal({ isOpen, onClose }) {
                       setIsAgreed(e.target.checked);
                       if (e.target.checked) setAgreeError(false);
                     }}
-                    className="w-5 h-5 mt-0.5 accent-[#A34A28] rounded shrink-0 cursor-pointer"
+                    className="w-4.5 h-4.5 accent-[#A34A28] rounded shrink-0 cursor-pointer"
                   />
-                  <label htmlFor="privacy-hall" className="text-xs text-[#5B5650] leading-relaxed">
+                  <label htmlFor="privacy-hall" className="text-xs text-[#5B5650] leading-snug">
                     Погоджуюсь із{' '}
                     <button
                       type="button"
@@ -336,14 +357,14 @@ export default function PrivateHallModal({ isOpen, onClose }) {
                   </label>
                 </div>
                 {agreeError && (
-                  <p className="mt-1.5 pl-8 text-xs font-semibold text-red-700">
+                  <p className="mt-1 pl-7 text-xs font-semibold text-red-700">
                     Поставте галочку для підтвердження згоди
                   </p>
                 )}
               </div>
             </form>
 
-            <div className="shrink-0 px-4 sm:px-6 pt-3 pb-safe bg-white border-t border-[#232521]/10">
+            <div className="shrink-0 px-5 pt-3 pb-safe bg-white border-t border-[#232521]/10">
               <button
                 type="submit"
                 form="private-hall-form"
@@ -355,7 +376,7 @@ export default function PrivateHallModal({ isOpen, onClose }) {
                     <Loader2 size={17} className="animate-spin" /> Надсилаємо...
                   </>
                 ) : (
-                  'Надіслати заявку на оренду залу'
+                  'Передзвоніть мені'
                 )}
               </button>
             </div>

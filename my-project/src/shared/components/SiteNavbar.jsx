@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { ArrowUpRight, Menu, X } from 'lucide-react';
 
 export default function SiteNavbar({
   LogoComponent,
@@ -21,6 +21,13 @@ export default function SiteNavbar({
   const desktopBlock = desktopBreakpoint === 'md' ? 'hidden md:block' : 'hidden lg:block';
   const mobileOnly = desktopBreakpoint === 'md' ? 'md:hidden' : 'lg:hidden';
 
+  const otherRoute =
+    activeMode === 'cinema'
+      ? { to: '/restaurant', label: 'Ресторан' }
+      : activeMode === 'restaurant'
+        ? { to: '/cinema', label: 'Кіно' }
+        : null;
+
   return (
     <nav
       className={`fixed w-full z-40 top-0 transition-[background-color,padding,box-shadow] duration-200 hw-accel ${
@@ -30,63 +37,49 @@ export default function SiteNavbar({
       }`}
     >
       <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 md:h-20 flex justify-between items-center gap-2 sm:gap-3">
-        <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
+        <div className="shrink-0">
           <LogoComponent onClick={scrollToTop} />
-
-          {/* Компактний перемикач Ресторан | Кіно на десктопі */}
-          {activeMode && (
-            <div
-              className="hidden sm:inline-flex items-center p-0.5 rounded-full bg-white/90 border border-[#232521]/12 shadow-xs"
-              aria-label="Перемкнути розділ комплексу"
-            >
-              <Link
-                to="/restaurant"
-                className={`px-3 py-1.5 rounded-full text-[11px] font-extrabold transition-colors ${
-                  activeMode === 'restaurant'
-                    ? 'bg-[#232521] text-[#DFDACF]'
-                    : 'text-[#232521]/70 hover:text-[#232521]'
-                }`}
-              >
-                Ресторан
-              </Link>
-              <Link
-                to="/cinema"
-                className={`px-3 py-1.5 rounded-full text-[11px] font-extrabold transition-colors ${
-                  activeMode === 'cinema'
-                    ? 'bg-[#232521] text-[#DFDACF]'
-                    : 'text-[#232521]/70 hover:text-[#232521]'
-                }`}
-              >
-                Кіно
-              </Link>
-            </div>
-          )}
         </div>
 
         <div
-          className={`${desktopFlex} items-center gap-5 lg:gap-8 bg-white/88 px-5 lg:px-7 py-1 rounded-full shadow-sm border border-white`}
+          className={`${desktopFlex} items-center gap-5 lg:gap-7 bg-white/90 px-6 lg:px-7 py-1 rounded-full shadow-sm border border-[#232521]/8`}
         >
-          {navItems.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={(e) => scrollToSection(e, item.id)}
-              className={`group cursor-pointer min-h-[44px] inline-flex items-center text-xs lg:text-sm uppercase tracking-wider font-extrabold transition-colors relative whitespace-nowrap ${
-                activeSection === item.id
-                  ? 'text-[#A34A28]'
-                  : 'text-[#232521]/75 hover:text-[#232521]'
-              }`}
-            >
-              {item.label}
-              <span
-                className={`absolute bottom-1.5 left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-[#A34A28] rounded-full transition-[opacity,transform] duration-200 ${
-                  activeSection === item.id
-                    ? 'opacity-100 scale-100'
-                    : 'opacity-0 scale-0 group-hover:opacity-100 group-hover:scale-100'
+          {navItems.map((item) => {
+            const isActive = activeSection === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={(e) => scrollToSection(e, item.id)}
+                className={`cursor-pointer min-h-[44px] inline-flex items-center text-xs lg:text-[13px] uppercase tracking-wider font-extrabold transition-colors relative whitespace-nowrap ${
+                  isActive
+                    ? 'text-[#A34A28]'
+                    : 'text-[#232521]/72 hover:text-[#232521]'
                 }`}
-              />
-            </button>
-          ))}
+              >
+                {item.label}
+                {isActive && (
+                  <span
+                    className="absolute bottom-2.5 inset-x-0 h-[2px] rounded-full bg-[#A34A28]"
+                    aria-hidden="true"
+                  />
+                )}
+              </button>
+            );
+          })}
+
+          {otherRoute && (
+            <>
+              <span className="h-4 w-px bg-[#232521]/15 shrink-0" aria-hidden="true" />
+              <Link
+                to={otherRoute.to}
+                className="min-h-[44px] inline-flex items-center gap-1 text-xs lg:text-[13px] font-bold text-[#232521]/70 hover:text-[#A34A28] transition-colors whitespace-nowrap"
+              >
+                {otherRoute.label}
+                <ArrowUpRight size={14} strokeWidth={2.2} className="opacity-70" />
+              </Link>
+            </>
+          )}
         </div>
 
         <div className={`${desktopBlock} shrink-0 text-right`}>

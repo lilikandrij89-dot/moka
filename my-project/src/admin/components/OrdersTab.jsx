@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import {
   Archive,
   Banknote,
+  CheckCircle2,
   CreditCard,
   Download,
   RotateCcw,
@@ -328,6 +329,11 @@ export default function OrdersTab({
                         {order.bookingCode && (
                           <span className="px-2 py-0.5 rounded-md bg-[#232521] text-[#DFDACF] font-bold tracking-wide tabular-nums">
                             {order.bookingCode}
+                          </span>
+                        )}
+                        {order.checkedIn && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold">
+                            <CheckCircle2 size={11} /> Пройшов
                           </span>
                         )}
                         {order.promoUsed && (

@@ -100,6 +100,7 @@ export default function AdminApp() {
       <Suspense fallback={<AdminFallback />}>
         <Routes>
           <Route path="/" element={<Admin />} />
+          <Route path="/scan" element={<Admin initialTab="scanner" standaloneScanner />} />
           <Route path="/customer-screen" element={<CustomerScreen />} />
           <Route path="*" element={<AdminNotFound />} />
         </Routes>

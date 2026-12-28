@@ -19,6 +19,7 @@ import {
   LogOut,
   MonitorPlay,
   Percent,
+  QrCode,
   Sparkles,
   Ticket,
   Utensils,
@@ -33,6 +34,7 @@ import CashierTab from './components/CashierTab';
 import MoviesTab from './components/MoviesTab';
 import PromosTab from './components/PromosTab';
 import HallRentalsTab from './components/HallRentalsTab';
+import ScannerTab from './components/ScannerTab';
 import mokaAdminLogo from '../assets/logo-admin.webp';
 
 const ADMIN_UID_ALLOWLIST = (
@@ -80,7 +82,7 @@ const writeLockoutState = (state) => {
   }
 };
 
-export default function Admin() {
+export default function Admin({ initialTab = 'cinema', standaloneScanner = false }) {
   const [user, setUser] = useState(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -91,7 +93,7 @@ export default function Admin() {
     return Math.max(0, Math.ceil((lockedUntil - Date.now()) / 1000));
   });
 
-  const [activeTab, setActiveTab] = useState('cinema');
+  const [activeTab, setActiveTab] = useState(initialTab);
   const [cinemaOrders, setCinemaOrders] = useState([]);
   const [restoBookings, setRestoBookings] = useState([]);
   const [hallRentals, setHallRentals] = useState([]);
@@ -302,6 +304,19 @@ export default function Admin() {
     });
   };
 
+  const handleCheckInOrder = async (orderId, checkedIn) => {
+    try {
+      await updateDoc(doc(db, 'orders', orderId), {
+        checkedIn: Boolean(checkedIn),
+        checkedInAt: checkedIn ? serverTimestamp() : null,
+      });
+      return true;
+    } catch {
+      toast.error('Не вдалося оновити статус квитка');
+      return false;
+    }
+  };
+
   const handleUpdateRestoBooking = async (bookingId, patch) => {
     try {
       await updateDoc(doc(db, 'restaurant_bookings', bookingId), patch);
@@ -508,6 +523,7 @@ export default function Admin() {
   const newRentalsCount = hallRentals.filter((r) => r.status === 'new').length;
   const tabs = [
     { id: 'cinema', label: 'Замовлення', icon: Ticket },
+    { id: 'scanner', label: 'Сканер', icon: QrCode },
     { id: 'resto', label: 'Ресторан', icon: Utensils },
     {
       id: 'rentals',
@@ -517,6 +533,41 @@ export default function Admin() {
     { id: 'promos', label: 'Промокоди', icon: Percent },
     { id: 'movies', label: 'Фільми', icon: Film },
   ];
+
+  if (standaloneScanner) {
+    return (
+      <div className="min-h-screen bg-[#DFDACF] text-[#1C1E1A] p-4 sm:p-6">
+        <div className="max-w-lg mx-auto space-y-4">
+          <header className="bg-white px-4 py-3 rounded-2xl border border-[#232521]/8 flex items-center justify-between gap-3">
+            <img
+              src={mokaAdminLogo}
+              alt="MOKA Admin"
+              width={900}
+              height={405}
+              className="h-9 w-auto object-contain select-none"
+            />
+            <div className="flex items-center gap-2 text-xs font-semibold">
+              <a
+                href="/"
+                className="px-3 py-2 rounded-xl bg-[#F6F2EB] text-[#232521] hover:bg-[#EAE5DC] transition-colors"
+              >
+                Панель
+              </a>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="p-2 rounded-xl text-[#5B5650] hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                aria-label="Вийти"
+              >
+                <LogOut size={16} />
+              </button>
+            </div>
+          </header>
+          <ScannerTab orders={cinemaOrders} onCheckInOrder={handleCheckInOrder} standalone />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#DFDACF] text-[#1C1E1A] p-4 sm:p-6 lg:p-8">
@@ -606,6 +657,10 @@ export default function Admin() {
               onCancelOrderAndReleaseSeats={handleCancelOrderAndReleaseSeats}
               onDeleteArchivedOrder={handleDeleteArchivedOrder}
             />
+          )}
+
+          {activeTab === 'scanner' && (
+            <ScannerTab orders={cinemaOrders} onCheckInOrder={handleCheckInOrder} />
           )}
 
           {activeTab === 'resto' && (

@@ -18,13 +18,14 @@ import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import { auth, db, functions, USE_SERVER_BOOKING } from '../../shared/firebase';
 import {
-  AVAILABLE_TIMES,
   COLORS,
   CONTACTS,
   FEATURED_EVENT,
   getActivePromoEvents,
   GUEST_OPTIONS,
+  HOLIDAY_HOURS,
   isFeaturedEventActive,
+  isHolidayHoursActive,
   KIDS_ROOM_IMAGES,
   MENU_TABS,
   MOKA_PHOTOS,
@@ -32,6 +33,7 @@ import {
 import {
   formatPhoneInput,
   generateDates,
+  getAvailableTimesForDate,
   isSessionPast,
   isValidUkrainianPhone,
   parseLocalDate,
@@ -205,7 +207,7 @@ export default function Restaurant() {
         );
         defaultDate = matched || parsed;
       }
-      if (preset.time && AVAILABLE_TIMES.includes(preset.time)) {
+      if (preset.time) {
         targetTime = preset.time;
       }
       if (preset.eventTitle) {
@@ -213,10 +215,12 @@ export default function Restaurant() {
       }
     }
 
-    let validTimes = AVAILABLE_TIMES.filter((t) => !isSessionPast(defaultDate, t));
+    let dateSlots = getAvailableTimesForDate(defaultDate);
+    let validTimes = dateSlots.filter((t) => !isSessionPast(defaultDate, t));
     if (!hasPreset && validTimes.length === 0 && scheduleDates.length > 1) {
       defaultDate = scheduleDates[1];
-      validTimes = AVAILABLE_TIMES.filter((t) => !isSessionPast(defaultDate, t));
+      dateSlots = getAvailableTimesForDate(defaultDate);
+      validTimes = dateSlots.filter((t) => !isSessionPast(defaultDate, t));
     }
 
     const chosenTime =
@@ -224,7 +228,7 @@ export default function Restaurant() {
         ? targetTime
         : validTimes.length > 0
           ? validTimes[0]
-          : AVAILABLE_TIMES[0];
+          : dateSlots[0];
 
     setFormData((prev) => ({
       ...prev,
@@ -253,11 +257,13 @@ export default function Restaurant() {
   };
 
   const handleDateChange = (newDate) => {
-    let newTime = formData.time;
-    if (isSessionPast(newDate, newTime)) {
-      const validTimes = AVAILABLE_TIMES.filter((t) => !isSessionPast(newDate, t));
-      newTime = validTimes.length > 0 ? validTimes[0] : AVAILABLE_TIMES[0];
-    }
+    const dateSlots = getAvailableTimesForDate(newDate);
+    const validTimes = dateSlots.filter((t) => !isSessionPast(newDate, t));
+    const newTime = validTimes.includes(formData.time)
+      ? formData.time
+      : validTimes.length > 0
+        ? validTimes[0]
+        : dateSlots[0];
     setFormData({ ...formData, date: newDate, time: newTime });
   };
 
@@ -277,6 +283,9 @@ export default function Restaurant() {
     }
     if (isSessionPast(formData.date, formData.time)) {
       return setBookingError('Цей час вже минув!');
+    }
+    if (!getAvailableTimesForDate(formData.date).includes(formData.time)) {
+      return setBookingError('На цей час бронювання недоступне за графіком роботи.');
     }
 
     setIsProcessing(true);
@@ -332,6 +341,7 @@ export default function Restaurant() {
   };
 
   const showFeaturedEvent = isFeaturedEventActive(nowMs);
+  const showHolidayHours = isHolidayHoursActive(nowMs);
   const activePromoEvents = getActivePromoEvents(nowMs);
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
   const currentMenuTab = MENU_TABS.find((tab) => tab.id === activeMenuTab) || MENU_TABS[0];
@@ -479,11 +489,26 @@ export default function Restaurant() {
         </section>
 
         {/* ПОДІЇ ТА АКЦІЇ «СКОРО» (кожна автоматично приховується після своєї дати) */}
-        {(showFeaturedEvent || activePromoEvents.length > 0) && (
+        {(showFeaturedEvent || showHolidayHours || activePromoEvents.length > 0) && (
           <section
             id="events"
             className="scroll-mt-24 px-3 sm:px-6 lg:px-8 pb-10 md:pb-14 max-w-7xl mx-auto space-y-5"
           >
+            {showHolidayHours && (
+              <div className="bg-white rounded-2xl sm:rounded-full px-4 sm:px-6 py-3 border border-[#232521]/10 shadow-sm flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs sm:text-sm text-[#232521]">
+                <span className="inline-flex items-center gap-1.5 font-extrabold text-[#A34A28]">
+                  <Clock size={15} /> Святковий графік:
+                </span>
+                <span className="font-bold tabular-nums">
+                  31.12 · <strong>{HOLIDAY_HOURS['2026-12-31'].label}</strong>{' '}
+                  <span className="text-[#232521]/65 font-medium">(безкоштовна доставка)</span>
+                </span>
+                <span className="hidden sm:inline text-[#232521]/25" aria-hidden="true">|</span>
+                <span className="font-bold tabular-nums">
+                  01.01 · <strong>{HOLIDAY_HOURS['2027-01-01'].label}</strong>
+                </span>
+              </div>
+            )}
             {showFeaturedEvent && (
               <div className="bg-[#232521] text-[#DFDACF] rounded-[2rem] md:rounded-[2.75rem] p-4 sm:p-7 md:p-9 shadow-xl border border-[#232521]/10 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-8 items-center">
                 <div className="md:col-span-4">

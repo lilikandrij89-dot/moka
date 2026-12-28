@@ -3,7 +3,13 @@ import { Routes, Route, Link, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { ArrowRight, Clock, Loader2, MapPin, Ticket } from 'lucide-react';
 import { CONTACTS, FEATURED_EVENT, isFeaturedEventActive, MOKA_PHOTOS } from './shared/data';
-import { isComplexOpenNow, isMovieActiveOnDate, isSessionPast, updateCanonicalMeta } from './shared/helpers';
+import {
+  getTodayHours,
+  isComplexOpenNow,
+  isMovieActiveOnDate,
+  isSessionPast,
+  updateCanonicalMeta,
+} from './shared/helpers';
 import ErrorBoundary from './shared/components/ErrorBoundary';
 import mokaComplexLogo from './assets/logo-complex-dark.webp';
 
@@ -33,12 +39,16 @@ function RouteEffects() {
 
 function HomeHub() {
   const [isOpenNow, setIsOpenNow] = useState(() => isComplexOpenNow());
+  const [todayHours, setTodayHours] = useState(() => getTodayHours());
   const [nextSession, setNextSession] = useState(null);
   const [movieCount, setMovieCount] = useState(5);
 
   useEffect(() => {
     document.title = 'MOKA — Ресторан та Кінотеатр у Маршинцях';
-    const interval = setInterval(() => setIsOpenNow(isComplexOpenNow()), 60000);
+    const interval = setInterval(() => {
+      setIsOpenNow(isComplexOpenNow());
+      setTodayHours(getTodayHours());
+    }, 60000);
     return () => clearInterval(interval);
   }, []);
 
@@ -109,9 +119,13 @@ function HomeHub() {
               aria-hidden="true"
             />
             <span className="tabular-nums whitespace-nowrap">
-              <span className="sm:hidden">{isOpenNow ? 'Відкрито' : 'Зачинено'} · {CONTACTS.hours}</span>
+              <span className="sm:hidden">
+                {isOpenNow ? 'Відкрито' : 'Зачинено'} · {todayHours.label}
+              </span>
               <span className="hidden sm:inline">
-                {isOpenNow ? `Відкрито сьогодні ${CONTACTS.hours}` : `Зачинено · ${CONTACTS.hours}`}
+                {isOpenNow
+                  ? `Відкрито сьогодні ${todayHours.label}${todayHours.isHoliday ? ' (святковий графік)' : ''}`
+                  : `Зачинено · ${todayHours.label}${todayHours.isHoliday ? ' (святковий графік)' : ''}`}
               </span>
             </span>
           </span>

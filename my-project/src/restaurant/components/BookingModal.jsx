@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, ChevronDown, Loader2, X } from 'lucide-react';
-import { AVAILABLE_TIMES, GUEST_OPTIONS } from '../../shared/data';
-import { getMonthShort, getWeekday, isSessionPast, toDateInputValue } from '../../shared/helpers';
+import { GUEST_OPTIONS } from '../../shared/data';
+import {
+  getAvailableTimesForDate,
+  getHoursForDate,
+  getMonthShort,
+  getWeekday,
+  isSessionPast,
+  toDateInputValue,
+} from '../../shared/helpers';
 import ModalShell from '../../shared/components/ModalShell';
 import PrivacyModal from '../../shared/components/PrivacyModal';
 
@@ -56,7 +63,8 @@ export default function BookingModal({
     handleBookingSubmit(e);
   };
 
-  const availableTimesForSelectedDate = AVAILABLE_TIMES.filter(
+  const selectedHours = getHoursForDate(formData.date);
+  const availableTimesForSelectedDate = getAvailableTimesForDate(formData.date).filter(
     (time) => !isSessionPast(formData.date, time)
   );
 
@@ -126,7 +134,9 @@ export default function BookingModal({
                 <div ref={dateStripRef} className="flex gap-2 overflow-x-auto pb-1.5 custom-scroll snap-x">
                   {displayDates.map((date) => {
                     const isSelected = toDateInputValue(formData.date) === toDateInputValue(date);
-                    const isAllPast = AVAILABLE_TIMES.every((t) => isSessionPast(date, t));
+                    const isAllPast = getAvailableTimesForDate(date).every((t) =>
+                      isSessionPast(date, t)
+                    );
                     return (
                       <button
                         key={date.getTime()}
@@ -161,9 +171,16 @@ export default function BookingModal({
 
               {/* Час (>=44px тап-таргет) */}
               <div>
-                <label className="block text-xs font-bold text-[#232521]/75 mb-2">
-                  Оберіть час
-                </label>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <label className="text-xs font-bold text-[#232521]/75">
+                    Оберіть час
+                  </label>
+                  {selectedHours.isHoliday && (
+                    <span className="px-2 py-0.5 rounded-full bg-[#A34A28]/12 text-[#A34A28] text-[11px] font-extrabold tabular-nums">
+                      Святковий графік: {selectedHours.label}
+                    </span>
+                  )}
+                </div>
                 {availableTimesForSelectedDate.length > 0 ? (
                   <div ref={timeStripRef} className="flex gap-2 overflow-x-auto pb-1.5 custom-scroll snap-x">
                     {availableTimesForSelectedDate.map((time) => {

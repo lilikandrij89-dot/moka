@@ -221,6 +221,21 @@ export const MENU_TABS = [
   },
 ];
 
+// Святковий графік роботи (з офіційного поста @moka.rest) — автоматично втрачає актуальність після 01.01.2027
+export const HOLIDAY_HOURS = {
+  '2026-12-31': { openHour: 11, closeHour: 18, label: '11:00 - 18:00', note: 'Безкоштовна доставка' },
+  '2027-01-01': { openHour: 15, closeHour: 23, label: '15:00 - 23:00', note: '' },
+};
+export const HOLIDAY_HOURS_EXPIRES_AT = '2027-01-01T23:59:59+02:00';
+
+export const isHolidayHoursActive = (nowMs = Date.now()) => {
+  try {
+    return nowMs <= new Date(HOLIDAY_HOURS_EXPIRES_AT).getTime();
+  } catch {
+    return false;
+  }
+};
+
 // Найближча подія комплексу (автоматично приховується після завершення дати)
 export const FEATURED_EVENT = {
   id: '2027-01-02-novorichni-popravyny',
@@ -259,7 +274,7 @@ export const PROMO_EVENTS = [
     instagramUrl: CONTACTS.instagramRest,
     actionType: 'booking',
     bookingDate: '2026-12-31',
-    bookingTime: '18:00',
+    bookingTime: '16:00',
     expiresAt: '2026-12-31T23:59:59+02:00',
   },
   {

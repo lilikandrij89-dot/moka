@@ -1,3 +1,5 @@
+import { AVAILABLE_TIMES, CONTACTS, HOLIDAY_HOURS } from './data';
+
 // Парсинг даты в локальном времени без UTC-сдвига на сутки назад/вперёд
 export const parseLocalDate = (value) => {
   if (!value) return null;
@@ -122,9 +124,31 @@ export const getKyivNowParts = () => {
   }
 };
 
+export const getHoursForDate = (dateObj) => {
+  const key = toDateInputValue(dateObj);
+  if (key && HOLIDAY_HOURS[key]) {
+    return { ...HOLIDAY_HOURS[key], isHoliday: true, dateKey: key };
+  }
+  return { openHour: 11, closeHour: 23, label: CONTACTS.hours, note: '', isHoliday: false, dateKey: key };
+};
+
+export const getTodayHours = () => {
+  const { year, month, day } = getKyivNowParts();
+  return getHoursForDate(new Date(year, month - 1, day));
+};
+
+export const getAvailableTimesForDate = (dateObj) => {
+  const { openHour, closeHour } = getHoursForDate(dateObj);
+  return AVAILABLE_TIMES.filter((time) => {
+    const [h] = String(time).split(':').map(Number);
+    return !Number.isNaN(h) && h >= openHour && h < closeHour;
+  });
+};
+
 export const isComplexOpenNow = () => {
   const { hour } = getKyivNowParts();
-  return hour >= 11 && hour < 23;
+  const { openHour, closeHour } = getTodayHours();
+  return hour >= openHour && hour < closeHour;
 };
 
 export const isSessionPast = (sessionDate, sessionTime) => {

@@ -301,7 +301,7 @@ export const getActivePromoEvents = (nowMs = Date.now()) => {
   });
 };
 
-// Реальні минулі події ресторану MOKA для блоку «Як це було» (соціальний доказ)
+// Реальні минулі події ресторану MOKA для блоку «Як це було» (суворо від найновіших до старіших)
 export const PAST_EVENTS = [
   {
     id: 'past-live-band',
@@ -325,13 +325,6 @@ export const PAST_EVENTS = [
     image: '/media/past-igor-ratsa.webp',
   },
   {
-    id: 'past-illusion',
-    title: 'The Art of Illusion',
-    dateLabel: '14 листопада',
-    subtitle: 'Магія, що відбувається просто між столиками',
-    image: '/media/past-illusion.webp',
-  },
-  {
     id: 'past-dj-maryan',
     title: 'DJ Мар’ян',
     dateLabel: '12 грудня',
@@ -344,6 +337,13 @@ export const PAST_EVENTS = [
     dateLabel: '5 грудня',
     subtitle: 'Вечір із дрібниць, які запам’ятовуються',
     image: '/media/past-karolina.webp',
+  },
+  {
+    id: 'past-illusion',
+    title: 'The Art of Illusion',
+    dateLabel: '14 листопада',
+    subtitle: 'Магія, що відбувається просто між столиками',
+    image: '/media/past-illusion.webp',
   },
   {
     id: 'past-acoustic',

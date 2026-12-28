@@ -686,23 +686,29 @@ export default function Cinema() {
                 </div>
 
                 {heroQuickSessions.length > 0 ? (
-                  <HorizontalScroller
-                    className="min-w-0 md:max-w-[60%]"
-                    innerClassName="flex flex-nowrap md:flex-wrap gap-2"
-                  >
-                    {heroQuickSessions.map(({ movie, time, is3d }) => (
-                      <button
-                        key={`${movie.id}-${time}`}
-                        type="button"
-                        onClick={() => selectSession(movie, time, new Date())}
-                        title={movie.title}
-                        className="tactile shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl bg-[#DFDACF]/12 hover:bg-[#A34A28] border border-[#DFDACF]/22 hover:border-[#A34A28] text-white text-xs font-extrabold tabular-nums inline-flex items-center justify-center cursor-pointer"
-                      >
-                        {time}
-                        {is3d ? ' · 3D' : ''}
-                      </button>
-                    ))}
-                  </HorizontalScroller>
+                  <div className="relative min-w-0 md:max-w-[60%]">
+                    <HorizontalScroller
+                      className="min-w-0"
+                      innerClassName="flex flex-nowrap md:flex-wrap gap-2 pr-6 md:pr-0"
+                    >
+                      {heroQuickSessions.map(({ movie, time, is3d }) => (
+                        <button
+                          key={`${movie.id}-${time}`}
+                          type="button"
+                          onClick={() => selectSession(movie, time, new Date())}
+                          title={movie.title}
+                          className="tactile shrink-0 min-h-[44px] px-3.5 py-2 rounded-xl bg-[#DFDACF]/12 hover:bg-[#A34A28] border border-[#DFDACF]/22 hover:border-[#A34A28] text-white text-xs font-extrabold tabular-nums inline-flex items-center justify-center cursor-pointer"
+                        >
+                          {time}
+                          {is3d ? ' · 3D' : ''}
+                        </button>
+                      ))}
+                    </HorizontalScroller>
+                    <div
+                      aria-hidden="true"
+                      className="md:hidden pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-[#232521] to-transparent"
+                    />
+                  </div>
                 ) : (
                   <button
                     type="button"
@@ -843,34 +849,31 @@ export default function Cinema() {
                   return (
                     <article
                       key={movie.id}
-                      role="button"
-                      tabIndex={0}
-                      aria-label={`Обрати сеанс фільму ${movie.title}`}
-                      onClick={() => handleMovieClick(movie, afishaDate)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          handleMovieClick(movie, afishaDate);
-                        }
-                      }}
-                      className="bg-[#DFDACF]/[0.06] rounded-2xl sm:rounded-[1.75rem] overflow-hidden shadow-lg border border-[#DFDACF]/15 md:hover:border-[#D97952]/70 focus-visible:outline-2 focus-visible:outline-[#D97952] flex flex-col group cursor-pointer md:hover:-translate-y-1.5 transition-[transform,border-color] duration-200 hw-accel"
+                      className="bg-[#DFDACF]/[0.06] rounded-2xl sm:rounded-[1.75rem] overflow-hidden shadow-lg border border-[#DFDACF]/15 md:hover:border-[#D97952]/70 flex flex-col group md:hover:-translate-y-1.5 transition-[transform,border-color] duration-200 hw-accel"
                     >
-                      {/* Повний вертикальний постер 2:3 — без обрізання! */}
+                      {/* Повний вертикальний постер 2:3 — без вкладених інтерактивних елементів */}
                       <div className="aspect-[2/3] relative overflow-hidden bg-[#232521]">
-                        <img
-                          src={movie.image}
-                          alt={`Постер до фільму ${movie.title} в MOKA Cinema`}
-                          loading="lazy"
-                          className="w-full h-full object-cover md:group-hover:scale-[1.04] transition-transform duration-500"
-                        />
-                        <div className="absolute top-2 left-2 sm:top-3 sm:left-3 flex gap-1">
+                        <button
+                          type="button"
+                          onClick={() => handleMovieClick(movie, afishaDate)}
+                          aria-label={`Обрати сеанс фільму ${movie.title}`}
+                          className="block w-full h-full p-0 m-0 border-0 bg-transparent cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#D97952]"
+                        >
+                          <img
+                            src={movie.image}
+                            alt={`Постер до фільму ${movie.title} в MOKA Cinema`}
+                            loading="lazy"
+                            className="w-full h-full object-cover md:group-hover:scale-[1.04] transition-transform duration-500"
+                          />
+                        </button>
+                        <div className="pointer-events-none absolute top-1.5 left-1.5 sm:top-2.5 sm:left-2.5 flex gap-1">
                           {movie.rating && (
-                            <span className="bg-[#232521]/88 backdrop-blur-sm text-[#DFDACF] px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold border border-[#DFDACF]/20">
+                            <span className="bg-[#232521]/90 backdrop-blur-sm text-[#DFDACF] px-1.5 py-0.5 sm:px-2 sm:py-0.5 rounded-md text-[10px] font-extrabold border border-[#DFDACF]/20">
                               {movie.rating}
                             </span>
                           )}
                           {movie3D && (
-                            <span className="bg-[#A34A28] text-white px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold">
+                            <span className="bg-[#A34A28] text-white px-1.5 py-0.5 sm:px-2 sm:py-0.5 rounded-md text-[10px] font-extrabold">
                               3D
                             </span>
                           )}
@@ -878,10 +881,9 @@ export default function Cinema() {
                         {trailerId && (
                           <button
                             type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setActiveTrailer({ title: movie.title, videoId: trailerId });
-                            }}
+                            onClick={() =>
+                              setActiveTrailer({ title: movie.title, videoId: trailerId })
+                            }
                             aria-label={`Дивитись трейлер ${movie.title}`}
                             className="tactile absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#232521]/90 hover:bg-[#A34A28] text-white border border-[#DFDACF]/25 text-[11px] font-extrabold shadow-md cursor-pointer transition-colors"
                           >
@@ -891,9 +893,12 @@ export default function Cinema() {
                       </div>
 
                       <div className="p-3 sm:p-4 flex-1 flex flex-col">
-                        <h3 className="text-sm sm:text-base font-extrabold text-white mb-1 leading-snug line-clamp-2">
+                        <Link
+                          to={`/cinema/film/${buildMovieSeo(movie).slug}`}
+                          className="text-sm sm:text-base font-extrabold text-white hover:text-[#D97952] mb-1 leading-snug line-clamp-2 transition-colors"
+                        >
                           {movie.title}
-                        </h3>
+                        </Link>
                         <p className="text-[#DFDACF]/65 text-[11px] mb-2 font-medium line-clamp-1">
                           {movie.genre}
                         </p>
@@ -907,7 +912,6 @@ export default function Cinema() {
                           </span>
                           <Link
                             to={`/cinema/film/${buildMovieSeo(movie).slug}`}
-                            onClick={(e) => e.stopPropagation()}
                             className="font-bold text-[#DFDACF] hover:text-[#D97952] underline underline-offset-2 whitespace-nowrap py-1"
                           >
                             Детальніше
@@ -921,10 +925,7 @@ export default function Cinema() {
                               <button
                                 key={session}
                                 type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  selectSession(movie, session, afishaDate);
-                                }}
+                                onClick={() => selectSession(movie, session, afishaDate)}
                                 className="group/btn tactile w-full min-h-[44px] bg-[#DFDACF] hover:bg-[#A34A28] text-[#232521] hover:text-white px-2.5 sm:px-3.5 py-2 rounded-xl text-[11px] sm:text-xs font-extrabold flex items-center justify-between cursor-pointer tabular-nums"
                               >
                                 <span className="inline-flex items-center gap-1 sm:gap-1.5">
@@ -1238,13 +1239,13 @@ export default function Cinema() {
         type="button"
         onClick={scrollToTop}
         aria-label="Повернутися вгору"
-        className={`tactile fixed bottom-24 right-4 md:bottom-10 md:right-10 w-12 h-12 sm:w-14 sm:h-14 bg-[#A34A28] text-white rounded-full flex items-center justify-center shadow-lg hover:bg-[#232521] md:hover:-translate-y-1 transition-[opacity,transform,background-color] duration-300 z-30 cursor-pointer ${
+        className={`tactile fixed bottom-22 right-3 md:bottom-5 md:right-5 w-11 h-11 md:w-12 md:h-12 bg-[#232521]/85 hover:bg-[#A34A28] backdrop-blur-sm border border-[#DFDACF]/20 text-white rounded-full flex items-center justify-center shadow-lg transition-[opacity,transform,background-color] duration-300 z-30 cursor-pointer ${
           showBackToTop
             ? 'opacity-100 translate-y-0'
             : 'opacity-0 translate-y-10 pointer-events-none'
         }`}
       >
-        <ArrowUp size={24} />
+        <ArrowUp size={20} />
       </button>
     </div>
   );

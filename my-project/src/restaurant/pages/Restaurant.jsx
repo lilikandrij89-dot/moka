@@ -35,10 +35,12 @@ import {
   formatPhoneInput,
   generateDates,
   getAvailableTimesForDate,
+  isMovieActiveOnDate,
   isSessionPast,
   isValidUkrainianPhone,
   parseLocalDate,
   toDateInputValue,
+  toSessionDateKey,
 } from '../../shared/helpers';
 import { notifyBookingWebhook } from '../../shared/notifications';
 
@@ -83,6 +85,7 @@ export default function Restaurant() {
   const [galleryPhoto, setGalleryPhoto] = useState(null);
   const [activeMenuTab, setActiveMenuTab] = useState(MENU_TABS[0].id);
   const [showAllPastEvents, setShowAllPastEvents] = useState(false);
+  const [todaySessions, setTodaySessions] = useState([]);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   const [bookingModal, setBookingModal] = useState({ isOpen: false, step: 1, eventTitle: '' });
@@ -136,6 +139,42 @@ export default function Restaurant() {
   useEffect(() => {
     const timer = setInterval(() => setNowMs(Date.now()), 60000);
     return () => clearInterval(timer);
+  }, []);
+
+  // Живий віджет «Сьогодні в кіно» на сторінці ресторану (лінивий запит до Firestore)
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const { getDocs } = await import('firebase/firestore');
+        const snap = await getDocs(collection(db, 'movies'));
+        if (!active) return;
+        const today = new Date();
+        const dateKey = toSessionDateKey(today);
+        const list = [];
+        for (const docSnap of snap.docs) {
+          const m = { id: docSnap.id, ...docSnap.data() };
+          if (m.isHidden || !isMovieActiveOnDate(m, today)) continue;
+          for (const time of Array.isArray(m.sessions) ? m.sessions : []) {
+            list.push({
+              movieId: m.id,
+              title: m.title,
+              time,
+              dateKey,
+              isPast: isSessionPast(today, time),
+            });
+          }
+        }
+        list.sort((a, b) => a.time.localeCompare(b.time));
+        const upcoming = list.filter((s) => !s.isPast);
+        setTodaySessions((upcoming.length > 0 ? upcoming : list).slice(0, 4));
+      } catch {
+        // Безпечно пропускаємо, якщо мережа недоступна
+      }
+    })();
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -1006,6 +1045,29 @@ export default function Restaurant() {
                 Наш камерний кінозал на 30 преміальних крісел знаходиться в тому ж комплексі.
                 Забронюйте столик за годину до сеансу — і не поспішайте на прем’єру.
               </p>
+
+              {todaySessions.length > 0 && (
+                <div className="w-full space-y-2 pt-1">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#DFDACF]/65">
+                    Сьогодні в кіно — натисніть на час:
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {todaySessions.map((s) => (
+                      <Link
+                        key={`${s.movieId}-${s.time}`}
+                        to={`/cinema?movie=${encodeURIComponent(s.movieId)}&date=${s.dateKey}&session=${encodeURIComponent(s.time)}`}
+                        className="group tactile min-h-[42px] px-3.5 py-2 rounded-xl bg-[#DFDACF]/12 hover:bg-[#A34A28] border border-[#DFDACF]/20 hover:border-[#A34A28] text-white text-xs font-bold inline-flex items-center gap-2 transition-colors"
+                      >
+                        <span className="tabular-nums font-extrabold text-[#D97952] group-hover:text-white transition-colors">
+                          {s.time}
+                        </span>
+                        <span className="truncate max-w-[160px]">{s.title}</span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <Link
                 to="/cinema"
                 className="tactile inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#DFDACF] hover:bg-[#A34A28] text-[#232521] hover:text-white text-xs sm:text-sm font-extrabold tracking-wide"
@@ -1186,13 +1248,13 @@ export default function Restaurant() {
         type="button"
         onClick={scrollToTop}
         aria-label="Повернутися вгору"
-        className={`tactile fixed bottom-24 right-4 md:bottom-10 md:right-10 w-12 h-12 sm:w-14 sm:h-14 bg-[#A34A28] text-white rounded-full flex items-center justify-center shadow-lg hover:bg-[#232521] md:hover:-translate-y-1 transition-[opacity,transform,background-color] duration-300 z-30 cursor-pointer ${
+        className={`tactile fixed bottom-22 right-3 md:bottom-5 md:right-5 w-11 h-11 md:w-12 md:h-12 bg-[#232521]/85 hover:bg-[#A34A28] backdrop-blur-sm border border-[#DFDACF]/20 text-white rounded-full flex items-center justify-center shadow-lg transition-[opacity,transform,background-color] duration-300 z-30 cursor-pointer ${
           showBackToTop
             ? 'opacity-100 translate-y-0'
             : 'opacity-0 translate-y-10 pointer-events-none'
         }`}
       >
-        <ArrowUp size={24} />
+        <ArrowUp size={20} />
       </button>
     </div>
   );

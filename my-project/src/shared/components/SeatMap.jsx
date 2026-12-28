@@ -14,10 +14,39 @@ export default function SeatMap({
 
   return (
     <div className="w-full flex flex-col items-center">
-      {/* Екран */}
-      <div className="w-full max-w-[320px] sm:max-w-sm mx-auto mb-5 text-center">
-        <span className="block text-xs font-bold text-[#232521]/70 mb-2">Екран</span>
-        <div className="h-1.5 w-full rounded-full bg-gradient-to-r from-transparent via-[#232521]/50 to-transparent" />
+      {/* Вигнутий екран із м'яким світлом */}
+      <div className="relative w-full max-w-[330px] sm:max-w-[390px] mx-auto mb-5 sm:mb-6 pt-1 text-center select-none">
+        <svg
+          viewBox="0 0 360 46"
+          className="w-full h-11 overflow-visible block"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id="mokaScreenBeam" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#232521" stopOpacity="0.16" />
+              <stop offset="100%" stopColor="#232521" stopOpacity="0" />
+            </linearGradient>
+            <linearGradient id="mokaScreenLine" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#A34A28" stopOpacity="0.15" />
+              <stop offset="50%" stopColor="#232521" stopOpacity="0.78" />
+              <stop offset="100%" stopColor="#A34A28" stopOpacity="0.15" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M 10 34 Q 180 -6 350 34 L 336 46 Q 180 12 24 46 Z"
+            fill="url(#mokaScreenBeam)"
+          />
+          <path
+            d="M 10 34 Q 180 -6 350 34"
+            fill="none"
+            stroke="url(#mokaScreenLine)"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+          />
+        </svg>
+        <span className="font-handwritten text-2xl text-[#232521]/70 leading-none block -mt-6">
+          екран
+        </span>
       </div>
 
       {/* Сітка крісел 6 × 5 — флюїдна на 360px (нульовий горизонтальний скрол і >=44px висота) */}
@@ -65,7 +94,7 @@ export default function SeatMap({
                         aria-label={`Ряд ${rowNum}, місце ${colNum} — ${statusText}`}
                         className={`${baseClass} ${stateClass}`}
                       >
-                        {colNum}
+                        {isOccupied ? '×' : colNum}
                       </div>
                     );
                   }
@@ -81,7 +110,7 @@ export default function SeatMap({
                       onClick={() => onToggleSeat && onToggleSeat(seatId)}
                       className={`${baseClass} ${stateClass}`}
                     >
-                      {colNum}
+                      {isOccupied ? '×' : colNum}
                     </button>
                   );
                 })}
@@ -108,7 +137,9 @@ export default function SeatMap({
           <span>Обрано</span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="w-4 h-4 rounded-md bg-[#232521]/18" />
+          <span className="w-4 h-4 rounded-md bg-[#232521]/14 text-[#232521]/55 text-[11px] font-extrabold inline-flex items-center justify-center leading-none">
+            ×
+          </span>
           <span>Зайнято</span>
         </div>
       </div>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowRight,
   ArrowUp,
@@ -75,6 +75,7 @@ function GalleryImage({ src, alt, className, onOpen, priority = false }) {
 }
 
 export default function Restaurant() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [user, setUser] = useState(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('about');
@@ -282,6 +283,17 @@ export default function Restaurant() {
     setPhoneError('');
     setIsGuestDropdownOpen(false);
   };
+
+  // Авто-відкриття форми броні столика при переході з /cinema («Спершу вечеря?» -> ?book=1)
+  useEffect(() => {
+    if (searchParams.get('book') !== '1') return undefined;
+    const timer = setTimeout(() => {
+      openBooking();
+      setSearchParams({}, { replace: true });
+    }, 0);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
   const closeBooking = () => {
     setBookingModal({ isOpen: false, step: 1, eventTitle: '' });

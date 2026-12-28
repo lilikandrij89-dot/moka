@@ -1,4 +1,5 @@
 import { useContext, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { doc, getDoc } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import {
@@ -17,7 +18,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { BookingContext } from '../BookingContext';
-import { CONTACTS } from '../../shared/data';
+import { CONTACTS, MOKA_PHOTOS } from '../../shared/data';
 import { db, functions, USE_SERVER_BOOKING } from '../../shared/firebase';
 import {
   buildCinemaTicketIcs,
@@ -798,6 +799,15 @@ export default function BookingModal() {
               </div>
 
               <div className="relative px-5 py-4 space-y-2.5 text-sm border-t-2 border-dashed border-[#DFDACF]">
+                {/* Напівкруглі відривні вирізи квитка */}
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-3 -left-3 w-6 h-6 rounded-full bg-[#DFDACF]"
+                />
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-3 -right-3 w-6 h-6 rounded-full bg-[#DFDACF]"
+                />
                 <div className="flex justify-between gap-3">
                   <span className="text-[#5B5650] shrink-0">Фільм</span>
                   <span className="font-bold text-[#1C1E1A] text-right">
@@ -870,6 +880,41 @@ export default function BookingModal() {
             >
               Повернутися на афішу
             </button>
+
+            {/* Інтерактивний крос-продаж після броні квитка */}
+            <div className="bg-[#232521] text-[#DFDACF] rounded-3xl p-4 sm:p-5 text-left flex flex-col sm:flex-row items-center gap-4 shadow-sm border border-[#232521]/10">
+              <img
+                src={MOKA_PHOTOS.hall}
+                alt="Ресторан MOKA"
+                className="w-20 h-20 rounded-full object-cover border-2 border-[#DFDACF]/25 shrink-0"
+              />
+              <div className="flex-1 min-w-0 text-center sm:text-left space-y-2">
+                <div>
+                  <h4 className="text-base font-extrabold text-white leading-tight">
+                    Спершу вечеря?
+                  </h4>
+                  <p className="text-xs text-[#DFDACF]/80 mt-0.5 leading-relaxed">
+                    Ресторан MOKA за кілька кроків від залу. Забронюйте стіл до або після сеансу.
+                  </p>
+                </div>
+                <div className="flex flex-wrap justify-center sm:justify-start gap-2 pt-0.5">
+                  <Link
+                    to="/restaurant?book=1"
+                    onClick={handleClose}
+                    className="tactile min-h-[38px] px-4 py-1.5 rounded-full bg-[#DFDACF] hover:bg-[#A34A28] text-[#232521] hover:text-white text-xs font-extrabold inline-flex items-center justify-center transition-colors"
+                  >
+                    Забронювати стіл
+                  </Link>
+                  <Link
+                    to="/restaurant"
+                    onClick={handleClose}
+                    className="tactile min-h-[38px] px-4 py-1.5 rounded-full bg-transparent border border-[#DFDACF]/35 hover:border-white text-[#DFDACF] hover:text-white text-xs font-bold inline-flex items-center justify-center transition-colors"
+                  >
+                    Про ресторан
+                  </Link>
+                </div>
+              </div>
+            </div>
           </div>
         )}
       </ModalShell>

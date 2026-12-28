@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 
 export default function SiteNavbar({
@@ -5,6 +6,7 @@ export default function SiteNavbar({
   navItems,
   ctaLabel,
   mobileCtaLabel,
+  activeMode, // 'restaurant' | 'cinema'
   desktopBreakpoint = 'lg',
   isScrolled,
   showCta,
@@ -27,20 +29,49 @@ export default function SiteNavbar({
           : 'bg-[#DFDACF]/80 md:bg-transparent backdrop-blur-sm md:backdrop-blur-none py-2 md:py-3.5'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 md:h-20 flex justify-between items-center gap-3">
-        <div className="flex items-center shrink-0">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 md:h-20 flex justify-between items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
           <LogoComponent onClick={scrollToTop} />
+
+          {/* Компактний перемикач Ресторан | Кіно на десктопі */}
+          {activeMode && (
+            <div
+              className="hidden sm:inline-flex items-center p-0.5 rounded-full bg-white/90 border border-[#232521]/12 shadow-xs"
+              aria-label="Перемкнути розділ комплексу"
+            >
+              <Link
+                to="/restaurant"
+                className={`px-3 py-1.5 rounded-full text-[11px] font-extrabold transition-colors ${
+                  activeMode === 'restaurant'
+                    ? 'bg-[#232521] text-[#DFDACF]'
+                    : 'text-[#232521]/70 hover:text-[#232521]'
+                }`}
+              >
+                Ресторан
+              </Link>
+              <Link
+                to="/cinema"
+                className={`px-3 py-1.5 rounded-full text-[11px] font-extrabold transition-colors ${
+                  activeMode === 'cinema'
+                    ? 'bg-[#232521] text-[#DFDACF]'
+                    : 'text-[#232521]/70 hover:text-[#232521]'
+                }`}
+              >
+                Кіно
+              </Link>
+            </div>
+          )}
         </div>
 
         <div
-          className={`${desktopFlex} items-center gap-6 lg:gap-10 bg-white/88 px-6 lg:px-8 py-1 rounded-full shadow-sm border border-white`}
+          className={`${desktopFlex} items-center gap-5 lg:gap-8 bg-white/88 px-5 lg:px-7 py-1 rounded-full shadow-sm border border-white`}
         >
           {navItems.map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={(e) => scrollToSection(e, item.id)}
-              className={`group cursor-pointer min-h-[44px] inline-flex items-center text-xs lg:text-sm uppercase tracking-wider font-extrabold transition-colors relative ${
+              className={`group cursor-pointer min-h-[44px] inline-flex items-center text-xs lg:text-sm uppercase tracking-wider font-extrabold transition-colors relative whitespace-nowrap ${
                 activeSection === item.id
                   ? 'text-[#A34A28]'
                   : 'text-[#232521]/75 hover:text-[#232521]'
@@ -94,6 +125,33 @@ export default function SiteNavbar({
           className={`${mobileOnly} absolute top-full left-0 w-full z-50 bg-[#DFDACF] border-b border-[#232521]/20 px-4 pt-3 pb-5 flex flex-col gap-1.5 shadow-2xl rounded-b-[1.75rem]`}
           style={{ backgroundColor: '#DFDACF' }}
         >
+          {activeMode && (
+            <div className="grid grid-cols-2 gap-1.5 p-1 mb-2 rounded-2xl bg-white/90 border border-[#232521]/10">
+              <Link
+                to="/restaurant"
+                onClick={() => setIsMenuOpen(false)}
+                className={`min-h-[40px] rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-center transition-colors ${
+                  activeMode === 'restaurant'
+                    ? 'bg-[#232521] text-[#DFDACF]'
+                    : 'text-[#232521]/75'
+                }`}
+              >
+                Ресторан
+              </Link>
+              <Link
+                to="/cinema"
+                onClick={() => setIsMenuOpen(false)}
+                className={`min-h-[40px] rounded-xl text-xs font-extrabold uppercase tracking-wider flex items-center justify-center transition-colors ${
+                  activeMode === 'cinema'
+                    ? 'bg-[#232521] text-[#DFDACF]'
+                    : 'text-[#232521]/75'
+                }`}
+              >
+                Кіно
+              </Link>
+            </div>
+          )}
+
           {navItems.map((item) => (
             <button
               key={item.id}

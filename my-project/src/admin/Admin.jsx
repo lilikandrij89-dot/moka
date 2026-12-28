@@ -19,6 +19,7 @@ import {
   LogOut,
   MonitorPlay,
   Percent,
+  Sparkles,
   Ticket,
   Utensils,
 } from 'lucide-react';
@@ -31,6 +32,7 @@ import RestaurantTab from './components/RestaurantTab';
 import CashierTab from './components/CashierTab';
 import MoviesTab from './components/MoviesTab';
 import PromosTab from './components/PromosTab';
+import HallRentalsTab from './components/HallRentalsTab';
 import mokaAdminLogo from '../assets/logo-admin.webp';
 
 const ADMIN_UID_ALLOWLIST = (
@@ -92,6 +94,7 @@ export default function Admin() {
   const [activeTab, setActiveTab] = useState('cinema');
   const [cinemaOrders, setCinemaOrders] = useState([]);
   const [restoBookings, setRestoBookings] = useState([]);
+  const [hallRentals, setHallRentals] = useState([]);
   const [promos, setPromos] = useState([]);
   const [movies, setMovies] = useState([]);
   const [confirmState, setConfirmState] = useState(null);
@@ -150,6 +153,16 @@ export default function Admin() {
       () => toast.error('Немає доступу до бронювань ресторану')
     );
 
+    const unsubRentals = onSnapshot(
+      collection(db, 'hall_rentals'),
+      (snap) => {
+        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        list.sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+        setHallRentals(list);
+      },
+      () => toast.error('Немає доступу до заявок на оренду залу')
+    );
+
     const unsubPromos = onSnapshot(collection(db, 'promos'), (snap) => {
       setPromos(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
     });
@@ -172,6 +185,7 @@ export default function Admin() {
     return () => {
       unsubOrders();
       unsubResto();
+      unsubRentals();
       unsubPromos();
       unsubMovies();
     };
@@ -306,6 +320,31 @@ export default function Admin() {
         try {
           await deleteDoc(doc(db, 'restaurant_bookings', bookingId));
           toast.success('Бронювання видалено');
+        } catch {
+          toast.error('Помилка видалення');
+        }
+      },
+    });
+  };
+
+  const handleUpdateHallRental = async (rentalId, status) => {
+    try {
+      await updateDoc(doc(db, 'hall_rentals', rentalId), { status });
+      toast.success('Статус оновлено');
+    } catch {
+      toast.error('Помилка оновлення заявки');
+    }
+  };
+
+  const handleDeleteHallRental = (rentalId) => {
+    requestConfirm({
+      title: 'Видалити заявку на оренду залу?',
+      description: 'Ця дія видалить заявку з бази назавжди.',
+      confirmLabel: 'Видалити заявку',
+      action: async () => {
+        try {
+          await deleteDoc(doc(db, 'hall_rentals', rentalId));
+          toast.success('Заявку видалено');
         } catch {
           toast.error('Помилка видалення');
         }
@@ -466,9 +505,15 @@ export default function Admin() {
     );
   }
 
+  const newRentalsCount = hallRentals.filter((r) => r.status === 'new').length;
   const tabs = [
     { id: 'cinema', label: 'Замовлення', icon: Ticket },
     { id: 'resto', label: 'Ресторан', icon: Utensils },
+    {
+      id: 'rentals',
+      label: newRentalsCount > 0 ? `Оренда залу (${newRentalsCount})` : 'Оренда залу',
+      icon: Sparkles,
+    },
     { id: 'promos', label: 'Промокоди', icon: Percent },
     { id: 'movies', label: 'Фільми', icon: Film },
   ];
@@ -568,6 +613,14 @@ export default function Admin() {
               bookings={restoBookings}
               onUpdateBooking={handleUpdateRestoBooking}
               onDeleteBooking={handleDeleteRestoBooking}
+            />
+          )}
+
+          {activeTab === 'rentals' && (
+            <HallRentalsTab
+              rentals={hallRentals}
+              onUpdateRental={handleUpdateHallRental}
+              onDeleteRental={handleDeleteHallRental}
             />
           )}
 

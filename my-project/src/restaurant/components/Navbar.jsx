@@ -25,6 +25,7 @@ export default function Navbar({
       navItems={RESTAURANT_NAV_ITEMS}
       ctaLabel="Бронювати"
       mobileCtaLabel="Бронювати стіл"
+      activeMode="restaurant"
       desktopBreakpoint="lg"
       isScrolled={isScrolled}
       showCta={showCta}

@@ -1,18 +1,24 @@
 import { useState } from 'react';
-import { Eye, EyeOff, Film, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Eye, EyeOff, Film, Globe, Pencil, Plus, Trash2, X } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { toDateInputValue } from '../../shared/helpers';
+import { buildMovieSeo, toDateInputValue } from '../../shared/helpers';
 
 const INITIAL_FORM = {
   title: '',
   genre: '',
   image: '',
   trailerUrl: '',
+  description: '',
+  year: '',
+  duration: '',
   rating: '16+',
   startDate: '',
   endDate: '',
   sessions: ['18:00'],
   isHidden: false,
+  slug: '',
+  seoTitle: '',
+  seoDescription: '',
 };
 
 export default function MoviesTab({ movies, onSaveMovie, onDeleteMovie, onToggleHidden }) {
@@ -27,11 +33,17 @@ export default function MoviesTab({ movies, onSaveMovie, onDeleteMovie, onToggle
       genre: movie.genre || '',
       image: movie.image || '',
       trailerUrl: movie.trailerUrl || '',
+      description: movie.description || '',
+      year: movie.year ? String(movie.year) : '',
+      duration: movie.duration || '',
       rating: movie.rating || '16+',
       startDate: toDateInputValue(movie.startDate),
       endDate: toDateInputValue(movie.endDate),
       sessions: Array.isArray(movie.sessions) && movie.sessions.length > 0 ? movie.sessions : ['18:00'],
       isHidden: Boolean(movie.isHidden),
+      slug: movie.slug || '',
+      seoTitle: movie.seoTitle || '',
+      seoDescription: movie.seoDescription || '',
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -82,16 +94,29 @@ export default function MoviesTab({ movies, onSaveMovie, onDeleteMovie, onToggle
     }
 
     setIsSaving(true);
-    const ok = await onSaveMovie(editingMovieId, {
+    const baseMovie = {
       title: movieForm.title.trim(),
       genre: movieForm.genre.trim(),
       image: movieForm.image.trim(),
       trailerUrl: movieForm.trailerUrl.trim(),
+      description: movieForm.description.trim(),
+      year: movieForm.year.trim(),
+      duration: movieForm.duration.trim(),
       rating: movieForm.rating.trim() || '0+',
       startDate: movieForm.startDate,
       endDate: movieForm.endDate,
       sessions: uniqueSessions,
       isHidden: Boolean(movieForm.isHidden),
+      slug: movieForm.slug.trim(),
+      seoTitle: movieForm.seoTitle.trim(),
+      seoDescription: movieForm.seoDescription.trim(),
+    };
+    const autoSeo = buildMovieSeo(baseMovie);
+    const ok = await onSaveMovie(editingMovieId, {
+      ...baseMovie,
+      slug: autoSeo.slug,
+      seoTitle: autoSeo.seoTitle,
+      seoDescription: autoSeo.seoDescription,
     });
     setIsSaving(false);
 
@@ -99,6 +124,8 @@ export default function MoviesTab({ movies, onSaveMovie, onDeleteMovie, onToggle
       handleCancelEdit();
     }
   };
+
+  const seoPreview = buildMovieSeo(movieForm);
 
   return (
     <div className="bg-white rounded-3xl border border-[#232521]/8 overflow-hidden flex flex-col lg:flex-row min-h-[600px]">
@@ -200,6 +227,48 @@ export default function MoviesTab({ movies, onSaveMovie, onDeleteMovie, onToggle
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-[#5B5650] mb-1.5">
+                Рік (необов’язково)
+              </label>
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={4}
+                value={movieForm.year}
+                onChange={(e) => setMovieForm({ ...movieForm, year: e.target.value.replace(/\D/g, '') })}
+                placeholder="2026"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#232521]/15 focus:border-[#A34A28] text-base sm:text-sm font-medium tabular-nums"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#5B5650] mb-1.5">
+                Тривалість
+              </label>
+              <input
+                type="text"
+                value={movieForm.duration}
+                onChange={(e) => setMovieForm({ ...movieForm, duration: e.target.value })}
+                placeholder="118 хв"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#232521]/15 focus:border-[#A34A28] text-base sm:text-sm font-medium"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-[#5B5650] mb-1.5">
+              Опис фільму для сторінки та Google
+            </label>
+            <textarea
+              rows={3}
+              value={movieForm.description}
+              onChange={(e) => setMovieForm({ ...movieForm, description: e.target.value })}
+              placeholder="Короткий синопсис сюжету..."
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#232521]/15 focus:border-[#A34A28] text-base sm:text-xs font-medium resize-none"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-[#5B5650] mb-1.5">
                 Початок прокату
               </label>
               <input
@@ -258,6 +327,49 @@ export default function MoviesTab({ movies, onSaveMovie, onDeleteMovie, onToggle
                   </button>
                 </div>
               ))}
+            </div>
+          </div>
+
+          <div className="pt-3 border-t border-[#232521]/10 space-y-2.5">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-[#232521]">
+              <Globe size={14} className="text-[#A34A28]" />
+              Автоматичне SEO для Google
+            </div>
+
+            <div className="p-3 rounded-xl bg-white border border-[#232521]/10 space-y-0.5">
+              <p className="text-[10px] text-emerald-700 font-medium truncate">
+                moka-complex.pages.dev/cinema/film/{seoPreview.slug}
+              </p>
+              <p className="text-xs font-bold text-[#1a0dab] leading-snug line-clamp-1">
+                {seoPreview.seoTitle}
+              </p>
+              <p className="text-[11px] text-[#5B5650] leading-snug line-clamp-2">
+                {seoPreview.seoDescription}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-2">
+              <input
+                type="text"
+                value={movieForm.slug}
+                onChange={(e) => setMovieForm({ ...movieForm, slug: e.target.value })}
+                placeholder={`Slug (авто: ${seoPreview.slug})`}
+                className="w-full px-3 py-2 rounded-lg bg-white border border-[#232521]/12 focus:border-[#A34A28] text-base sm:text-xs font-medium"
+              />
+              <input
+                type="text"
+                value={movieForm.seoTitle}
+                onChange={(e) => setMovieForm({ ...movieForm, seoTitle: e.target.value })}
+                placeholder="SEO Title (генерується автоматично)"
+                className="w-full px-3 py-2 rounded-lg bg-white border border-[#232521]/12 focus:border-[#A34A28] text-base sm:text-xs font-medium"
+              />
+              <input
+                type="text"
+                value={movieForm.seoDescription}
+                onChange={(e) => setMovieForm({ ...movieForm, seoDescription: e.target.value })}
+                placeholder="SEO Description (генерується автоматично)"
+                className="w-full px-3 py-2 rounded-lg bg-white border border-[#232521]/12 focus:border-[#A34A28] text-base sm:text-xs font-medium"
+              />
             </div>
           </div>
 

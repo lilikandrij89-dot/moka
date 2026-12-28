@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUp, Clock, Loader2, Play, Ticket, Utensils, X } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowRight, ArrowUp, Clock, Loader2, Play, Sparkles, Ticket, Utensils, X } from 'lucide-react';
 import { onAuthStateChanged, signInAnonymously } from 'firebase/auth';
 import {
   addDoc,
@@ -17,6 +17,7 @@ import toast from 'react-hot-toast';
 import { auth, db, functions, USE_SERVER_BOOKING } from '../../shared/firebase';
 import { COLORS, CONTACTS, MOKA_PHOTOS, ROW_1, ROW_2, ROW_3 } from '../../shared/data';
 import {
+  buildMovieSeo,
   extractYouTubeId,
   formatPhoneInput,
   generateBookingCode,
@@ -29,6 +30,8 @@ import {
   isSessionPast,
   isValidUkrainianPhone,
   parseLocalDate,
+  saveMyTicket,
+  toDateInputValue,
   toSessionDateKey,
 } from '../../shared/helpers';
 import { calculateOrderTotals, getTicketPrice, HALL_CONFIG } from '../../shared/pricing';
@@ -37,17 +40,22 @@ import Navbar from '../components/Navbar';
 import Logo from '../components/Logo';
 import Footer from '../components/Footer';
 import BookingModal from '../components/BookingModal';
+import PrivateHallModal from '../components/PrivateHallModal';
+import MyTicketsModal from '../components/MyTicketsModal';
 import { BookingContext } from '../BookingContext';
 import HorizontalScroller from '../../shared/components/HorizontalScroller';
 import ModalShell from '../../shared/components/ModalShell';
 
 export default function Cinema() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [user, setUser] = useState(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('about');
   const [isScrolled, setIsScrolled] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [isCinemaOpen, setIsCinemaOpen] = useState(() => isComplexOpenNow());
+  const [isHallModalOpen, setIsHallModalOpen] = useState(false);
+  const [isMyTicketsOpen, setIsMyTicketsOpen] = useState(false);
 
   const [movies, setMovies] = useState([]);
   const [isLoadingMovies, setIsLoadingMovies] = useState(true);
@@ -339,6 +347,30 @@ export default function Cinema() {
     setBookingError('');
   };
 
+  // Авто-відкриття BookingModal при переході зі сторінки фільму /cinema/film/:slug
+  useEffect(() => {
+    if (!movies.length) return undefined;
+    const movieParam = searchParams.get('movie');
+    if (!movieParam) return undefined;
+    const matched = movies.find(
+      (m) => m.id === movieParam || m.slug === movieParam || buildMovieSeo(m).slug === movieParam
+    );
+    if (!matched) return undefined;
+    const dateParam = searchParams.get('date');
+    const sessionParam = searchParams.get('session');
+    const prefDate = dateParam ? parseLocalDate(dateParam) : null;
+    const timer = setTimeout(() => {
+      if (sessionParam && matched.sessions?.includes(sessionParam)) {
+        selectSession(matched, sessionParam, prefDate);
+      } else {
+        handleMovieClick(matched, prefDate);
+      }
+      setSearchParams({}, { replace: true });
+    }, 0);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [movies, searchParams]);
+
   const changeStep = (newStep) => {
     setBookingError('');
     setCheckoutStep(newStep);
@@ -472,6 +504,14 @@ export default function Cinema() {
         bookingCode: issuedCode,
         movieTitle: bookingModal.movie.title,
         sessionDate: selectedDate,
+        sessionTime: bookingModal.session,
+        seats: seatsSnapshot,
+        totalAmount: finalTotalAmount,
+      });
+      saveMyTicket({
+        bookingCode: issuedCode,
+        movieTitle: bookingModal.movie.title,
+        sessionDate: toDateInputValue(selectedDate),
         sessionTime: bookingModal.session,
         seats: seatsSnapshot,
         totalAmount: finalTotalAmount,
@@ -856,15 +896,24 @@ export default function Cinema() {
                         <h3 className="text-sm sm:text-base font-extrabold text-white mb-1 leading-snug line-clamp-2">
                           {movie.title}
                         </h3>
-                        <p className="text-[#DFDACF]/65 text-[11px] mb-2.5 sm:mb-3 font-medium line-clamp-1">
+                        <p className="text-[#DFDACF]/65 text-[11px] mb-2 font-medium line-clamp-1">
                           {movie.genre}
                         </p>
 
-                        <div className="flex items-center justify-between text-[11px] sm:text-xs text-[#DFDACF]/75 mb-2.5 sm:mb-3 tabular-nums">
-                          <span>Вільно</span>
-                          <strong className="text-[#D97952] font-extrabold">
-                            {freeCount}/{HALL_CONFIG.totalSeats}
-                          </strong>
+                        <div className="flex items-center justify-between gap-2 text-[11px] sm:text-xs text-[#DFDACF]/75 mb-2.5 sm:mb-3 tabular-nums">
+                          <span>
+                            Вільно{' '}
+                            <strong className="text-[#D97952] font-extrabold">
+                              {freeCount}/{HALL_CONFIG.totalSeats}
+                            </strong>
+                          </span>
+                          <Link
+                            to={`/cinema/film/${buildMovieSeo(movie).slug}`}
+                            onClick={(e) => e.stopPropagation()}
+                            className="font-bold text-[#DFDACF] hover:text-[#D97952] underline underline-offset-2 whitespace-nowrap py-1"
+                          >
+                            Детальніше
+                          </Link>
                         </div>
 
                         <div className="mt-auto flex flex-col gap-1.5">
@@ -940,11 +989,14 @@ export default function Cinema() {
                             </button>
                           )}
                         </div>
-                        <div className="p-3">
-                          <h4 className="text-sm font-extrabold text-white line-clamp-2">
+                        <div className="p-3 flex flex-col gap-1">
+                          <Link
+                            to={`/cinema/film/${buildMovieSeo(movie).slug}`}
+                            className="text-sm font-extrabold text-white hover:text-[#D97952] line-clamp-2 transition-colors"
+                          >
                             {movie.title}
-                          </h4>
-                          <p className="text-[11px] text-[#DFDACF]/65 mt-0.5 line-clamp-1">
+                          </Link>
+                          <p className="text-[11px] text-[#DFDACF]/65 line-clamp-1">
                             {movie.genre}
                           </p>
                         </div>
@@ -972,13 +1024,27 @@ export default function Cinema() {
                   Забронюйте до 6 місць онлайн за 30 секунд — без передоплати, оплата на касі перед початком сеансу.
                 </p>
               </div>
-              <div>
+              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
                 <button
                   type="button"
                   onClick={openBookingSelection}
-                  className="tactile btn-shine inline-flex items-center justify-center gap-3 w-full sm:w-auto min-h-[48px] bg-[#232521] text-[#DFDACF] py-3.5 px-8 rounded-full text-sm font-extrabold tracking-wide shadow-lg hover:bg-[#A34A28] hover:text-white cursor-pointer"
+                  className="tactile btn-shine inline-flex items-center justify-center gap-2.5 w-full sm:w-auto min-h-[48px] bg-[#232521] text-[#DFDACF] py-3.5 px-7 rounded-full text-sm font-extrabold tracking-wide shadow-lg hover:bg-[#A34A28] hover:text-white cursor-pointer"
                 >
                   <Ticket size={18} /> Забронювати квитки <ArrowRight size={17} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsHallModalOpen(true)}
+                  className="tactile inline-flex items-center justify-center gap-2 flex-1 sm:flex-none min-h-[48px] bg-[#F6F2EB] text-[#232521] border border-[#232521]/15 py-3 px-5 rounded-full text-xs sm:text-sm font-extrabold hover:border-[#A34A28] hover:text-[#A34A28] cursor-pointer"
+                >
+                  <Sparkles size={16} /> Зал для своїх
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsMyTicketsOpen(true)}
+                  className="tactile inline-flex items-center justify-center gap-2 flex-1 sm:flex-none min-h-[48px] bg-[#F6F2EB] text-[#232521] border border-[#232521]/15 py-3 px-5 rounded-full text-xs sm:text-sm font-extrabold hover:border-[#A34A28] hover:text-[#A34A28] cursor-pointer"
+                >
+                  <Ticket size={16} /> Мій квиток
                 </button>
               </div>
             </div>
@@ -1140,6 +1206,9 @@ export default function Cinema() {
       <BookingContext.Provider value={bookingContextValue}>
         <BookingModal />
       </BookingContext.Provider>
+
+      <PrivateHallModal isOpen={isHallModalOpen} onClose={() => setIsHallModalOpen(false)} />
+      <MyTicketsModal isOpen={isMyTicketsOpen} onClose={() => setIsMyTicketsOpen(false)} />
 
       {/* Модальне вікно YouTube-трейлера */}
       <ModalShell

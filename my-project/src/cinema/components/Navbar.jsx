@@ -24,6 +24,7 @@ export default function Navbar({
       navItems={CINEMA_NAV_ITEMS}
       ctaLabel="Забронювати"
       mobileCtaLabel="Забронювати квитки"
+      activeMode="cinema"
       desktopBreakpoint="md"
       isScrolled={isScrolled}
       showCta={showCta}

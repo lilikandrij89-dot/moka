@@ -329,3 +329,144 @@ export const extractYouTubeId = (rawUrl) => {
   }
   return null;
 };
+
+// Транслитерация украинских/русских названий в чистый URL-slug
+const CYR_MAP = {
+  а: 'a', б: 'b', в: 'v', г: 'h', ґ: 'g', д: 'd', е: 'e', є: 'ye', ж: 'zh',
+  з: 'z', и: 'y', і: 'i', ї: 'yi', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n',
+  о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'kh', ц: 'ts',
+  ч: 'ch', ш: 'sh', щ: 'shch', ь: '', ю: 'yu', я: 'ya', ё: 'yo', ы: 'y', э: 'e', ъ: '',
+};
+
+export const slugifyMovieTitle = (title) => {
+  const lowered = String(title ?? '').trim().toLowerCase();
+  const translit = Array.from(lowered)
+    .map((ch) => (Object.prototype.hasOwnProperty.call(CYR_MAP, ch) ? CYR_MAP[ch] : ch))
+    .join('');
+  return translit
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 72);
+};
+
+// Автоматическая генерация SEO-данных для страницы фильма (при сохранении в админке и при рендере)
+export const buildMovieSeo = (movie = {}) => {
+  const title = String(movie.title || 'Фільм').trim();
+  const genre = String(movie.genre || 'прем’єра').trim();
+  const rating = String(movie.rating || '').trim();
+  const startLabel = movie.startDate ? formatCompactDate(toDateInputValue(movie.startDate)) : '';
+  const endLabel = movie.endDate ? formatCompactDate(toDateInputValue(movie.endDate)) : '';
+  const dateRange = startLabel && endLabel ? `${startLabel}–${endLabel}` : '';
+  const sessions = Array.isArray(movie.sessions) && movie.sessions.length > 0
+    ? movie.sessions.join(', ')
+    : '';
+  const is3D = Boolean(
+    movie.is3D ||
+      String(movie.format || '').toUpperCase().includes('3D') ||
+      genre.toUpperCase().includes('3D')
+  );
+
+  const slug = String(movie.slug || '').trim() || slugifyMovieTitle(title) || String(movie.id || 'film');
+  const seoTitle =
+    String(movie.seoTitle || '').trim() ||
+    `${title}${is3D ? ' (3D)' : ''} — розклад і квитки | MOKA Cinema Маршинці`;
+
+  const descParts = [
+    `${title}${rating ? ` (${rating})` : ''} у MOKA Cinema (Маршинці).`,
+    sessions ? `Сеанси: ${sessions}.` : '',
+    dateRange ? `Прокат: ${dateRange}.` : '',
+    genre ? `${genre}.` : '',
+    'Онлайн-бронювання без передоплати від 120 ₴.',
+  ].filter(Boolean);
+
+  let autoDescription = '';
+  for (const part of descParts) {
+    const candidate = autoDescription ? `${autoDescription} ${part}` : part;
+    if (candidate.length <= 165) {
+      autoDescription = candidate;
+    } else if (!autoDescription) {
+      autoDescription = part.slice(0, 162).replace(/\s+\S*$/, '') + '…';
+      break;
+    }
+  }
+
+  const seoDescription =
+    String(movie.seoDescription || '').trim() || autoDescription;
+
+  return { slug, seoTitle, seoDescription };
+};
+
+// Локальная история собственных билетов гостя (без доступа к чужим заказам)
+const MY_TICKETS_KEY = 'moka_my_tickets';
+
+export const getMyTickets = () => {
+  if (typeof window === 'undefined') return [];
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(MY_TICKETS_KEY) || '[]');
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+
+export const saveMyTicket = (ticket) => {
+  if (typeof window === 'undefined' || !ticket?.bookingCode) return;
+  try {
+    const existing = getMyTickets().filter((t) => t.bookingCode !== ticket.bookingCode);
+    const next = [
+      {
+        ...ticket,
+        savedAt: new Date().toISOString(),
+      },
+      ...existing,
+    ].slice(0, 10);
+    window.localStorage.setItem(MY_TICKETS_KEY, JSON.stringify(next));
+  } catch {
+    // ignore storage quota errors
+  }
+};
+
+// Динамическое обновление SEO-тегов и JSON-LD на странице конкретного фильма
+export const updateMoviePageMeta = ({ title, description, image, pathname, jsonLd }) => {
+  if (typeof document === 'undefined') return;
+  if (title) document.title = title;
+
+  const setMeta = (selector, attr, key, value) => {
+    if (!value) return;
+    let el = document.querySelector(selector);
+    if (!el) {
+      el = document.createElement('meta');
+      el.setAttribute(attr, key);
+      document.head.appendChild(el);
+    }
+    el.setAttribute('content', value);
+  };
+
+  const origin = (import.meta.env.VITE_SITE_URL || 'https://moka-complex.pages.dev').replace(/\/+$/, '');
+  const cleanPath = pathname ? `/${String(pathname).replace(/^\/+|\/+$/g, '')}` : '/';
+  const fullUrl = `${origin}${cleanPath}`;
+
+  setMeta('meta[name="description"]', 'name', 'description', description);
+  setMeta('meta[property="og:title"]', 'property', 'og:title', title);
+  setMeta('meta[property="og:description"]', 'property', 'og:description', description);
+  setMeta('meta[property="og:image"]', 'property', 'og:image', image);
+  setMeta('meta[property="og:url"]', 'property', 'og:url', fullUrl);
+  updateCanonicalMeta(cleanPath);
+
+  const scriptId = 'moka-movie-jsonld';
+  const prev = document.getElementById(scriptId);
+  if (prev) prev.remove();
+  if (jsonLd) {
+    const script = document.createElement('script');
+    script.id = scriptId;
+    script.type = 'application/ld+json';
+    script.textContent = JSON.stringify(jsonLd);
+    document.head.appendChild(script);
+  }
+};
+
+export const clearMovieJsonLd = () => {
+  if (typeof document === 'undefined') return;
+  const prev = document.getElementById('moka-movie-jsonld');
+  if (prev) prev.remove();
+};

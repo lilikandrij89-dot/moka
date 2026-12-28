@@ -10,6 +10,7 @@ import mokaComplexLogo from './assets/logo-complex-dark.webp';
 // Code splitting: публичный сайт содержит только Ресторан и Кинотеатр (код админки полностью вынесен в сборку build:admin)
 const Restaurant = lazy(() => import('./restaurant/pages/Restaurant'));
 const Cinema = lazy(() => import('./cinema/pages/Cinema'));
+const MovieDetail = lazy(() => import('./cinema/pages/MovieDetail'));
 
 function RouteFallback() {
   return (
@@ -302,6 +303,7 @@ export default function App() {
           <Route path="/" element={<HomeHub />} />
           <Route path="/restaurant" element={<Restaurant />} />
           <Route path="/cinema" element={<Cinema />} />
+          <Route path="/cinema/film/:movieId" element={<MovieDetail />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>

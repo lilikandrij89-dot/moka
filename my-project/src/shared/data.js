@@ -244,3 +244,44 @@ export const isFeaturedEventActive = () => {
     return false;
   }
 };
+
+// Додаткові святкові акції та події «Скоро» (автоматично приховуються після expiresAt)
+export const PROMO_EVENTS = [
+  {
+    id: '2026-12-31-gift-moka',
+    title: 'Подарунок від MOKA',
+    shortDate: '31 грудня',
+    subtitle: 'Святкова акція',
+    description:
+      'З 26 до 31 грудня: при замовленні від 3 000 грн отримуйте конверт-запрошення з подарунками. Конверт діє з 2 до 14 січня.',
+    image: '/media/event-gift.webp',
+    instagramUrl: CONTACTS.instagramRest,
+    actionType: 'booking',
+    bookingDate: '2026-12-31',
+    bookingTime: '18:00',
+    expiresAt: '2026-12-31T23:59:59+02:00',
+  },
+  {
+    id: '2026-12-31-free-delivery',
+    title: 'Безкоштовна доставка 31 грудня',
+    shortDate: '31 грудня · 11:00',
+    subtitle: 'Доставка до новорічного столу',
+    description:
+      'З 11:00 до 18:00. Замовляйте улюблене за телефоном 095 585 99 95 і зустрічайте Новий рік без зайвих турбот.',
+    image: '/media/event-delivery.webp',
+    instagramUrl: CONTACTS.instagramRest,
+    actionType: 'call',
+    expiresAt: '2026-12-31T18:30:00+02:00',
+  },
+];
+
+export const getActivePromoEvents = () => {
+  const now = Date.now();
+  return PROMO_EVENTS.filter((ev) => {
+    try {
+      return now <= new Date(ev.expiresAt).getTime();
+    } catch {
+      return false;
+    }
+  });
+};

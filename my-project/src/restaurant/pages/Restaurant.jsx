@@ -22,6 +22,7 @@ import {
   COLORS,
   CONTACTS,
   FEATURED_EVENT,
+  getActivePromoEvents,
   GUEST_OPTIONS,
   isFeaturedEventActive,
   KIDS_ROOM_IMAGES,
@@ -324,6 +325,7 @@ export default function Restaurant() {
   };
 
   const showFeaturedEvent = isFeaturedEventActive();
+  const activePromoEvents = getActivePromoEvents();
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
   const currentMenuTab = MENU_TABS.find((tab) => tab.id === activeMenuTab) || MENU_TABS[0];
 
@@ -469,93 +471,169 @@ export default function Restaurant() {
           </div>
         </section>
 
-        {/* АНОНС ПОДІЇ 2 СІЧНЯ (автоматично приховується після 2 січня) */}
-        {showFeaturedEvent && (
+        {/* ПОДІЇ ТА АКЦІЇ «СКОРО» (кожна автоматично приховується після своєї дати) */}
+        {(showFeaturedEvent || activePromoEvents.length > 0) && (
           <section
             id="events"
-            className="scroll-mt-24 px-3 sm:px-6 lg:px-8 pb-10 md:pb-14 max-w-7xl mx-auto"
+            className="scroll-mt-24 px-3 sm:px-6 lg:px-8 pb-10 md:pb-14 max-w-7xl mx-auto space-y-5"
           >
-            <div className="bg-[#232521] text-[#DFDACF] rounded-[2rem] md:rounded-[2.75rem] p-4 sm:p-7 md:p-9 shadow-xl border border-[#232521]/10 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-8 items-center">
-              <div className="md:col-span-4">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setGalleryPhoto({
-                      src: FEATURED_EVENT.image,
-                      alt: `${FEATURED_EVENT.title} — ${FEATURED_EVENT.shortDate}`,
-                    })
-                  }
-                  aria-label={`Збільшити афішу: ${FEATURED_EVENT.title}`}
-                  className="block w-full max-w-[260px] md:max-w-none mx-auto rounded-2xl overflow-hidden border-2 border-[#DFDACF]/20 shadow-lg cursor-pointer group"
-                >
-                  <img
-                    src={FEATURED_EVENT.image}
-                    alt={`Афіша події «${FEATURED_EVENT.title}» ${FEATURED_EVENT.shortDate}`}
-                    loading="eager"
-                    className="w-full h-auto object-cover group-hover:scale-[1.03] transition-transform duration-500"
-                  />
-                </button>
-              </div>
-
-              <div className="md:col-span-8 text-left space-y-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#A34A28] text-white text-xs font-extrabold tabular-nums">
-                    {FEATURED_EVENT.shortDate}
-                  </span>
-                  <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#DFDACF]/12 border border-[#DFDACF]/20 text-[#DFDACF] text-xs font-bold">
-                    {FEATURED_EVENT.badge}
-                  </span>
-                </div>
-
-                <div>
-                  <p className="font-handwritten text-2xl sm:text-3xl text-[#D97952] leading-none mb-1">
-                    {FEATURED_EVENT.subtitle}
-                  </p>
-                  <h2 className="text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] text-white">
-                    {FEATURED_EVENT.title}
-                  </h2>
-                </div>
-
-                <p className="text-sm sm:text-base text-[#DFDACF]/85 leading-relaxed max-w-[54ch]">
-                  {FEATURED_EVENT.description}
-                </p>
-
-                <div className="flex flex-wrap gap-2">
-                  {FEATURED_EVENT.highlights.map((item) => (
-                    <span
-                      key={item}
-                      className="px-3 py-1.5 rounded-xl bg-[#DFDACF]/10 border border-[#DFDACF]/15 text-xs font-semibold text-white"
-                    >
-                      {item}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 pt-1">
+            {showFeaturedEvent && (
+              <div className="bg-[#232521] text-[#DFDACF] rounded-[2rem] md:rounded-[2.75rem] p-4 sm:p-7 md:p-9 shadow-xl border border-[#232521]/10 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-8 items-center">
+                <div className="md:col-span-4">
                   <button
                     type="button"
                     onClick={() =>
-                      openBooking({
-                        date: FEATURED_EVENT.bookingDate,
-                        time: FEATURED_EVENT.bookingTime,
-                        eventTitle: FEATURED_EVENT.title,
+                      setGalleryPhoto({
+                        src: FEATURED_EVENT.image,
+                        alt: `${FEATURED_EVENT.title} — ${FEATURED_EVENT.shortDate}`,
                       })
                     }
-                    className="tactile btn-shine min-h-[48px] inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-[#A34A28] hover:bg-[#8A3B1E] text-white text-sm font-extrabold cursor-pointer shadow-lg"
+                    aria-label={`Збільшити афішу: ${FEATURED_EVENT.title}`}
+                    className="block w-full max-w-[260px] md:max-w-none mx-auto rounded-2xl overflow-hidden border-2 border-[#DFDACF]/20 shadow-lg cursor-pointer group"
                   >
-                    Забронювати столик <ArrowRight size={16} />
+                    <img
+                      src={FEATURED_EVENT.image}
+                      alt={`Афіша події «${FEATURED_EVENT.title}» ${FEATURED_EVENT.shortDate}`}
+                      loading="eager"
+                      className="w-full h-auto object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                    />
                   </button>
-                  <a
-                    href={FEATURED_EVENT.instagramUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="tactile min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-transparent border border-[#DFDACF]/30 hover:border-white text-[#DFDACF] hover:text-white text-xs sm:text-sm font-bold"
-                  >
-                    Детальніше в Instagram →
-                  </a>
+                </div>
+
+                <div className="md:col-span-8 text-left space-y-4">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#A34A28] text-white text-xs font-extrabold tabular-nums">
+                      {FEATURED_EVENT.shortDate}
+                    </span>
+                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#DFDACF]/12 border border-[#DFDACF]/20 text-[#DFDACF] text-xs font-bold">
+                      {FEATURED_EVENT.badge}
+                    </span>
+                  </div>
+
+                  <div>
+                    <p className="font-handwritten text-2xl sm:text-3xl text-[#D97952] leading-none mb-1">
+                      {FEATURED_EVENT.subtitle}
+                    </p>
+                    <h2 className="text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] text-white">
+                      {FEATURED_EVENT.title}
+                    </h2>
+                  </div>
+
+                  <p className="text-sm sm:text-base text-[#DFDACF]/85 leading-relaxed max-w-[54ch]">
+                    {FEATURED_EVENT.description}
+                  </p>
+
+                  <div className="flex flex-wrap gap-2">
+                    {FEATURED_EVENT.highlights.map((item) => (
+                      <span
+                        key={item}
+                        className="px-3 py-1.5 rounded-xl bg-[#DFDACF]/10 border border-[#DFDACF]/15 text-xs font-semibold text-white"
+                      >
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 pt-1">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openBooking({
+                          date: FEATURED_EVENT.bookingDate,
+                          time: FEATURED_EVENT.bookingTime,
+                          eventTitle: FEATURED_EVENT.title,
+                        })
+                      }
+                      className="tactile btn-shine min-h-[48px] inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-[#A34A28] hover:bg-[#8A3B1E] text-white text-sm font-extrabold cursor-pointer shadow-lg"
+                    >
+                      Забронювати столик <ArrowRight size={16} />
+                    </button>
+                    <a
+                      href={FEATURED_EVENT.instagramUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="tactile min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-transparent border border-[#DFDACF]/30 hover:border-white text-[#DFDACF] hover:text-white text-xs sm:text-sm font-bold"
+                    >
+                      Детальніше в Instagram →
+                    </a>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
+
+            {activePromoEvents.length > 0 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5">
+                {activePromoEvents.map((ev) => (
+                  <article
+                    key={ev.id}
+                    className="bg-white rounded-[2rem] p-4 sm:p-5 border border-[#232521]/10 shadow-sm flex flex-col sm:flex-row gap-4 sm:gap-5 items-stretch"
+                  >
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setGalleryPhoto({ src: ev.image, alt: `${ev.title} — ${ev.shortDate}` })
+                      }
+                      aria-label={`Збільшити афішу: ${ev.title}`}
+                      className="w-full sm:w-36 md:w-40 aspect-[3/4] rounded-2xl overflow-hidden shrink-0 bg-[#232521] cursor-pointer group mx-auto sm:mx-0 max-w-[240px] sm:max-w-none"
+                    >
+                      <img
+                        src={ev.image}
+                        alt={ev.title}
+                        loading="lazy"
+                        className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500"
+                      />
+                    </button>
+
+                    <div className="flex-1 flex flex-col justify-between text-left gap-3">
+                      <div className="space-y-1.5">
+                        <p className="font-handwritten text-2xl text-[#A34A28] leading-none">
+                          {ev.shortDate}
+                        </p>
+                        <h3 className="text-lg sm:text-xl font-extrabold text-[#232521] leading-snug">
+                          {ev.title}
+                        </h3>
+                        <p className="text-xs sm:text-sm text-[#232521]/78 leading-relaxed">
+                          {ev.description}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                        {ev.actionType === 'call' ? (
+                          <a
+                            href={CONTACTS.restaurantPhoneHref}
+                            className="tactile min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#232521] hover:bg-[#A34A28] text-[#DFDACF] hover:text-white text-xs font-extrabold transition-colors tabular-nums"
+                          >
+                            <Phone size={14} /> {CONTACTS.restaurantPhoneDisplay}
+                          </a>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              openBooking({
+                                date: ev.bookingDate,
+                                time: ev.bookingTime,
+                                eventTitle: ev.title,
+                              })
+                            }
+                            className="tactile min-h-[44px] inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-[#232521] hover:bg-[#A34A28] text-[#DFDACF] hover:text-white text-xs font-extrabold transition-colors cursor-pointer"
+                          >
+                            Забронювати столик <ArrowRight size={14} />
+                          </button>
+                        )}
+                        <a
+                          href={ev.instagramUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="min-h-[44px] inline-flex items-center px-2.5 text-xs font-bold text-[#A34A28] hover:underline"
+                        >
+                          Детальніше
+                        </a>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
           </section>
         )}
 

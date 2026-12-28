@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { CalendarPlus, Check, Copy, Search, Share2, Ticket, X } from 'lucide-react';
+import { CalendarPlus, Check, Copy, Download, Search, Share2, Ticket, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { CONTACTS } from '../../shared/data';
 import {
@@ -11,6 +11,7 @@ import {
   getMyTickets,
   parseLocalDate,
 } from '../../shared/helpers';
+import { downloadCinemaTicketPng } from '../../shared/ticketImage';
 import ModalShell from '../../shared/components/ModalShell';
 import TicketQr from '../../shared/components/TicketQr';
 
@@ -88,6 +89,15 @@ export default function MyTicketsModal({ isOpen, onClose }) {
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
     toast.success('Подію для календаря завантажено');
+  };
+
+  const handleSavePng = async (ticket) => {
+    try {
+      await downloadCinemaTicketPng(ticket);
+      toast.success('Картинку квитка збережено');
+    } catch {
+      toast.error('Не вдалося створити PNG — зробіть скріншот');
+    }
   };
 
   return (
@@ -201,20 +211,27 @@ export default function MyTicketsModal({ isOpen, onClose }) {
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2 pt-2">
+                    <div className="grid grid-cols-3 gap-1.5 pt-2">
+                      <button
+                        type="button"
+                        onClick={() => handleSavePng(ticket)}
+                        className="tactile min-h-[42px] px-2.5 rounded-xl bg-[#A34A28] hover:bg-[#8A3B1E] text-white text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
+                      >
+                        <Download size={13} /> PNG
+                      </button>
                       <button
                         type="button"
                         onClick={() => handleShare(ticket)}
-                        className="tactile min-h-[42px] px-3 rounded-xl bg-[#F6F2EB] hover:bg-[#EAE5DC] text-[#232521] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="tactile min-h-[42px] px-2.5 rounded-xl bg-[#F6F2EB] hover:bg-[#EAE5DC] text-[#232521] text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
                       >
-                        <Share2 size={14} /> Поділитися
+                        <Share2 size={13} /> Надіслати
                       </button>
                       <button
                         type="button"
                         onClick={() => handleCalendar(ticket)}
-                        className="tactile min-h-[42px] px-3 rounded-xl bg-[#F6F2EB] hover:bg-[#EAE5DC] text-[#232521] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="tactile min-h-[42px] px-2.5 rounded-xl bg-[#F6F2EB] hover:bg-[#EAE5DC] text-[#232521] text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
                       >
-                        <CalendarPlus size={14} /> Додати в календар
+                        <CalendarPlus size={13} /> Календар
                       </button>
                     </div>
                   </div>

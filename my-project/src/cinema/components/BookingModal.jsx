@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   Clock,
   Copy,
+  Download,
   Loader2,
   Percent,
   Share2,
@@ -27,6 +28,7 @@ import {
   isSessionPast,
 } from '../../shared/helpers';
 import { calculateOrderTotals, HALL_CONFIG } from '../../shared/pricing';
+import { downloadCinemaTicketPng } from '../../shared/ticketImage';
 import ModalShell from '../../shared/components/ModalShell';
 import PrivacyModal from '../../shared/components/PrivacyModal';
 import SeatMap from '../../shared/components/SeatMap';
@@ -68,6 +70,7 @@ export default function BookingModal() {
   const [promoInput, setPromoInput] = useState('');
   const [isPromoChecking, setIsPromoChecking] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
+  const [isSavingPng, setIsSavingPng] = useState(false);
 
   const discountPercent = appliedPromo?.discount || 0;
   const { unitPrice, baseAmount, totalAmount } = calculateOrderTotals({
@@ -160,6 +163,18 @@ export default function BookingModal() {
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
     toast.success('Подію для календаря завантажено');
+  };
+
+  const handleDownloadPng = async () => {
+    setIsSavingPng(true);
+    try {
+      await downloadCinemaTicketPng(ticketData);
+      toast.success('Картинку квитка збережено');
+    } catch {
+      toast.error('Не вдалося створити PNG — зробіть скріншот екрана');
+    } finally {
+      setIsSavingPng(false);
+    }
   };
 
   // Точечная проверка промокода по ID (без скачивания всей коллекции promos!)
@@ -817,20 +832,34 @@ export default function BookingModal() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="bg-[#232521]/[0.06] border border-[#232521]/10 rounded-2xl px-4 py-2.5 text-xs text-[#232521]/80 leading-relaxed">
+              <strong className="text-[#232521]">Не загубіть квиток:</strong> він автоматично збережений у розділі{' '}
+              <strong>«Мій квиток»</strong> на цьому пристрої — також можете зберегти його як фото або зробити скріншот.
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <button
+                type="button"
+                onClick={handleDownloadPng}
+                disabled={isSavingPng}
+                className="tactile min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[#A34A28] hover:bg-[#8A3B1E] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-55"
+              >
+                {isSavingPng ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />}
+                Зберегти фото
+              </button>
               <button
                 type="button"
                 onClick={handleShareTicket}
-                className="tactile min-h-[44px] px-4 py-2.5 rounded-xl bg-white border border-[#232521]/15 hover:border-[#A34A28] text-[#232521] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="tactile min-h-[44px] px-3.5 py-2.5 rounded-xl bg-white border border-[#232521]/15 hover:border-[#A34A28] text-[#232521] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Share2 size={15} /> Поділитися
               </button>
               <button
                 type="button"
                 onClick={handleDownloadIcs}
-                className="tactile min-h-[44px] px-4 py-2.5 rounded-xl bg-white border border-[#232521]/15 hover:border-[#A34A28] text-[#232521] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="tactile min-h-[44px] px-3.5 py-2.5 rounded-xl bg-white border border-[#232521]/15 hover:border-[#A34A28] text-[#232521] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
-                <CalendarPlus size={15} /> Додати в календар
+                <CalendarPlus size={15} /> В календар
               </button>
             </div>
 

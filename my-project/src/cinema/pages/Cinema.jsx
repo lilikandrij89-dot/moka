@@ -758,7 +758,7 @@ export default function Cinema() {
                 innerClassName="flex flex-nowrap sm:flex-wrap gap-2 pb-1 sm:pb-0"
               >
                 {[
-                  { id: 'all', label: `Усі (${moviesOnSelectedDate.length})` },
+                  { id: 'all', label: isLoadingMovies ? 'Усі' : `Усі (${moviesOnSelectedDate.length})` },
                   { id: '3d', label: '3D' },
                   { id: 'family', label: 'Сімейні 0+' },
                   { id: 'evening', label: 'Вечірні 16+' },
@@ -1162,7 +1162,9 @@ export default function Cinema() {
         </section>
       </main>
 
-      <Footer scrollToTop={scrollToTop} />
+      <div className="pb-16 md:pb-0">
+        <Footer scrollToTop={scrollToTop} />
+      </div>
 
       {/* Липка нижня панель на мобільному (Everyman / Mobile-Native з Safe Area) */}
       <div className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#232521]/95 backdrop-blur-md border-t border-[#DFDACF]/15 px-4 pt-2.5 pb-safe flex items-center justify-between gap-3 text-[#DFDACF]">

@@ -168,7 +168,7 @@ export default function Restaurant() {
         }
         list.sort((a, b) => a.time.localeCompare(b.time));
         const upcoming = list.filter((s) => !s.isPast);
-        setTodaySessions((upcoming.length > 0 ? upcoming : list).slice(0, 4));
+        setTodaySessions(upcoming.length > 0 ? upcoming : list);
       } catch {
         // Безпечно пропускаємо, якщо мережа недоступна
       }
@@ -1083,13 +1083,13 @@ export default function Restaurant() {
               <div className="flex flex-wrap items-center gap-2.5">
                 <Link
                   to="/cinema"
-                  className="tactile min-h-[44px] inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#DFDACF] hover:bg-[#A34A28] text-[#232521] hover:text-white text-xs sm:text-sm font-extrabold tracking-wide"
+                  className="tactile h-[46px] inline-flex items-center gap-2 px-6 rounded-full bg-[#DFDACF] hover:bg-[#A34A28] border border-transparent text-[#232521] hover:text-white text-xs sm:text-sm font-extrabold tracking-wide"
                 >
                   Переглянути афішу MOKA Cinema <ArrowRight size={16} />
                 </Link>
                 <Link
                   to="/cinema?hall=1"
-                  className="tactile min-h-[44px] inline-flex items-center gap-2 px-5 py-3 rounded-full bg-transparent border border-[#DFDACF]/35 hover:border-white text-[#DFDACF] hover:text-white text-xs sm:text-sm font-bold transition-colors"
+                  className="tactile h-[46px] inline-flex items-center gap-2 px-5 rounded-full bg-transparent border border-[#DFDACF]/35 hover:border-white text-[#DFDACF] hover:text-white text-xs sm:text-sm font-bold transition-colors"
                 >
                   Зал для своїх
                 </Link>
@@ -1195,7 +1195,9 @@ export default function Restaurant() {
         </section>
       </main>
 
-      <Footer scrollToTop={scrollToTop} />
+      <div className="pb-16 md:pb-0">
+        <Footer scrollToTop={scrollToTop} />
+      </div>
 
       {/* Липка нижня панель на мобільному (>=44px кнопка + Safe Area) */}
       <div className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#232521]/96 backdrop-blur-md border-t border-[#DFDACF]/15 px-4 pt-2.5 pb-safe flex items-center justify-between gap-3 text-[#DFDACF]">
@@ -1268,13 +1270,13 @@ export default function Restaurant() {
         type="button"
         onClick={scrollToTop}
         aria-label="Повернутися вгору"
-        className={`tactile fixed bottom-22 right-3 md:bottom-5 md:right-5 w-11 h-11 md:w-12 md:h-12 bg-[#232521]/85 hover:bg-[#A34A28] backdrop-blur-sm border border-[#DFDACF]/20 text-white rounded-full flex items-center justify-center shadow-lg transition-[opacity,transform,background-color] duration-300 z-30 cursor-pointer ${
+        className={`tactile fixed bottom-20 right-3 md:bottom-5 md:right-5 w-10 h-10 md:w-12 md:h-12 bg-[#232521]/85 hover:bg-[#A34A28] backdrop-blur-sm border border-[#DFDACF]/20 text-white rounded-full flex items-center justify-center shadow-lg transition-[opacity,transform,background-color] duration-300 z-30 cursor-pointer ${
           showBackToTop
             ? 'opacity-100 translate-y-0'
             : 'opacity-0 translate-y-10 pointer-events-none'
         }`}
       >
-        <ArrowUp size={20} />
+        <ArrowUp size={19} />
       </button>
     </div>
   );

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { ArrowRight, Menu, X } from 'lucide-react';
 
 export default function SiteNavbar({
   LogoComponent,
@@ -76,7 +76,7 @@ export default function SiteNavbar({
                 className="min-h-[44px] inline-flex items-center gap-1 text-xs lg:text-[13px] font-bold text-[#232521]/70 hover:text-[#A34A28] transition-colors whitespace-nowrap"
               >
                 {otherRoute.label}
-                <ArrowUpRight size={14} strokeWidth={2.2} className="opacity-70" />
+                <ArrowRight size={14} strokeWidth={2.2} className="opacity-70" />
               </Link>
             </>
           )}

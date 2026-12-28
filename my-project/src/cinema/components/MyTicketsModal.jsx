@@ -304,51 +304,53 @@ export default function MyTicketsModal({ isOpen, onClose }) {
           </div>
         )}
 
-        <div className="bg-white/70 rounded-2xl p-3 border border-[#232521]/8 space-y-2.5">
-          <button
-            type="button"
-            onClick={() => setShowRemoteLookup((v) => !v)}
-            className="w-full text-left text-xs font-bold text-[#A34A28] hover:text-[#232521] flex items-center justify-between cursor-pointer"
-          >
-            <span>Бронювали з іншого телефону? Знайти квиток</span>
-            <span>{showRemoteLookup ? '−' : '+'}</span>
-          </button>
+        {USE_SERVER_BOOKING ? (
+          <div className="bg-white/70 rounded-2xl p-3 border border-[#232521]/8 space-y-2.5">
+            <button
+              type="button"
+              onClick={() => setShowRemoteLookup((v) => !v)}
+              className="w-full text-left text-xs font-bold text-[#A34A28] hover:text-[#232521] flex items-center justify-between cursor-pointer"
+            >
+              <span>Бронювали з іншого телефону? Знайти квиток</span>
+              <span>{showRemoteLookup ? '−' : '+'}</span>
+            </button>
 
-          {showRemoteLookup && (
-            <form onSubmit={handleRemoteLookup} className="space-y-2 pt-1">
-              <div className="grid grid-cols-2 gap-2">
-                <input
-                  type="text"
-                  value={remoteCode}
-                  onChange={(e) => setRemoteCode(e.target.value.toUpperCase())}
-                  placeholder="MK-4821"
-                  className="min-h-[42px] px-3 rounded-xl bg-white border border-[#232521]/15 focus:border-[#A34A28] text-base sm:text-xs font-bold uppercase tabular-nums"
-                />
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={4}
-                  value={remoteLast4}
-                  onChange={(e) => setRemoteLast4(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                  placeholder="Ост. 4 цифри тел."
-                  className="min-h-[42px] px-3 rounded-xl bg-white border border-[#232521]/15 focus:border-[#A34A28] text-base sm:text-xs font-bold tabular-nums"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={isLookingUp}
-                className="tactile w-full min-h-[42px] rounded-xl bg-[#232521] hover:bg-[#A34A28] text-[#DFDACF] hover:text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
-              >
-                {isLookingUp ? <Loader2 size={14} className="animate-spin" /> : <Search size={14} />}
-                Знайти квиток
-              </button>
-            </form>
-          )}
-        </div>
-
-        <p className="text-[11px] text-center text-[#5B5650] leading-relaxed px-2">
-          Заради безпеки персональних даних на сайті відображаються лише квитки, оформлені з цього браузера.
-        </p>
+            {showRemoteLookup && (
+              <form onSubmit={handleRemoteLookup} className="space-y-2 pt-1">
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="text"
+                    value={remoteCode}
+                    onChange={(e) => setRemoteCode(e.target.value.toUpperCase())}
+                    placeholder="MK-4821"
+                    className="min-h-[42px] px-3 rounded-xl bg-white border border-[#232521]/15 focus:border-[#A34A28] text-base sm:text-xs font-bold uppercase tabular-nums"
+                  />
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={4}
+                    value={remoteLast4}
+                    onChange={(e) => setRemoteLast4(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                    placeholder="Ост. 4 цифри тел."
+                    className="min-h-[42px] px-3 rounded-xl bg-white border border-[#232521]/15 focus:border-[#A34A28] text-base sm:text-xs font-bold tabular-nums"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={isLookingUp}
+                  className="tactile w-full min-h-[42px] rounded-xl bg-[#232521] hover:bg-[#A34A28] text-[#DFDACF] hover:text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                >
+                  {isLookingUp ? <Loader2 size={14} className="animate-spin" /> : <Search size={14} />}
+                  Знайти квиток
+                </button>
+              </form>
+            )}
+          </div>
+        ) : (
+          <p className="text-[11px] text-center text-[#5B5650] leading-relaxed px-2">
+            Заради безпеки персональних даних тут показані квитки, оформлені в цьому браузері.
+          </p>
+        )}
       </div>
     </ModalShell>
   );

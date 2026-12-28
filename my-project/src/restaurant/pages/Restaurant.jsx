@@ -21,7 +21,9 @@ import {
   AVAILABLE_TIMES,
   COLORS,
   CONTACTS,
+  FEATURED_EVENT,
   GUEST_OPTIONS,
+  isFeaturedEventActive,
   KIDS_ROOM_IMAGES,
   MENU_TABS,
   MOKA_PHOTOS,
@@ -294,6 +296,7 @@ export default function Restaurant() {
     }
   };
 
+  const showFeaturedEvent = isFeaturedEventActive();
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
   const currentMenuTab = MENU_TABS.find((tab) => tab.id === activeMenuTab) || MENU_TABS[0];
 
@@ -338,6 +341,18 @@ export default function Restaurant() {
               </div>
 
               <div className="relative z-10">
+                {showFeaturedEvent && (
+                  <button
+                    type="button"
+                    onClick={(e) => scrollToSection(e, 'events')}
+                    className="tactile mb-3.5 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#A34A28] lg:bg-[#232521] hover:bg-[#8A3B1E] text-white text-[11px] sm:text-xs font-extrabold shadow-sm cursor-pointer transition-colors"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#DFDACF]" aria-hidden="true" />
+                    <span className="tabular-nums">{FEATURED_EVENT.shortDate}</span>
+                    <span>· «{FEATURED_EVENT.title}» →</span>
+                  </button>
+                )}
+
                 <h1 className="text-[clamp(1.75rem,7vw,3.45rem)] font-extrabold tracking-[-0.03em] leading-[1.12] text-white lg:text-[#232521] text-balance">
                   Ресторан <MokaWordmark className="text-[#D97952] lg:text-[#A34A28]" /> —<br />
                   коли їжа має{' '}
@@ -427,6 +442,90 @@ export default function Restaurant() {
           </div>
         </section>
 
+        {/* АНОНС ПОДІЇ 2 СІЧНЯ (автоматично приховується після 2 січня) */}
+        {showFeaturedEvent && (
+          <section
+            id="events"
+            className="scroll-mt-24 px-3 sm:px-6 lg:px-8 pb-10 md:pb-14 max-w-7xl mx-auto"
+          >
+            <div className="bg-[#232521] text-[#DFDACF] rounded-[2rem] md:rounded-[2.75rem] p-4 sm:p-7 md:p-9 shadow-xl border border-[#232521]/10 grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-8 items-center">
+              <div className="md:col-span-4">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setGalleryPhoto({
+                      src: FEATURED_EVENT.image,
+                      alt: `${FEATURED_EVENT.title} — ${FEATURED_EVENT.shortDate}`,
+                    })
+                  }
+                  aria-label={`Збільшити афішу: ${FEATURED_EVENT.title}`}
+                  className="block w-full max-w-[260px] md:max-w-none mx-auto rounded-2xl overflow-hidden border-2 border-[#DFDACF]/20 shadow-lg cursor-pointer group"
+                >
+                  <img
+                    src={FEATURED_EVENT.image}
+                    alt={`Афіша події «${FEATURED_EVENT.title}» ${FEATURED_EVENT.shortDate}`}
+                    loading="eager"
+                    className="w-full h-auto object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                  />
+                </button>
+              </div>
+
+              <div className="md:col-span-8 text-left space-y-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#A34A28] text-white text-xs font-extrabold tabular-nums">
+                    {FEATURED_EVENT.shortDate}
+                  </span>
+                  <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#DFDACF]/12 border border-[#DFDACF]/20 text-[#DFDACF] text-xs font-bold">
+                    {FEATURED_EVENT.badge}
+                  </span>
+                </div>
+
+                <div>
+                  <p className="font-handwritten text-2xl sm:text-3xl text-[#D97952] leading-none mb-1">
+                    {FEATURED_EVENT.subtitle}
+                  </p>
+                  <h2 className="text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] text-white">
+                    {FEATURED_EVENT.title}
+                  </h2>
+                </div>
+
+                <p className="text-sm sm:text-base text-[#DFDACF]/85 leading-relaxed max-w-[54ch]">
+                  {FEATURED_EVENT.description}
+                </p>
+
+                <div className="flex flex-wrap gap-2">
+                  {FEATURED_EVENT.highlights.map((item) => (
+                    <span
+                      key={item}
+                      className="px-3 py-1.5 rounded-xl bg-[#DFDACF]/10 border border-[#DFDACF]/15 text-xs font-semibold text-white"
+                    >
+                      {item}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={openBooking}
+                    className="tactile btn-shine min-h-[48px] inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-[#A34A28] hover:bg-[#8A3B1E] text-white text-sm font-extrabold cursor-pointer shadow-lg"
+                  >
+                    Забронювати столик <ArrowRight size={16} />
+                  </button>
+                  <a
+                    href={FEATURED_EVENT.instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="tactile min-h-[44px] inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-transparent border border-[#DFDACF]/30 hover:border-white text-[#DFDACF] hover:text-white text-xs sm:text-sm font-bold"
+                  >
+                    Детальніше в Instagram →
+                  </a>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
         {/* ФІЛОСОФІЯ (мобільна Bento-сітка 2 зверху + 1 широке фото знизу; на md+ — 3 колонки) */}
         <section
           id="philosophy"
@@ -496,7 +595,7 @@ export default function Restaurant() {
             <HorizontalScroller
               role="tablist"
               ariaLabel="Розділи меню ресторану MOKA"
-              innerClassName="flex gap-2 pb-1 snap-x"
+              innerClassName="flex lg:flex-wrap lg:justify-end gap-2 pb-1 snap-x"
             >
               {MENU_TABS.map((tab) => {
                 const isSelected = tab.id === currentMenuTab.id;
@@ -522,33 +621,78 @@ export default function Restaurant() {
 
           <div
             key={currentMenuTab.id}
-            className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch animate-fade-in-up"
+            className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-stretch animate-fade-in-up"
           >
             <div className="lg:col-span-5">
-              <GalleryImage
-                src={currentMenuTab.img}
-                alt={currentMenuTab.alt}
-                className="rounded-[2.25rem] h-full min-h-[280px] sm:min-h-[340px] border-4 border-white shadow-md"
-                onOpen={setGalleryPhoto}
-              />
+              <button
+                type="button"
+                onClick={() =>
+                  setGalleryPhoto({ src: currentMenuTab.img, alt: currentMenuTab.alt })
+                }
+                aria-label={`Відкрити фото: ${currentMenuTab.alt}`}
+                className="relative group w-full h-full min-h-[250px] sm:min-h-[320px] rounded-[2rem] bg-white border-4 border-white shadow-md overflow-hidden flex items-center justify-center cursor-pointer"
+              >
+                <img
+                  src={currentMenuTab.img}
+                  alt={currentMenuTab.alt}
+                  loading="lazy"
+                  className={`w-full h-full max-h-[420px] transition-transform duration-500 group-hover:scale-[1.04] ${
+                    currentMenuTab.imgFit === 'contain'
+                      ? 'object-contain p-4 sm:p-6'
+                      : 'object-cover'
+                  }`}
+                />
+                <span className="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-[#232521]/88 text-[#DFDACF] text-[11px] font-extrabold tracking-wide shadow-sm">
+                  {currentMenuTab.label}
+                </span>
+              </button>
             </div>
 
-            <div className="lg:col-span-7 flex flex-col justify-between gap-4">
-              <div className="grid grid-cols-1 gap-4">
+            <div className="lg:col-span-7 flex flex-col justify-between gap-3.5">
+              <div className="grid grid-cols-1 gap-3">
                 {currentMenuTab.dishes.map((dish) => (
                   <div
                     key={dish.name}
-                    className="bg-white rounded-3xl p-6 border border-[#232521]/10 shadow-sm"
+                    className="bg-white rounded-3xl p-3.5 sm:p-4 border border-[#232521]/10 shadow-sm flex items-center gap-3.5 sm:gap-5"
                   >
-                    <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1.5">
-                      <h3 className="text-lg font-extrabold text-[#232521]">{dish.name}</h3>
-                      <span className="text-xs font-extrabold uppercase tracking-wider text-[#A34A28]">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setGalleryPhoto({ src: dish.img, alt: dish.name })
+                      }
+                      aria-label={`Збільшити фото: ${dish.name}`}
+                      className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#F6F2EB]/60 border border-[#232521]/8 overflow-hidden shrink-0 cursor-pointer group"
+                    >
+                      <img
+                        src={dish.img}
+                        alt={dish.name}
+                        loading="lazy"
+                        className={`w-full h-full transition-transform duration-300 group-hover:scale-105 ${
+                          dish.imgFit === 'contain'
+                            ? 'object-contain p-1 bg-white'
+                            : 'object-cover'
+                        }`}
+                      />
+                    </button>
+
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 mb-1">
+                        <h3 className="text-sm sm:text-base font-extrabold text-[#232521] leading-snug">
+                          {dish.name}
+                        </h3>
+                        {dish.price && (
+                          <span className="text-sm sm:text-base font-extrabold text-[#A34A28] tabular-nums shrink-0">
+                            {dish.price}
+                          </span>
+                        )}
+                      </div>
+                      <span className="inline-block text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#232521]/55 mb-1">
                         {dish.tag}
                       </span>
+                      <p className="text-xs sm:text-sm text-[#232521]/75 leading-snug line-clamp-2">
+                        {dish.desc}
+                      </p>
                     </div>
-                    <p className="text-sm sm:text-base text-[#232521]/75 leading-relaxed">
-                      {dish.desc}
-                    </p>
                   </div>
                 ))}
               </div>

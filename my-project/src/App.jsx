@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { Routes, Route, Link, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { ArrowRight, Clock, Loader2, MapPin, Ticket } from 'lucide-react';
-import { CONTACTS, MOKA_PHOTOS } from './shared/data';
+import { CONTACTS, FEATURED_EVENT, isFeaturedEventActive, MOKA_PHOTOS } from './shared/data';
 import { isComplexOpenNow, isMovieActiveOnDate, isSessionPast, updateCanonicalMeta } from './shared/helpers';
 import ErrorBoundary from './shared/components/ErrorBoundary';
 import mokaComplexLogo from './assets/logo-complex-dark.webp';
@@ -135,6 +135,23 @@ function HomeHub() {
           </span>
         </Link>
       </header>
+
+      {/* АНОНС НАЙБЛИЖЧОЇ ПОДІЇ (автоматично приховується після 2 січня) */}
+      {isFeaturedEventActive() && (
+        <Link
+          to="/restaurant#events"
+          className="relative z-30 shrink-0 bg-[#A34A28] hover:bg-[#8A3B1E] text-white px-3 sm:px-6 py-2 flex items-center justify-center gap-2 text-[11px] sm:text-xs font-bold transition-colors border-b border-white/15"
+        >
+          <span className="inline-block px-2 py-0.5 rounded-full bg-white/18 font-extrabold whitespace-nowrap tabular-nums">
+            {FEATURED_EVENT.shortDate}
+          </span>
+          <span className="truncate">
+            <strong className="font-extrabold">«{FEATURED_EVENT.title}»</strong>
+            <span className="hidden sm:inline"> — {FEATURED_EVENT.subtitle.toLowerCase()}, жива музика, вхід вільний</span>
+          </span>
+          <ArrowRight size={14} className="shrink-0" />
+        </Link>
+      )}
 
       {/* ГОЛОВНИЙ SPLIT-SCREEN — точний 100dvh без вертикального вильоту */}
       <main className="hub-split-wrap relative flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden">

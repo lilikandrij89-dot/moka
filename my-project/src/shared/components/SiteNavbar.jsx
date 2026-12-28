@@ -91,7 +91,8 @@ export default function SiteNavbar({
 
       {isMenuOpen && (
         <div
-          className={`${mobileOnly} absolute top-full left-0 w-full bg-[#DFDACF] border-b border-[#232521]/15 px-4 pt-3 pb-5 flex flex-col gap-1.5 shadow-2xl rounded-b-[1.75rem] animate-fade-in-up hw-accel`}
+          className={`${mobileOnly} absolute top-full left-0 w-full z-50 bg-[#DFDACF] border-b border-[#232521]/20 px-4 pt-3 pb-5 flex flex-col gap-1.5 shadow-2xl rounded-b-[1.75rem]`}
+          style={{ backgroundColor: '#DFDACF' }}
         >
           {navItems.map((item) => (
             <button
